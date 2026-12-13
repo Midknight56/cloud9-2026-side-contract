@@ -17,4 +17,4 @@ The standalone planner opens at Game 3 of an invented best-of-five and can start
 | Static shell, print CSS and local server | public/ and scripts/ |
 | Tests, outputs, browser evidence | tests/ and docs/VERIFICATION.md |
 
-`ba25f1e12dc0c3c9` passed 12 domain tests, the 10,000-board independent enumeration and nine browser check groups. The two PDF examples each fit one A4 page. **Status is local verified.** External hosting, licensing, independent blind review, any additional JetBrains capture, publication and submission remain portfolio-side actions.
+`faab5741cf052748` passed 12 domain tests, the 10,000-board independent enumeration and nine browser check groups. The two PDF examples each fit one A4 page. The comparison now leads with the recommended right, opponent choice, fallback card and worst grade. The original comparison had obscured those answers for a blind reader. **Status is local verified.** A repeat blind reading, external hosting, licensing, publication and submission remain portfolio-side actions.

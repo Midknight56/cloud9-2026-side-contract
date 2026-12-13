@@ -1,7 +1,7 @@
 import type { Assessment } from '../domain/contract.js'
 import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
-import type { Right } from '../domain/selection.js'
+import type { Choice, Right } from '../domain/selection.js'
 import { RIGHT_LABEL } from '../domain/selection.js'
 import { cellName, formMessage, grade, h } from './html.js'
 
@@ -15,6 +15,35 @@ export function outcomeTitle(assessment: Assessment): string {
   if (draft.holder === 'away') return 'Play the reply'
   if (decision.keptFloor === 0) return 'No safe choice'
   return decision.bestRights.map(right => RIGHT_LABEL[right]).join(' / ')
+}
+
+export function limitingChoices(assessment: Assessment): Choice[] {
+  const { decision, draft, rulesReady } = assessment
+  if (!decision || !draft.holder || !rulesReady) return []
+  if (draft.holder === 'away') return decision.concede.filter(choice => choice.grade === decision.concededFloor)
+  return decision.keptFloor ? decision.keep.filter(choice => decision.bestRights.includes(choice.right)) : []
+}
+
+function opposingRight(key: CellKey, held: Right): string {
+  if (held === 'first' || held === 'second') return key.startsWith('blue') ? 'red side' : 'blue side'
+  return key.endsWith('first') ? 'second pick' : 'first pick'
+}
+
+export function takeaway(model: Contract, assessment: Assessment): string {
+  return limitingChoices(assessment).flatMap(choice => choice.decisive.map(key => {
+    const side = key.startsWith('blue') ? 'blue' : 'red'
+    const held = RIGHT_LABEL[choice.right].toLowerCase()
+    const cards = [...new Set(assessment.cells[key].weakest.flatMap(line => line.best.map(response => response.card.name)))]
+    const reply = cards.length ? ' opens with <strong>' + h(cards.join(' or ')) + '</strong>' : ' has no prepared opening'
+    const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>'
+    if (assessment.draft.holder === 'away') {
+      const order = key.endsWith('first') ? 'first' : 'second'
+      return '<p>If ' + h(model.away) + ' takes <strong>' + held + '</strong>, ' + h(model.home) + ' takes ' + order +
+        ' pick on ' + side + ' and' + reply + '.' + score + '</p>'
+    }
+    return '<p>Keep <strong>' + held + '</strong>. If ' + h(model.away) + ' takes <strong>' + opposingRight(key, choice.right) +
+      '</strong>, ' + h(model.home) + reply + ' from <strong>' + side + ' side</strong>.' + score + '</p>'
+  })).join('')
 }
 
 function overview(model: Contract, assessment: Assessment): string {
@@ -32,12 +61,9 @@ function overview(model: Contract, assessment: Assessment): string {
     return '<p>' + reviewed + ' of 4 panels reviewed. Confirm each set of projections and resolve any blocked inputs.</p>'
   }
   if (!rulesReady) return '<p>' + h(rulesIssue) + '</p>'
-  if (draft.holder === 'away') {
-    return '<p>' + h(model.away) + ' locks one right for itself. ' + h(model.home) +
-      ' takes the better reply in each case. <strong>Reply floor ' + decision.concededFloor + '/9.</strong></p>'
-  }
+  if (draft.holder === 'away') return takeaway(model, assessment)
   if (decision.keptFloor === 0) return '<p>Every choice leaves at least one prepared gap. Open a zero-grade panel to see what you could add.</p>'
-  return '<p><strong>Floor ' + decision.keptFloor + '/9.</strong> This is the lowest grade your opponent can leave you within the reviewed pool of scenarios.</p>'
+  return takeaway(model, assessment)
 }
 
 function choiceList(assessment: Assessment, right: Right): string {

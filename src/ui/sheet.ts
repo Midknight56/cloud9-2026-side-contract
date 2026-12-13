@@ -2,7 +2,7 @@ import type { Assessment } from '../domain/contract.js'
 import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
 import { RIGHT_LABEL } from '../domain/selection.js'
-import { outcomeTitle } from './board.js'
+import { limitingChoices, outcomeTitle, takeaway } from './board.js'
 import { grade, h } from './html.js'
 
 interface SheetInput {
@@ -15,8 +15,8 @@ interface SharedBan {
   champion: string
 }
 
-function sharedBans(value: Assessment): SharedBan[] {
-  const lines = CELLS.flatMap(key => value.cells[key].weakest.map(row => row.scenario.bans))
+function sharedBans(value: Assessment, keys: CellKey[]): SharedBan[] {
+  const lines = keys.flatMap(key => value.cells[key].weakest.map(row => row.scenario.bans))
   if (!lines.length) return []
   return lines[0].flatMap((champion, slot) =>
     lines.every(line => line[slot] === champion) ? [{ slot, champion }] : [])
@@ -61,44 +61,53 @@ function detail(input: SheetInput, key: CellKey, shared: SharedBan[]): string {
     '</div></section>'
 }
 
-function sheet(input: SheetInput, caption: string): string {
+function sheet(input: SheetInput, caption: string, comparison = false): string {
   const { model, value } = input
   const { series, draft, decision } = value
   const owner = draft.holder ? model[draft.holder] : 'Not assigned'
   const branches = draft.holder === 'away' ? decision?.concede : decision?.keep
   const floor = draft.holder === 'away' ? decision?.concededFloor : decision?.keptFloor
-  const shared = sharedBans(value)
+  const recommendations = limitingChoices(value)
+  const summary = takeaway(model, value)
+  const trimmed = comparison && recommendations.length > 0
+  const visibleBranches = trimmed ? recommendations : branches
+  const detailKeys = trimmed ? [...new Set(recommendations.flatMap(choice => choice.decisive))] : [...CELLS]
+  const shared = sharedBans(value, detailKeys)
   return '<article class="paper" aria-label="' + h(caption) + '"><header class="paper-head"><div><span class="paper-kicker">' +
-    h(caption) + ' · ' + (model.provenance === 'practice' ? 'Invented practice series' : 'Local coaching plan') +
+    h(caption) + ' · ' + (model.provenance === 'practice' ? 'Illustrative practice case' : 'Local coaching plan') +
     '</span><h2>' + h(model.title || 'Untitled series') + '</h2><p>' + h(model.home) + ' ' + series.wins.home +
     '–' + series.wins.away + ' ' + h(model.away) + ' · ' + (series.clinch ? 'Series complete' : 'Game ' + series.nextGame) +
     ' · best of ' + model.bestOf + '</p></div><div class="paper-score">' + (draft.holder ? 'Modeled floor' : 'Assignment pending') +
     '<strong>' + (draft.holder ? grade(floor) : '—') + '</strong></div></header><div class="paper-verdict">' +
-    '<h3>' + h(outcomeTitle(value)) + '</h3><p>First Selection holder <strong>' + h(owner) +
-    '</strong>. Side and pick order in all cells refer to <strong>' + h(model.home) + '</strong>.</p>' +
+    (summary ? '<div class="paper-takeaway"><h3>' + (draft.holder === 'away' ? 'Limiting opponent choice' : 'Decision and limiting reply') + '</h3>' +
+      summary + '</div>' : '<h3>' + h(outcomeTitle(value)) + '</h3>') +
+    '<p>First Selection holder <strong>' + h(owner) + '</strong>. All opening cells show ' + h(model.home) + '’s side and pick order.</p>' +
     '<p>Patch ' + h(model.patch || 'unconfirmed') + ' · ' + series.eligible.length + ' eligible before bans · ' +
     series.used.size + ' prior picks excluded.</p>' +
     (!value.rulesReady ? '<p>' + h(value.rulesIssue) + '</p>' : '') +
     (series.errors.length ? '<p>Ledger error: ' + h(series.errors[0]) + '</p>' : '') + '</div>' +
-    (branches ? '<table class="handout-branches"><thead><tr><th scope="col">' +
+    (trimmed && branches ? '<dl class="paper-right-floors" aria-label="Worst grade by right">' + branches.map(choice =>
+      '<div' + (recommendations.includes(choice) ? ' class="paper-chosen"' : '') + '><dt>' + RIGHT_LABEL[choice.right] +
+      '</dt><dd>' + choice.grade + '/9</dd></div>').join('') + '</dl>' : '') +
+    (visibleBranches ? '<table class="handout-branches"><thead><tr><th scope="col">' +
       (draft.holder === 'away' ? h(model.away) + ' takes' : h(model.home) + ' takes') +
       '</th><th scope="col">Possible ' + h(model.home) + ' openings</th><th scope="col">' +
-      (draft.holder === 'away' ? 'Better reply' : 'Weakest reply') + '</th></tr></thead><tbody>' + branches.map(choice =>
+      (draft.holder === 'away' ? 'Better reply' : 'Weakest reply') + '</th></tr></thead><tbody>' + visibleBranches.map(choice =>
         '<tr><th scope="row">' + RIGHT_LABEL[choice.right] + '</th><td>' + choice.responses.map(reply =>
           CELL_LABEL[reply.cell] + ' (' + reply.grade + ')').join(' / ') + '</td><td>' + choice.decisive.map(key => CELL_LABEL[key]).join(' / ') +
           ' · <strong>' + choice.grade + '</strong>' + (choice.decisive.length > 1 ? ' (tie)' : '') + '</td></tr>').join('') +
       '</tbody></table>' : '<p class="paper-missing">The reply table needs an assigned holder, a valid ledger and four reviewed panels.</p>') +
-    '<h3 class="paper-section">Scenarios that set each panel grade</h3>' +
+    '<h3 class="paper-section">' + (trimmed ? 'What makes this reply limiting' : 'Scenarios that set each panel grade') + '</h3>' +
     (shared.length ? '<p class="paper-assumptions"><strong>Shared projected bans</strong> ' +
       shared.map(row => (row.slot + 1) + ' ' + h(championName(model, row.champion))).join(' · ') + '</p>' : '') +
-    '<div class="paper-openers">' + CELLS.map(key => detail(input, key, shared)).join('') + '</div>' +
+    '<div class="paper-openers' + (trimmed ? ' paper-limiting' : '') + '">' + detailKeys.map(key => detail(input, key, shared)).join('') + '</div>' +
     '<footer class="paper-footer">Grades compare the prepared initial turn. 9 preferred, 5 practiced, 1 emergency, ' +
     '0 reviewed gap. Bans and opposing openers are assumptions. The board does not estimate win rates or cover later turns.' +
     (model.provenance === 'practice' ? ' This exercise uses invented champions, grades and results.' : '') + '</footer></article>'
 }
 
 export function paperBody(current: SheetInput, baseline: SheetInput | null): string {
-  const previous = baseline ? sheet(baseline, 'Original plan') : ''
+  const previous = baseline ? sheet(baseline, 'Before the edit', true) : ''
   const note = baseline && current.model.history.length === baseline.model.history.length
     ? baseline.model.history.flatMap((game, index) => {
       const revised = current.model.history[index]
@@ -110,8 +119,9 @@ export function paperBody(current: SheetInput, baseline: SheetInput | null): str
     })
     : []
   return '<div id="print-body" class="paper-wrap' + (baseline ? ' comparing' : '') + '">' +
-    (note.length ? '<div class="paper-note"><strong>Ledger edit</strong> ' + note.map(h).join(' · ') + '</div>' : '') +
-    previous + sheet(current, baseline ? 'Revised plan' : 'Decision sheet') + '</div>'
+    (note.length ? '<div class="paper-note"><strong>What changed in the ledger</strong><p>' + note.map(h).join(' · ') +
+      '. The replacement pick is unavailable in later games under Full Fearless.</p></div>' : '') +
+    previous + sheet(current, baseline ? 'After the edit' : 'Decision sheet', baseline !== null) + '</div>'
 }
 
 export function handoutView(current: SheetInput, baseline: SheetInput | null): string {
