@@ -123,8 +123,8 @@ function announce(message: string, error = false, inline = false): void {
   }
 }
 
-function announceEdit(notice: string, saved: boolean, inline = false): void {
-  announce(saved ? notice : storageNote, !saved, inline && saved)
+function announceEdit(notice: string, saved: boolean): void {
+  announce(saved ? notice : storageNote, !saved, saved && view === 'board')
 }
 
 function rememberUndo(): void {
@@ -164,9 +164,7 @@ function refresh(focusId?: string): void {
   if (mode) renderDialog()
 }
 
-function edit(change: (draft: Contract) => void, options: {
-  snapshot?: boolean, notify?: string, captureSwap?: boolean, inlineNotice?: boolean
-} = {}): boolean {
+function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, notify?: string, captureSwap?: boolean } = {}): boolean {
   const draft = structuredClone(model)
   change(draft)
   const updated = parseContract(draft)
@@ -179,7 +177,7 @@ function edit(change: (draft: Contract) => void, options: {
   model = updated
   const saved = saveStorage()
   refresh()
-  announceEdit(options.notify ?? 'Changes saved.', saved, options.inlineNotice)
+  announceEdit(options.notify ?? 'Changes saved.', saved)
   return saved
 }
 
@@ -348,9 +346,7 @@ function takeAction(button: HTMLElement): void {
       if (!value.series.clinch) {
         const holder = team as Team
         right = holder === 'away' ? 'blue' : (value.decision?.bestRights[0] ?? 'first')
-        edit(draft => { editableDraft(draft).holder = holder }, {
-          notify: model[holder] + ' now has First Selection.', inlineNotice: true
-        })
+        edit(draft => { editableDraft(draft).holder = holder }, { notify: model[holder] + ' now has First Selection.' })
       }
       break
     case 'right':
@@ -584,7 +580,7 @@ function submit(form: HTMLFormElement): void {
       closeDialog()
       right = suggestedRight(value)
       refresh('decision-title')
-      announceEdit('All four panels reviewed.', saved, true)
+      announceEdit('All four panels reviewed.', saved)
       break
     }
   }

@@ -154,7 +154,16 @@ try {
   await page.addStyleTag({ content: 'html { font-size: 200%; }' })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 720)
   await page.screenshot({ path: resolve(output, '07-large-text.png'), fullPage: true })
-  results.push('200% text size at 720 CSS pixels without horizontal scrolling')
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const view of ['history', 'setup', 'sheet', 'board']) {
+    await page.locator('#nav [data-view="' + view + '"]').click()
+    const size = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth])
+    assert.deepEqual(size, [390, 390], view + ' at 200% text size')
+  }
+  assert.equal(await page.locator('.panel-middle').evaluateAll(panels =>
+    panels.filter(panel => panel.scrollWidth > panel.clientWidth + 2).length), 0)
+  await page.screenshot({ path: resolve(output, '08-large-touch-text.png'), fullPage: true })
+  results.push('200% text size at 720 and 390 CSS pixels without horizontal scrolling or clipped grades')
 
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.reload()
