@@ -25,7 +25,7 @@ export function assess(model: Contract): Assessment {
   const draft = currentDraft(model, series.nextGame)
   const cells = Object.fromEntries(CELLS.map(key => [key, evaluateCell(model, series, key, draft.cells[key])])) as Record<CellKey, CellResult>
   const results = CELLS.map(key => cells[key].grade)
-  const ready = !series.clinch && !series.errors.length && results.every(grade => grade !== null)
+  const ready = !!draft.holder && !series.clinch && !series.errors.length && results.every(grade => grade !== null)
   const board = Object.fromEntries(CELLS.map(key => [key, cells[key].grade])) as GradeBoard
   const rulesIssue = model.format !== RULES
     ? 'Sandbox format. The board uses the modeled rights for illustration.'

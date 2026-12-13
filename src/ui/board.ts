@@ -29,17 +29,24 @@ function opposingRight(key: CellKey, held: Right): string {
   return key.endsWith('first') ? 'second pick' : 'first pick'
 }
 
+function openingNames(model: Contract, assessment: Assessment, key: CellKey): string[] {
+  return [...new Set(assessment.cells[key].weakest.flatMap(line => line.best.map(({ card }) =>
+    card.picks.map(pick => championName(model, pick.champion)).join(' + '))))]
+}
+
 export function takeaway(model: Contract, assessment: Assessment): string {
   return limitingChoices(assessment).flatMap(choice => choice.decisive.map(key => {
     const side = key.startsWith('blue') ? 'blue' : 'red'
     const held = RIGHT_LABEL[choice.right].toLowerCase()
-    const cards = [...new Set(assessment.cells[key].weakest.flatMap(line => line.best.map(response => response.card.name)))]
+    const cards = openingNames(model, assessment, key)
     const reply = cards.length ? ' opens with <strong>' + h(cards.join(' or ')) + '</strong>' : ' has no prepared opening'
     const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>'
     if (assessment.draft.holder === 'away') {
       const order = key.endsWith('first') ? 'first' : 'second'
-      return '<p>If ' + h(model.away) + ' takes <strong>' + held + '</strong>, ' + h(model.home) + ' takes ' + order +
-        ' pick on ' + side + ' and' + reply + '.' + score + '</p>'
+      const answer = choice.right === 'first' || choice.right === 'second'
+        ? ' chooses <strong>' + side + ' side</strong>, drafts ' + order
+        : ' chooses <strong>' + order + ' pick</strong> on ' + side + ' side'
+      return '<p>If ' + h(model.away) + ' takes <strong>' + held + '</strong>, ' + h(model.home) + answer + ' and' + reply + '.' + score + '</p>'
     }
     return '<p>Keep <strong>' + held + '</strong>. If ' + h(model.away) + ' takes <strong>' + opposingRight(key, choice.right) +
       '</strong>, ' + h(model.home) + reply + ' from <strong>' + side + ' side</strong>.' + score + '</p>'
@@ -72,7 +79,7 @@ function choiceList(assessment: Assessment, right: Right): string {
   return '<div class="right-list" aria-label="First Selection rights">' +
     (['blue', 'red', 'first', 'second'] as const).map(option => {
       const selected = right === option
-      const champion = draft.holder === 'home' && decision?.keptFloor && decision.bestRights.includes(option)
+      const champion = assessment.rulesReady && draft.holder === 'home' && decision?.keptFloor && decision.bestRights.includes(option)
       const value = choices?.find(choice => choice.right === option)?.grade
       return '<button id="right-' + option + '" class="right-option' + (champion ? ' preferred' : '') +
         '" data-action="right" data-right="' + option + '" aria-pressed="' + selected + '">' +
@@ -92,7 +99,7 @@ function replyBar(model: Contract, assessment: Assessment, right: Right): string
     '</span><div class="reply-options">' + choice.responses.map(response => {
       const decisive = choice.decisive.includes(response.cell)
       const label = draft.holder === 'home' ? (decisive ? 'Lowest reply' : 'Other reply') : (decisive ? 'Better reply' : 'Other reply')
-      return '<button class="reply-option' + (decisive ? ' adverse' : '') + '" data-action="panel" data-cell="' + response.cell +
+      return '<button id="reply-' + response.cell + '" class="reply-option' + (decisive ? ' adverse' : '') + '" data-action="panel" data-cell="' + response.cell +
         '" aria-label="' + h(model.home) + ' ' + cellName(response.cell) + ', grade ' + response.grade + ', ' + label + '">' +
         '<span>' + CELL_LABEL[response.cell] + '</span><strong>' + response.grade + '</strong><small>' + label + '</small></button>'
     }).join('') + '</div></div>'
@@ -103,8 +110,7 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
   const choices = assessment.draft.holder === 'away' ? assessment.decision?.concede : assessment.decision?.keep
   const choice = choices?.find(branch => branch.right === right)
   const decisive = choice?.decisive.includes(key)
-  const weakest = cell.weakest[0]
-  const opening = weakest?.best.map(row => row.card.name).join(' / ')
+  const opening = openingNames(model, assessment, key).join(' / ')
   const [side, order] = key.split('-')
   const status = assessment.series.clinch ? 'Finished' : !cell.canReview ? 'Needs setup' : cell.reviewed ? 'Reviewed' : 'Review needed'
   return '<button id="panel-' + key + '" data-action="panel" data-cell="' + key + '" class="fold-panel ' + side +
@@ -119,7 +125,7 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
     '</span><span class="arrow" aria-hidden="true">↗</span></span></button>'
 }
 
-export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, canSwap: boolean, hasBaseline: boolean): string {
+export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, canSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
   const { series, draft, cells } = assessment
   const quickReview = !series.clinch && CELLS.every(key => cells[key].canReview && !cells[key].gaps.length) &&
     CELLS.some(key => !cells[key].reviewed)
@@ -158,7 +164,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
       : 'Replace Tarn Lark with Ember Lynx in Game 2 and see what happens to both first-pick openings.') +
     '</p></div><div class="tray-actions">' + (canSwap ? '<button class="accent" id="swap-pick" data-action="swap">Swap the Game 2 pick</button>' : '') +
     (hasBaseline ? '<button class="outline" data-action="view" data-view="sheet">Compare both plans</button>' : '') +
-    (swapped ? '<button class="outline" data-action="undo">Undo swap</button>' : '') + '</div></section>' : '') +
+    (swapped && canUndoSwap ? '<button class="outline" data-action="undo-swap">Undo swap</button>' : '') + '</div></section>' : '') +
     '<div class="depth-summary">' + (assessment.retained.total
       ? '<p><strong>' + assessment.retained.lost.length + ' of ' + assessment.retained.total +
       ' Game 1 prepared champions</strong> were used in earlier games.</p>' : '<p>Game 1 preparation will appear here once you add response cards.</p>') +

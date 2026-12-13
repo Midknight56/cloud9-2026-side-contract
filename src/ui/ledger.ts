@@ -37,7 +37,7 @@ export function historyView(model: Contract, assessment: Assessment, editGame: n
     '</div>' + formMessage(series.errors) + (!model.history.length ? '<p class="muted">No games have been recorded.</p>' : '') +
     model.history.map((game, index) => {
       const result = series.entries[index]
-      if (editGame === index + 1) return gameEditor(model, game, false)
+      if (editGame === index + 1) return gameEditor(model, { ...game, game: index + 1 }, false)
       const calls = (['home', 'away'] as const).map(team => '<div><strong>' + h(model[team]) + '</strong><p>' +
         game[team].map(id => h(championName(model, id))).join(' · ') + '</p></div>').join('')
       return '<article class="game-record" id="record-game-' + (index + 1) + '"><div class="game-record-head"><div><div class="small-label">' +
@@ -76,7 +76,7 @@ export function setupView(model: Contract): string {
     '>I verified the event rules, patch, disables and pick/ban order.</label><button class="accent" type="submit">Save event settings</button></form></section>' +
     '<section class="workspace-panel"><h2>Champion pool</h2><p>One champion per row. Enter four tab-separated fields as shown. ' +
     'Use Top, Jungle, Mid, Bot and Support. Separate flexible roles with a vertical bar.</p>' +
-    '<pre class="format-example">ember-lynx    Ember Lynx    Top|Jungle    eligible\nnight-ram     Night Ram     Top           disabled</pre>' +
+    '<pre class="format-example">ember-lynx\tEmber Lynx\tTop|Jungle\teligible\nnight-ram\tNight Ram\tTop\tdisabled</pre>' +
     '<form data-form="roster"><label>Import a roster text file<input id="roster-upload" type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values"></label>' +
     '<label>Roster text<textarea name="roster" id="roster-text" spellcheck="false" rows="10">' + h(rosterText(model.roster)) +
     '</textarea></label><button class="accent" type="submit">Save champion pool</button></form>' +

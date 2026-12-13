@@ -1,0 +1,13 @@
+# Third-party notices
+
+The proposed [MIT license](LICENSE) covers original Side Contract source, original documentation and the invented practice fixture. The draft grant excludes third-party packages, their accompanying notices, trademarks, quoted rules, and external assets or restricted records. The static app uses system fonts and includes no third-party package code, portraits or match records.
+
+| Development dependency | Version | Terms and where to read the bundled notices |
+| --- | --- | --- |
+| TypeScript | 5.9.3 | Apache-2.0. `node_modules/typescript/LICENSE.txt` and `ThirdPartyNoticeText.txt`. |
+| Playwright Core | 1.65.2 | Apache-2.0. `node_modules/playwright-core/LICENSE`, `NOTICE` and `ThirdPartyNotices.txt`. |
+| axe-core | 4.11.1 | MPL-2.0. `node_modules/axe-core/LICENSE` and `LICENSE-3RD-PARTY.txt`. |
+
+The lockfile identifies these packages. Chromium used for local verification and FFmpeg used for the private film are installed tools under their own terms. Neither is bundled in the application. Riot and Cloud9 names identify the event or rules context. The app contains links to the published rules.
+
+This checkout and the proposed licensing files are for local review.

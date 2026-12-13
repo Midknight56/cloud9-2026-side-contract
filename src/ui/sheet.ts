@@ -1,4 +1,5 @@
 import type { Assessment } from '../domain/contract.js'
+import { ORIGINAL_PICK, SWAP_PICK } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
 import { RIGHT_LABEL } from '../domain/selection.js'
@@ -69,7 +70,7 @@ function sheet(input: SheetInput, caption: string, comparison = false): string {
   const floor = draft.holder === 'away' ? decision?.concededFloor : decision?.keptFloor
   const recommendations = limitingChoices(value)
   const summary = takeaway(model, value)
-  const trimmed = comparison && recommendations.length > 0
+  const trimmed = comparison && draft.holder === 'home' && recommendations.length > 0
   const visibleBranches = trimmed ? recommendations : branches
   const detailKeys = trimmed ? [...new Set(recommendations.flatMap(choice => choice.decisive))] : [...CELLS]
   const shared = sharedBans(value, detailKeys)
@@ -118,9 +119,18 @@ export function paperBody(current: SheetInput, baseline: SheetInput | null): str
         ] : []))
     })
     : []
+  const beforeFirst = baseline?.value.decision?.keep.find(choice => choice.right === 'first')?.grade
+  const afterFirst = current.value.decision?.keep.find(choice => choice.right === 'first')?.grade
+  const equivalentPractice = baseline?.model.provenance === 'practice' && current.model.provenance === 'practice' &&
+    baseline.model.history[1]?.home[0] === ORIGINAL_PICK && current.model.history[1]?.home[0] === SWAP_PICK &&
+    current.value.series.used.get(SWAP_PICK) === 2 && baseline.value.series.nextGame === 3 && current.value.series.nextGame === 3
+  const cause = equivalentPractice && beforeFirst !== undefined && afterFirst !== undefined && beforeFirst > afterFirst
+    ? ' Ember Lynx is now unavailable under Full Fearless. The floor for keeping first pick drops from ' +
+      beforeFirst + '/9 to ' + afterFirst + '/9.'
+    : ' Earlier picks are unavailable in later games under Full Fearless.'
   return '<div id="print-body" class="paper-wrap' + (baseline ? ' comparing' : '') + '">' +
     (note.length ? '<div class="paper-note"><strong>What changed in the ledger</strong><p>' + note.map(h).join(' · ') +
-      '. The replacement pick is unavailable in later games under Full Fearless.</p></div>' : '') +
+      '.' + cause + '</p></div>' : '') +
     previous + sheet(current, baseline ? 'After the edit' : 'Decision sheet', baseline !== null) + '</div>'
 }
 

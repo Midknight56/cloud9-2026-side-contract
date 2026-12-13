@@ -27,15 +27,17 @@ const storage = document.querySelector<HTMLElement>('#storage-status')!
 interface PlanState {
   model: Contract
   baseline: Contract | null
+  swapBefore: Contract | null
 }
 
 let localCopy: string | null = null
 let storageAvailable = true
-let storageNote = 'Saved locally'
+let storageNote = 'No local edits'
 const undo: PlanState[] = []
 const initial = readStorage()
 let model = initial.model
 let baseline = initial.baseline
+let swapBefore = initial.swapBefore
 let value: Assessment = assess(model)
 let view: View = 'board'
 let mode: DialogMode | null = null
@@ -50,7 +52,7 @@ function suggestedRight(assessment: Assessment): Right {
 }
 
 function readStorage(): PlanState {
-  const fresh = () => ({ model: practiceContract(), baseline: null })
+  const fresh = () => ({ model: practiceContract(), baseline: null, swapBefore: null })
   try {
     localCopy = localStorage.getItem(STORAGE_KEY)
   } catch {
@@ -61,9 +63,15 @@ function readStorage(): PlanState {
   if (!localCopy) return fresh()
   try {
     const saved = JSON.parse(localCopy)
+    const model = parseContract(saved.model)
+    const baseline = saved.baseline ? parseContract(saved.baseline) : null
+    // Saves from before the practice undo snapshot used the comparison for both actions.
+    const legacy = saved.swapBefore === undefined && model.provenance === 'practice' &&
+      model.history[1]?.home[0] === SWAP_PICK && baseline?.history[1]?.home[0] === ORIGINAL_PICK
+    storageNote = 'Saved locally'
     return {
-      model: parseContract(saved.model),
-      baseline: saved.baseline ? parseContract(saved.baseline) : null
+      model, baseline,
+      swapBefore: saved.swapBefore ? parseContract(saved.swapBefore) : legacy ? baseline : null
     }
   } catch {
     storageNote = 'Local save could not be read · practice plan loaded'
@@ -71,22 +79,25 @@ function readStorage(): PlanState {
   }
 }
 
-function saveStorage(): void {
+function saveStorage(): boolean {
+  let saved = false
   if (storageAvailable) {
     try {
       if (localStorage.getItem(STORAGE_KEY) !== localCopy) {
         storageNote = 'Local save changed in another tab · download this plan to keep it'
       } else {
-        const next = JSON.stringify({ model, baseline })
+        const next = JSON.stringify({ model, baseline, swapBefore })
         localStorage.setItem(STORAGE_KEY, next)
         localCopy = next
         storageNote = 'Saved locally'
+        saved = true
       }
     } catch {
       storageNote = 'Temporary plan · storage could not save changes'
     }
   }
   storage.textContent = storageNote
+  return saved
 }
 
 function announce(message: string, error = false): void {
@@ -99,6 +110,15 @@ function announce(message: string, error = false): void {
   }
 }
 
+function announceEdit(notice: string, saved: boolean): void {
+  announce(saved ? notice : storageNote, !saved)
+}
+
+function rememberUndo(): void {
+  undo.push({ model, baseline, swapBefore })
+  if (undo.length > 30) undo.shift()
+}
+
 function refresh(focusId?: string): void {
   const active = document.activeElement
   const previousFocus = active instanceof HTMLElement && active.id && main.contains(active) ? active.id : ''
@@ -106,7 +126,8 @@ function refresh(focusId?: string): void {
   const practiceGame3 = model.provenance === 'practice' && value.series.nextGame === 3
   const changedPick = model.history[1]?.home[0]
   if (view === 'board') {
-    main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3 && changedPick === ORIGINAL_PICK, baseline !== null)
+    main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3 && changedPick === ORIGINAL_PICK,
+      baseline !== null, swapBefore !== null)
   } else if (view === 'history') {
     main.innerHTML = historyView(model, value, editGame)
   } else if (view === 'setup') {
@@ -130,35 +151,36 @@ function refresh(focusId?: string): void {
   if (mode) renderDialog()
 }
 
-function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, notify?: string, preserveBaseline?: boolean } = {}): void {
+function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, notify?: string, captureSwap?: boolean } = {}): boolean {
   const draft = structuredClone(model)
   change(draft)
   const updated = parseContract(draft)
   invalidateEditedReviews(model, updated)
-  if (options.snapshot !== false) {
-    undo.push({ model, baseline })
-    if (undo.length > 30) undo.shift()
+  if (options.snapshot !== false) rememberUndo()
+  if (options.captureSwap) {
+    baseline = model
+    swapBefore = model
   }
-  if (options.preserveBaseline) baseline = structuredClone(model)
   model = updated
-  saveStorage()
+  const saved = saveStorage()
   refresh()
-  announce(options.notify ?? 'Changes saved.')
+  announceEdit(options.notify ?? 'Changes saved.', saved)
+  return saved
 }
 
 function replace(next: Contract, notice: string, nextView: View = 'board'): void {
-  undo.push({ model, baseline })
-  if (undo.length > 30) undo.shift()
+  rememberUndo()
   closeDialog()
   model = next
   baseline = null
+  swapBefore = null
   value = assess(model)
   right = suggestedRight(value)
   view = nextView
   editGame = null
-  saveStorage()
+  const saved = saveStorage()
   refresh('main-title')
-  announce(notice)
+  announceEdit(notice, saved)
 }
 
 function restoreUndo(): void {
@@ -166,12 +188,35 @@ function restoreUndo(): void {
   if (!previous) return
   model = previous.model
   baseline = previous.baseline
+  swapBefore = previous.swapBefore
   const restored = assess(model)
   right = suggestedRight(restored)
   editGame = null
-  saveStorage()
+  const saved = saveStorage()
   refresh('main-title')
-  announce('Previous plan restored.')
+  announceEdit('Previous plan restored.', saved)
+}
+
+function undoSwap(): void {
+  if (model.provenance !== 'practice' || model.history[1]?.home[0] !== SWAP_PICK ||
+    swapBefore?.history[1]?.home[0] !== ORIGINAL_PICK) return
+  // Reload drops the Undo stack. Keep later edits and reuse only reviews still valid for the restored ledger.
+  const restored = structuredClone(model)
+  restored.history[1].home[0] = ORIGINAL_PICK
+  for (const draft of restored.drafts) {
+    if (draft.game <= 2) continue
+    const before = swapBefore.drafts.find(row => row.game === draft.game)
+    for (const key of CELLS) draft.cells[key].review = before?.cells[key].review ?? null
+  }
+  invalidateEditedReviews(swapBefore, restored)
+  rememberUndo()
+  if (baseline && JSON.stringify(baseline) === JSON.stringify(swapBefore)) baseline = null
+  swapBefore = null
+  model = restored
+  right = suggestedRight(assess(model))
+  const saved = saveStorage()
+  refresh('main-title')
+  announceEdit('Game 2 pick restored. Later edits kept.', saved)
 }
 
 function show(viewName: View): void {
@@ -233,7 +278,12 @@ function closeDialog(): void {
   mode = null
   panel = null
   if (modal.open) modal.close()
-  if (opener) (opener.isConnected ? opener : document.getElementById(opener.id))?.focus()
+  if (opener) {
+    const target = opener.isConnected ? opener : document.getElementById(opener.id)
+    const fallback = opener.dataset.cell ? document.getElementById('panel-' + opener.dataset.cell) : null
+    if (target) target.focus()
+    else fallback?.focus()
+  }
   opener = null
 }
 
@@ -344,7 +394,7 @@ function takeAction(button: HTMLElement): void {
     case 'swap':
       if (model.provenance === 'practice' && model.history[1]?.home[0] === ORIGINAL_PICK) {
         edit(draft => { draft.history[1].home[0] = SWAP_PICK }, {
-          preserveBaseline: true,
+          captureSwap: true,
           notify: 'Game 2 pick changed. Review the projections to calculate the revised choice.'
         })
         document.getElementById('review-all')?.focus()
@@ -353,8 +403,11 @@ function takeAction(button: HTMLElement): void {
     case 'keep-baseline':
     case 'clear-baseline':
       baseline = action === 'keep-baseline' ? structuredClone(model) : null
-      saveStorage()
+      announceEdit(action === 'keep-baseline' ? 'Comparison captured.' : 'Comparison cleared.', saveStorage())
       refresh()
+      break
+    case 'undo-swap':
+      undoSwap()
       break
     case 'undo':
       restoreUndo()
@@ -446,7 +499,7 @@ function submit(form: HTMLFormElement): void {
     case 'scenario':
       if (panel) {
         const key = panel.cell
-        edit(draft => {
+        const saved = edit(draft => {
           const plan = editableDraft(draft).cells[key]
           const row: Scenario = {
             id: form.dataset.id || itemId('projection', plan.scenarios.map(row => row.id)),
@@ -458,13 +511,13 @@ function submit(form: HTMLFormElement): void {
           if (panel) panel.scenario = row.id
         }, { notify: 'Projection saved. Confirm the panel after any corrections.' })
         changeActiveEditor(null)
-        announce('Projection saved. Confirm the panel after any corrections.')
+        announceEdit('Projection saved. Confirm the panel after any corrections.', saved)
       }
       break
     case 'card':
       if (panel) {
         const key = panel.cell
-        edit(draft => {
+        const saved = edit(draft => {
           const plan = editableDraft(draft).cells[key]
           const card: Card = {
             id: form.dataset.id || itemId('response', plan.cards.map(row => row.id)),
@@ -478,7 +531,7 @@ function submit(form: HTMLFormElement): void {
           else plan.cards[index] = card
         }, { notify: 'Card saved. Confirm the panel after any corrections.' })
         changeActiveEditor(null)
-        announce('Card saved. Confirm the panel after any corrections.')
+        announceEdit('Card saved. Confirm the panel after any corrections.', saved)
       }
       break
     case 'review-panel':
@@ -489,17 +542,18 @@ function submit(form: HTMLFormElement): void {
         modalTitle.focus()
       }
       break
-    case 'review-all':
+    case 'review-all': {
       if (!data.has('confirmed')) return
-      edit(draft => {
+      const saved = edit(draft => {
         const current = editableDraft(draft)
         for (const key of CELLS) current.cells[key].review = reviewCell(value.cells[key], [])
       }, { snapshot: false, notify: 'All four panels reviewed.' })
       closeDialog()
       right = suggestedRight(value)
       refresh('decision-title')
-      announce('All four panels reviewed.')
+      announceEdit('All four panels reviewed.', saved)
       break
+    }
   }
 }
 

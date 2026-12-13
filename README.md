@@ -26,7 +26,7 @@ npm run build
 npm start
 ```
 
-This is the 0.1.0 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
+This is the 0.1.1 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
 
 Open [the local board](http://127.0.0.1:4173/). Run `npm start -- 4300` to choose another port. Stop the local server with Ctrl+C.
 
@@ -36,7 +36,7 @@ The build emits a static site in `dist/`. The loopback server is enough to open 
 
 1. Start at Game 3. Cloud9 and Harbor Club are tied 1–1. Twenty distinct earlier picks leave the pool. Cloud9’s best right is **First pick** at grade 8.
 2. Inspect **Red side, first pick**. In the weaker projection, Harbor Club bans Rift Stag and Ember Lynx is the best legal card at 8. Inspect the other projection and Rift Stag is available at 9.
-3. Choose **Swap the Game 2 pick**. Tarn Lark becomes Ember Lynx. Confirm the projected scenario sets under the new ledger. Cloud9 now keeps **Second pick** at grade 4. Compare both plans in **Handout**, then use **Undo**.
+3. Choose **Swap the Game 2 pick**. Tarn Lark becomes Ember Lynx. Confirm the projected scenario sets under the new ledger. Cloud9 now keeps **Second pick** at grade 4. Compare both plans in **Handout**, then use **Undo swap** on the board. The practice undo remains available after reload and preserves later edits.
 4. Give Harbor Club First Selection. Select **Blue side** and inspect Cloud9’s 8-versus-6 choice on red. The handout includes all four branches and the conservative reply grade of 6.
 5. To inspect pool depth, open **Ledger** and choose Games 1, 3 and 5. The plan loses 0, 4 and 6 of the 14 champions appearing in Game 1’s opening cards. This is invented preparation. The pool excludes 0, 10 and 40 picks at those checkpoints.
 
@@ -59,3 +59,7 @@ npm run test:browser
 ```
 
 The browser check starts and closes its own loopback server. It writes screenshots, local PDFs, an invented plan file and a result report under `test-results/`. The Node tests do not need a browser. Read the [evidence](docs/VERIFICATION.md) and the [workflow record](AI_SHOWCASE.md).
+
+## Licensing
+
+The proposed [MIT license](LICENSE) covers original Side Contract source, documentation and the invented practice fixture. Third-party tools and materials keep their own terms. The static app includes no match records or bundled third-party package code. [Third-party notices](THIRD_PARTY_NOTICES.md)
