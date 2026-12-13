@@ -109,6 +109,7 @@
   .footer > div > span:first-child { color: var(--ink); font-weight: 700; }
   .footer p { padding-top: .6rem; max-width: 1383px; }
   #offline-status, #storage-status { opacity: .93; }
+  #board-status:not(:empty) + span { display: none; }
   .toast:not(:empty) {
     position: fixed; bottom: 17px; right: 17px; max-width: min(390px, calc(100vw - 34px)); z-index: 5; pointer-events: none;
     padding: .75rem .9rem; background: #2b442f; border: 1px solid #9fac76; box-shadow: 0 8px 35px #0008;
@@ -234,8 +235,10 @@
   .game-calls p { color: var(--quiet); overflow-wrap: anywhere; }
   .availability dl div { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: .42rem .15rem; gap: .7rem; }
   .availability dd { margin: 0; font-family: var(--display); font-size: 1.18rem; color: var(--accent); }
-  .availability table { table-layout: fixed; }
-  .availability th, .availability td { overflow-wrap: anywhere; padding-inline: clamp(.16rem, .6vw, .5rem); }
+  .availability table, .table-details table { table-layout: fixed; }
+  .availability th, .availability td, .table-details th, .table-details td {
+    overflow-wrap: anywhere; padding-inline: clamp(.16rem, .6vw, .5rem);
+  }
   .token-list { display: flex; flex-wrap: wrap; padding: 0; gap: .36rem; list-style: none; }
   .token-list li { border: 1px solid var(--line); padding: .3rem .4rem; }
   .token-list small { color: var(--quiet); }

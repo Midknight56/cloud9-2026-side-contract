@@ -58,6 +58,8 @@ try {
   await modal.getByRole('checkbox').check()
   await modal.getByRole('button', { name: 'Confirm all four panels' }).click()
   assert.equal(await title.textContent(), 'Second pick')
+  assert.equal(await page.locator('#board-status').textContent(), 'All four panels reviewed.')
+  assert.equal(await page.locator('#status').textContent(), '')
   assert.equal(await page.locator('#panel-blue-first .panel-grade').textContent(), '2/9')
   assert.equal(await page.locator('#panel-red-first .panel-grade').textContent(), '1/9')
   await page.screenshot({ path: resolve(output, '03-board-revised.png'), fullPage: true })

@@ -53,6 +53,8 @@
   .paper-wrap.comparing { grid-template-columns: minmax(0, 1fr); }
 }
 @media screen and (max-width: 425px) {
+  .paper-head { flex-wrap: wrap; }
+  .paper-score { min-width: 0; text-align: left; }
   .paper-openers { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {

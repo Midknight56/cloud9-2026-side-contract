@@ -155,7 +155,8 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '<p>Side and pick order are shown for ' + h(model.home || 'your team') + '.</p></div><div class="board-legend">' +
     '<span class="legend-line" aria-hidden="true"></span>' + (draft.holder === 'away' ? 'Better reply' : 'Weakest reply') + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
-    '<div class="board-foot"><p>Coach grade out of 9. Each panel shows the weakest reviewed scenario.</p>' +
+    '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
+    'Coach grade out of 9. Each panel shows the weakest reviewed scenario.</span></p>' +
     (quickReview ? '<button class="accent" data-action="review-all" id="review-all">Review all projections</button>' : '<button class="outline" data-action="view" data-view="sheet">Open handout ↗</button>') +
     '</div><details class="table-details"><summary>Read the four panel grades as a table</summary><table><caption>Coach grades for ' + h(model.home) +
     '</caption><thead><tr><th scope="col">Side</th><th scope="col">First pick</th><th scope="col">Second pick</th></tr></thead><tbody>' +

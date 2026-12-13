@@ -111,13 +111,15 @@ function saveStorage(): boolean {
   return saved
 }
 
-function announce(message: string, error = false): void {
-  const target = mode && modal.open ? document.querySelector<HTMLElement>('#dialog-status')! : status
+function announce(message: string, error = false, inline = false): void {
+  const boardStatus = inline ? document.querySelector<HTMLElement>('#board-status') : null
+  const target = mode && modal.open ? document.querySelector<HTMLElement>('#dialog-status')! : boardStatus ?? status
+  if (boardStatus) status.textContent = ''
   target.textContent = message
   target.classList.toggle('error', error)
-  if (target === status) {
+  if (target === status || target === boardStatus) {
     window.clearTimeout(statusTimer)
-    statusTimer = window.setTimeout(() => { status.textContent = '' }, error ? 14000 : 6500)
+    statusTimer = window.setTimeout(() => { target.textContent = '' }, error ? 14000 : 6500)
   }
 }
 
@@ -578,7 +580,8 @@ function submit(form: HTMLFormElement): void {
       closeDialog()
       right = suggestedRight(value)
       refresh('decision-title')
-      announceEdit('All four panels reviewed.', saved)
+      if (saved) announce('All four panels reviewed.', false, true)
+      else announceEdit('', saved)
       break
     }
   }

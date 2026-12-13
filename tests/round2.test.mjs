@@ -42,6 +42,11 @@ test('a renamed champion uses its event name in the comparison explanation', () 
   })
   assert.match(text, /Tarn Lark → Amber Falcon/u)
   assert.doesNotMatch(text, /Ember Lynx is now unavailable/u)
+  const escaped = compare('home','home', model => {
+    model.roster.find(row => row.id === 'ember-lynx').name = 'Rose <Ibis>'
+  })
+  assert.match(escaped, /Rose &lt;Ibis&gt; is now unavailable/u)
+  assert.doesNotMatch(escaped, /<Ibis>/u)
 })
 
 test('blank roster files are rejected while valid plans can still start without champions', () => {

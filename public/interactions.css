@@ -94,6 +94,8 @@
     .topbar-inner { flex-wrap: wrap; justify-content: space-between; gap: .1rem .55rem; padding-top: .35rem; }
     .topbar nav { order: 3; flex-wrap: wrap; width: 100%; min-height: 50px; gap: .25rem; }
     .topbar nav button { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .top-actions, .modal-header, .holder-group { flex-wrap: wrap; }
+    .holder-group button { flex-basis: 7rem; }
     .brand { gap: .6rem; }
     .brand-glyph { width: 23px; height: 23px; }
     .brand strong { font-size: 1.06rem; }
@@ -101,6 +103,7 @@
     .hero, .subhero { flex-wrap: wrap; align-items: start; gap: 1rem; padding-top: 26px; padding-bottom: 19px; margin-bottom: .7rem; }
     .series-score { width: 100%; }
     .board-layout, .ledger-layout, .setup-layout { grid-template-columns: 1fr; }
+    .game-calls, .fields-grid, .history-picks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
     .map-wrap { grid-row: 1; }
     .map-heading h2 { font-size: 1.45rem; }
     .practice-tray, .depth-summary, .board-foot { align-items: flex-start; flex-direction: column; }
