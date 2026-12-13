@@ -1,0 +1,45 @@
+import { createHash } from 'node:crypto'
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+
+const root = new URL('../', import.meta.url)
+const source = new URL('src/', root)
+const output = new URL('dist/', root)
+const publicFolder = new URL('public/', root)
+const names = (await readdir(source, { recursive: true }))
+  .filter(path => path.endsWith('.ts'))
+  .map(path => path.replaceAll('\\', '/').replace(/\.ts$/u, '.js'))
+const pages = (await readdir(publicFolder)).sort()
+await mkdir(output, { recursive: true })
+for (const name of pages) await cp(new URL(name, publicFolder), new URL(name, output))
+const assets = [...names, ...pages].sort()
+const digest = createHash('sha256')
+for (const name of assets) {
+  digest.update(name)
+  digest.update(await readFile(new URL(name, output)))
+}
+const buildId = digest.digest('hex').slice(0, 16)
+const worker = [
+  "'use strict'",
+  'const prefix = "side-contract:" + self.registration.scope + ":"',
+  'const revision = prefix + "' + buildId + '"',
+  'const assets = ' + JSON.stringify(assets.map(path => './' + path)),
+  'self.addEventListener("install", event => {',
+  '  event.waitUntil(caches.open(revision).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()))',
+  '})',
+  'self.addEventListener("activate", event => {',
+  '  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(prefix) && key !== revision).map(key => caches.delete(key)))).then(() => self.clients.claim()))',
+  '})',
+  'self.addEventListener("fetch", event => {',
+  '  if (event.request.method !== "GET" || !event.request.url.startsWith(self.registration.scope)) return',
+  '  const path = new URL(event.request.url).pathname',
+  '  const requested = assets.find(asset => new URL(asset, self.registration.scope).pathname === path)',
+  '  if (!requested && event.request.mode !== "navigate") return',
+  '  const target = requested ?? "./index.html"',
+  '  event.respondWith(caches.open(revision).then(cache => cache.match(target)).then(hit => hit ?? fetch(event.request)))',
+  '})',
+  ''
+].join('\n')
+await writeFile(new URL('sw.js', output), worker)
+await writeFile(new URL('build.json', output), JSON.stringify({ buildId, assets }, null, 2) + '\n')
+process.stdout.write('Side Contract build ' + buildId + ' · ' + assets.length + ' offline assets · ' + fileURLToPath(output) + '\n')

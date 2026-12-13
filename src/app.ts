@@ -1,0 +1,567 @@
+import type { Card, CellKey, Contract, Role, Scenario, Team } from './domain/model.js'
+import { CELLS, CELL_LABEL, MAX_IMPORT_BYTES, RULES, parseContract, parseRoster } from './domain/model.js'
+import { assess, editableDraft, invalidateEditedReviews } from './domain/contract.js'
+import type { Assessment } from './domain/contract.js'
+import { ORIGINAL_PICK, SWAP_PICK, blankContract, practiceContract } from './domain/fixtures.js'
+import { reviewCell } from './domain/openers.js'
+import type { Right } from './domain/selection.js'
+import { RIGHTS } from './domain/selection.js'
+import { boardView } from './ui/board.js'
+import type { PanelRoute } from './ui/drawer.js'
+import { panelView } from './ui/drawer.js'
+import { grade, h, itemId } from './ui/html.js'
+import { historyView, setupView } from './ui/ledger.js'
+import { handoutView } from './ui/sheet.js'
+
+type View = 'board' | 'history' | 'setup' | 'sheet'
+type DialogMode = 'cell' | 'files' | 'clear' | 'review'
+const STORAGE_KEY = 'side-contract.plan.v1'
+const VIEWS: View[] = ['board', 'history', 'setup', 'sheet']
+const main = document.querySelector<HTMLElement>('#main')!
+const modal = document.querySelector<HTMLDialogElement>('#modal')!
+const modalTitle = document.querySelector<HTMLElement>('#modal-title')!
+const modalBody = document.querySelector<HTMLElement>('#modal-body')!
+const status = document.querySelector<HTMLElement>('#status')!
+const storage = document.querySelector<HTMLElement>('#storage-status')!
+
+interface PlanState {
+  model: Contract
+  baseline: Contract | null
+}
+
+let localCopy: string | null = null
+let storageAvailable = true
+let storageNote = 'Saved locally'
+const undo: PlanState[] = []
+const initial = readStorage()
+let model = initial.model
+let baseline = initial.baseline
+let value: Assessment = assess(model)
+let view: View = 'board'
+let mode: DialogMode | null = null
+let panel: PanelRoute | null = null
+let editGame: number | null = null
+let right: Right = suggestedRight(value)
+let opener: HTMLElement | null = null
+let statusTimer: number | undefined
+
+function suggestedRight(assessment: Assessment): Right {
+  return assessment.draft.holder === 'away' ? 'blue' : (assessment.decision?.bestRights[0] ?? 'first')
+}
+
+function readStorage(): PlanState {
+  const fresh = () => ({ model: practiceContract(), baseline: null })
+  try {
+    localCopy = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    storageAvailable = false
+    storageNote = 'Temporary plan · browser storage unavailable'
+    return fresh()
+  }
+  if (!localCopy) return fresh()
+  try {
+    const saved = JSON.parse(localCopy)
+    return {
+      model: parseContract(saved.model),
+      baseline: saved.baseline ? parseContract(saved.baseline) : null
+    }
+  } catch {
+    storageNote = 'Local save could not be read · practice plan loaded'
+    return fresh()
+  }
+}
+
+function saveStorage(): void {
+  if (storageAvailable) {
+    try {
+      if (localStorage.getItem(STORAGE_KEY) !== localCopy) {
+        storageNote = 'Local save changed in another tab · download this plan to keep it'
+      } else {
+        const next = JSON.stringify({ model, baseline })
+        localStorage.setItem(STORAGE_KEY, next)
+        localCopy = next
+        storageNote = 'Saved locally'
+      }
+    } catch {
+      storageNote = 'Temporary plan · storage could not save changes'
+    }
+  }
+  storage.textContent = storageNote
+}
+
+function announce(message: string, error = false): void {
+  const target = mode && modal.open ? document.querySelector<HTMLElement>('#dialog-status')! : status
+  target.textContent = message
+  target.classList.toggle('error', error)
+  if (target === status) {
+    window.clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => { status.textContent = '' }, error ? 14000 : 6500)
+  }
+}
+
+function refresh(focusId?: string): void {
+  const active = document.activeElement
+  const previousFocus = active instanceof HTMLElement && active.id && main.contains(active) ? active.id : ''
+  value = assess(model)
+  const practiceGame3 = model.provenance === 'practice' && value.series.nextGame === 3
+  const changedPick = model.history[1]?.home[0]
+  if (view === 'board') {
+    main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3 && changedPick === ORIGINAL_PICK, baseline !== null)
+  } else if (view === 'history') {
+    main.innerHTML = historyView(model, value, editGame)
+  } else if (view === 'setup') {
+    main.innerHTML = setupView(model)
+  } else {
+    main.innerHTML = handoutView({ model, value }, baseline ? { model: baseline, value: assess(baseline) } : null)
+  }
+  for (const tab of document.querySelectorAll<HTMLElement>('#nav [data-view]')) {
+    if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page')
+    else tab.removeAttribute('aria-current')
+  }
+  document.querySelector<HTMLButtonElement>('#undo')!.disabled = !undo.length
+  storage.textContent = storageNote
+  if (focusId || previousFocus) {
+    const target = document.getElementById(focusId ?? previousFocus)
+    if (target && !(target instanceof HTMLButtonElement && target.disabled)) {
+      if (target.tagName.startsWith('H')) target.tabIndex = -1
+      target.focus({ preventScroll: !focusId })
+    }
+  }
+  if (mode) renderDialog()
+}
+
+function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, notify?: string, preserveBaseline?: boolean } = {}): void {
+  const draft = structuredClone(model)
+  change(draft)
+  const updated = parseContract(draft)
+  invalidateEditedReviews(model, updated)
+  if (options.snapshot !== false) {
+    undo.push({ model, baseline })
+    if (undo.length > 30) undo.shift()
+  }
+  if (options.preserveBaseline) baseline = structuredClone(model)
+  model = updated
+  saveStorage()
+  refresh()
+  announce(options.notify ?? 'Changes saved.')
+}
+
+function replace(next: Contract, notice: string, nextView: View = 'board'): void {
+  undo.push({ model, baseline })
+  if (undo.length > 30) undo.shift()
+  closeDialog()
+  model = next
+  baseline = null
+  value = assess(model)
+  right = suggestedRight(value)
+  view = nextView
+  editGame = null
+  saveStorage()
+  refresh('main-title')
+  announce(notice)
+}
+
+function restoreUndo(): void {
+  const previous = undo.pop()
+  if (!previous) return
+  model = previous.model
+  baseline = previous.baseline
+  const restored = assess(model)
+  right = suggestedRight(restored)
+  editGame = null
+  saveStorage()
+  refresh('main-title')
+  announce('Previous plan restored.')
+}
+
+function show(viewName: View): void {
+  view = viewName
+  editGame = null
+  refresh('main-title')
+}
+
+function renderDialog(): void {
+  const label = document.querySelector<HTMLElement>('#modal-kicker')!
+  const hint = document.querySelector<HTMLElement>('#dialog-status')!
+  hint.textContent = ''
+  const previousId = modal.contains(document.activeElement) ? document.activeElement?.id : ''
+  if (mode === 'cell' && panel) {
+    const reply = panelView(model, value, panel)
+    label.textContent = (model.home || 'Our team') + ' · Game ' + value.series.nextGame
+    modalTitle.textContent = reply.title
+    modalBody.innerHTML = reply.content
+  } else if (mode === 'files') {
+    label.textContent = 'Local files'
+    modalTitle.textContent = 'Manage your plan'
+    modalBody.innerHTML = '<p>Plan files include the ledger, champion roles, coach grades and projection reviews.</p>' +
+      '<div class="file-actions"><button class="accent" data-action="save-plan">Save plan JSON</button>' +
+      '<label>Open a plan JSON file<input id="plan-upload" type="file" accept=".json,application/json"></label>' +
+      '<button class="outline" data-action="load-practice">Load Game 3 practice</button>' +
+      '<button class="outline" data-action="create-blank">Start a blank plan</button>' +
+      '<button class="outline danger" data-action="clear-plan">Clear local draft</button></div>'
+  } else if (mode === 'clear') {
+    label.textContent = 'Local files'
+    modalTitle.textContent = 'Clear the local draft?'
+    modalBody.innerHTML = '<p>This removes the current plan and comparison from the local save. Undo is available until you close this page.</p>' +
+      '<div class="editor-actions"><button class="accent" data-action="confirm-clear">Clear draft</button>' +
+      '<button class="outline" data-action="close-dialog">Cancel</button></div>'
+  } else if (mode === 'review') {
+    label.textContent = 'Coach review'
+    modalTitle.textContent = 'Reconfirm all four panels'
+    modalBody.innerHTML = '<p>Review the projection names and result below. Open a panel to check its bans, cards and blockers.</p>' +
+      '<ul class="review-summary">' + CELLS.map(key =>
+        '<li><strong>' + CELL_LABEL[key] + '</strong><span>' + value.cells[key].scenarios.map(row =>
+          h(row.scenario.name) + ' · ' + grade(row.grade) + '/9').join(' / ') + '</span></li>').join('') +
+      '</ul><form data-form="review-all"><label class="checkbox"><input name="confirmed" type="checkbox" required>' +
+      'I reviewed these scenario sets under the current ledger.</label><button type="submit" class="accent">Confirm all four panels</button></form>'
+  }
+  modalBody.querySelectorAll('button[data-action]').forEach((button, index) => {
+    button.id = 'dialog-action-' + index
+  })
+  if (previousId) document.getElementById(previousId)?.focus()
+}
+
+function openDialog(next: DialogMode, trigger: HTMLElement): void {
+  if (!modal.open) opener = trigger
+  mode = next
+  renderDialog()
+  if (!modal.open) modal.showModal()
+  modalTitle.focus()
+}
+
+function closeDialog(): void {
+  mode = null
+  panel = null
+  if (modal.open) modal.close()
+  if (opener) (opener.isConnected ? opener : document.getElementById(opener.id))?.focus()
+  opener = null
+}
+
+function download(name: string, type: string, contents: string): void {
+  const url = URL.createObjectURL(new Blob([contents], { type }))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = name
+  anchor.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function savePlan(): void {
+  const body = JSON.stringify(model, null, 2) + '\n'
+  download('side-contract-game-' + Math.min(model.bestOf, value.series.nextGame) + '.json', 'application/json', body)
+  announce('Plan file exported.')
+}
+
+async function saveHandout(): Promise<void> {
+  const response = await fetch(new URL('./sheet.css', import.meta.url))
+  if (!response.ok) throw new Error('Unable to load the print stylesheet.')
+  const css = await response.text()
+  const paper = document.querySelector('#print-body')
+  if (!paper) throw new Error('Open the decision sheet before exporting it.')
+  download('side-contract-handout.html', 'text/html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Side Contract handout</title><style>' +
+    css + '</style><body class="standalone-sheet">' + paper.outerHTML + '</body></html>')
+  announce('Printable handout downloaded.')
+}
+
+function changeActiveEditor(editing: 'scenario' | 'card' | null, id = ''): void {
+  if (!panel) return
+  panel.edit = editing
+  panel.id = id
+  renderDialog()
+  const field = editing ? modalBody.querySelector<HTMLElement>('input[name="name"]') : null
+  const target = field ?? modalTitle
+  target.focus()
+}
+
+function takeAction(button: HTMLElement): void {
+  const { action, team, game, cell, id } = button.dataset
+  switch (action) {
+    case 'view':
+      if (VIEWS.includes(button.dataset.view as View)) show(button.dataset.view as View)
+      break
+    case 'holder':
+      if (!value.series.clinch) {
+        const holder = team as Team
+        right = holder === 'away' ? 'blue' : (value.decision?.bestRights[0] ?? 'first')
+        edit(draft => { editableDraft(draft).holder = holder }, { notify: model[holder] + ' now has First Selection.' })
+      }
+      break
+    case 'right':
+      if (RIGHTS.includes(button.dataset.right as Right)) {
+        right = button.dataset.right as Right
+        refresh()
+      }
+      break
+    case 'panel':
+      if (value.series.clinch || !CELLS.includes(cell as CellKey)) return
+      panel = {
+        cell: cell as CellKey, edit: null, id: '',
+        scenario: value.cells[cell as CellKey].weakest[0]?.scenario.id ?? ''
+      }
+      openDialog('cell', button)
+      break
+    case 'scenario':
+      if (panel && id) {
+        panel.scenario = id
+        renderDialog()
+      }
+      break
+    case 'edit-scenario':
+      changeActiveEditor('scenario', id)
+      break
+    case 'edit-card':
+      changeActiveEditor('card', id)
+      break
+    case 'cancel-editor':
+      changeActiveEditor(null)
+      break
+    case 'delete-scenario':
+      if (panel) {
+        const key = panel.cell
+        panel.edit = null
+        panel.scenario = ''
+        edit(draft => {
+          const plan = editableDraft(draft).cells[key]
+          plan.scenarios = plan.scenarios.filter(row => row.id !== id)
+        }, { notify: 'Projection removed. Undo is available from the toolbar.' })
+        modalTitle.focus()
+      }
+      break
+    case 'delete-card':
+      if (panel) {
+        const key = panel.cell
+        panel.edit = null
+        edit(draft => {
+          const plan = editableDraft(draft).cells[key]
+          plan.cards = plan.cards.filter(row => row.id !== id)
+        }, { notify: 'Response card removed. Undo is available from the toolbar.' })
+        modalTitle.focus()
+      }
+      break
+    case 'review-all':
+      openDialog('review', button)
+      break
+    case 'swap':
+      if (model.provenance === 'practice' && model.history[1]?.home[0] === ORIGINAL_PICK) {
+        edit(draft => { draft.history[1].home[0] = SWAP_PICK }, {
+          preserveBaseline: true,
+          notify: 'Game 2 pick changed. Review the projections to calculate the revised choice.'
+        })
+        document.getElementById('review-all')?.focus()
+      }
+      break
+    case 'keep-baseline':
+    case 'clear-baseline':
+      baseline = action === 'keep-baseline' ? structuredClone(model) : null
+      saveStorage()
+      refresh()
+      break
+    case 'undo':
+      restoreUndo()
+      break
+    case 'practice-game':
+      replace(practiceContract(Number(game)), 'Practice ledger loaded.', 'history')
+      break
+    case 'add-game':
+      editGame = value.series.nextGame
+      refresh()
+      main.querySelector<HTMLInputElement>('form[data-form="game"] select')?.focus()
+      break
+    case 'edit-game':
+      editGame = Number(game)
+      refresh()
+      main.querySelector<HTMLInputElement>('form[data-form="game"] select')?.focus()
+      break
+    case 'close-game':
+      editGame = null
+      refresh('main-title')
+      break
+    case 'remove-game':
+      edit(draft => { draft.history.pop() }, { notify: 'Last game removed. Review the new opening context.' })
+      refresh('main-title')
+      break
+    case 'print':
+      window.print()
+      break
+    case 'save-handout':
+      void saveHandout().catch(error => announce(String(error instanceof Error ? error.message : error), true))
+      break
+    case 'save-plan':
+      savePlan()
+      break
+    case 'files':
+      openDialog('files', button)
+      break
+    case 'clear-plan':
+      openDialog('clear', button)
+      break
+    case 'confirm-clear':
+      replace(blankContract(), 'Local draft and comparison cleared.', 'setup')
+      break
+    case 'close-dialog':
+      closeDialog()
+      break
+    case 'load-practice':
+      replace(practiceContract(), 'Game 3 practice loaded.')
+      break
+    case 'create-blank':
+      replace(blankContract(), 'Blank plan ready. Enter your event and champion pool.', 'setup')
+      break
+  }
+}
+
+function submit(form: HTMLFormElement): void {
+  const data = new FormData(form)
+  const read = (key: string) => String(data.get(key) ?? '').trim()
+  const values = (key: string, length: number) => Array.from({ length }, (_, index) => read(key + '-' + index))
+  switch (form.dataset.form) {
+    case 'setup':
+      edit(draft => {
+        draft.title = read('title')
+        draft.home = read('home')
+        draft.away = read('away')
+        draft.bestOf = read('best-of') === '3' ? 3 : 5
+        draft.format = read('format') === RULES ? RULES : 'sandbox'
+        draft.patch = read('patch')
+        draft.formatSource = read('rules-source')
+        draft.rulesConfirmed = data.has('verified')
+      }, { notify: 'Event settings saved.' })
+      break
+    case 'roster':
+      edit(draft => { draft.roster = parseRoster(read('roster')) }, { notify: 'Pool saved. Recheck the ledger and opening projections.' })
+      break
+    case 'game': {
+      const game = Number(form.dataset.game)
+      editGame = null
+      edit(draft => {
+        draft.history[game - 1] = {
+          game,
+          winner: (read('winner') || null) as Team | null,
+          home: values('home', 5), away: values('away', 5), bans: values('ban', 10).filter(Boolean)
+        }
+      }, { notify: 'Game saved. Any conflicts are listed in the ledger.' })
+      document.getElementById('record-game-' + game)?.focus()
+      break
+    }
+    case 'scenario':
+      if (panel) {
+        const key = panel.cell
+        edit(draft => {
+          const plan = editableDraft(draft).cells[key]
+          const row: Scenario = {
+            id: form.dataset.id || itemId('projection', plan.scenarios.map(row => row.id)),
+            name: read('name'), bans: values('ban', 6), opponentOpener: read('opener')
+          }
+          const index = plan.scenarios.findIndex(scenario => scenario.id === row.id)
+          if (index === -1) plan.scenarios.push(row)
+          else plan.scenarios[index] = row
+          if (panel) panel.scenario = row.id
+        }, { notify: 'Projection saved. Confirm the panel after any corrections.' })
+        changeActiveEditor(null)
+        announce('Projection saved. Confirm the panel after any corrections.')
+      }
+      break
+    case 'card':
+      if (panel) {
+        const key = panel.cell
+        edit(draft => {
+          const plan = editableDraft(draft).cells[key]
+          const card: Card = {
+            id: form.dataset.id || itemId('response', plan.cards.map(row => row.id)),
+            name: read('name'), rationale: read('rationale'), grade: Number(read('grade')),
+            picks: Array.from({ length: key.endsWith('first') ? 1 : 2 }, (_, index) => ({
+              champion: read('pick-' + index), role: read('role-' + index) as Role
+            }))
+          }
+          const index = plan.cards.findIndex(row => row.id === card.id)
+          if (index === -1) plan.cards.push(card)
+          else plan.cards[index] = card
+        }, { notify: 'Card saved. Confirm the panel after any corrections.' })
+        changeActiveEditor(null)
+        announce('Card saved. Confirm the panel after any corrections.')
+      }
+      break
+    case 'review-panel':
+      if (panel) {
+        const key = panel.cell
+        edit(draft => { editableDraft(draft).cells[key].review = reviewCell(value.cells[key], data.getAll('gap').map(String)) },
+          { snapshot: false, notify: 'Panel reviewed.' })
+        modalTitle.focus()
+      }
+      break
+    case 'review-all':
+      if (!data.has('confirmed')) return
+      edit(draft => {
+        const current = editableDraft(draft)
+        for (const key of CELLS) current.cells[key].review = reviewCell(value.cells[key], [])
+      }, { snapshot: false, notify: 'All four panels reviewed.' })
+      closeDialog()
+      right = suggestedRight(value)
+      refresh('decision-title')
+      announce('All four panels reviewed.')
+      break
+  }
+}
+
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return
+  const button = event.target.closest<HTMLElement>('button[data-action]')
+  if (!button) return
+  try {
+    takeAction(button)
+  } catch (error) {
+    announce(error instanceof Error ? error.message : 'The action failed.', true)
+  }
+})
+
+document.addEventListener('submit', event => {
+  const form = event.target
+  if (!(form instanceof HTMLFormElement) || !form.dataset.form) return
+  event.preventDefault()
+  try {
+    submit(form)
+  } catch (error) {
+    announce(error instanceof Error ? error.message : 'The changes could not be saved.', true)
+  }
+})
+
+document.addEventListener('change', event => {
+  const input = event.target
+  if (!(input instanceof HTMLInputElement) || !['plan-upload', 'roster-upload'].includes(input.id) || !input.files?.length) return
+  const file = input.files[0]
+  input.value = ''
+  if (file.size > MAX_IMPORT_BYTES) {
+    announce('Import files must be smaller than 1 MB.', true)
+    return
+  }
+  void file.text().then(data => {
+    if (input.id === 'plan-upload') {
+      replace(parseContract(JSON.parse(data)), 'Local plan restored from file.')
+    } else {
+      const roster = parseRoster(data)
+      edit(draft => { draft.roster = roster }, { notify: 'Roster imported and saved.' })
+    }
+  }).catch(error => announce(error instanceof Error ? error.message : 'Import failed.', true))
+})
+
+modal.addEventListener('cancel', event => {
+  event.preventDefault()
+  closeDialog()
+})
+
+window.addEventListener('storage', event => {
+  if (event.key === STORAGE_KEY && event.newValue !== localCopy) {
+    storageNote = 'Local save changed in another tab · download this plan to keep it'
+    storage.textContent = storageNote
+  }
+})
+
+refresh()
+if ('serviceWorker' in navigator && /^https?:$/u.test(location.protocol)) {
+  const shellLabel = document.getElementById('offline-status')!
+  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    shellLabel.textContent = 'Offline-ready'
+  }).catch(() => {
+    shellLabel.textContent = 'Local server mode'
+  })
+}

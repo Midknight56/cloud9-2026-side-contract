@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local First Selection planner and decision sheet for League of Legends coaches.">
+  <meta name="theme-color" content="#172c22">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./interactions.css">
+  <link rel="stylesheet" href="./sheet.css">
+  <title>Side Contract · First Selection planner</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" data-action="view" data-view="board" aria-label="Side Contract, board">
+        <span class="brand-glyph" aria-hidden="true"><i></i></span>
+        <span><strong>Side Contract</strong><small>First Selection planner</small></span>
+      </button>
+      <nav id="nav" aria-label="Workspace">
+        <button data-action="view" data-view="board" aria-current="page">Board</button>
+        <button data-action="view" data-view="history">Ledger</button>
+        <button data-action="view" data-view="setup">Setup</button>
+        <button data-action="view" data-view="sheet">Handout</button>
+      </nav>
+      <div class="top-actions">
+        <button class="outline" id="undo" data-action="undo" disabled>Undo</button>
+        <button class="outline file-button" id="files" data-action="files">Plan files <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="workspace" tabindex="-1"></main>
+  <footer class="footer">
+    <div>
+      <span>Side Contract</span>
+      <a href="https://lolesports.com/en-US/lolesports/news/season-start-2026-lol-esports">2026 First Selection</a>
+      <a href="https://lolesports.com/en-US/news/lol-esports-in-2025">Full Fearless</a>
+      <span id="offline-status">Local mode</span>
+      <span id="storage-status">Local save</span>
+    </div>
+    <p>Side Contract is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+  <div id="status" role="status" aria-live="polite" class="toast"></div>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <header class="modal-header">
+      <div><div id="modal-kicker" class="small-label"></div><h2 id="modal-title" tabindex="-1"></h2></div>
+      <button class="outline" id="close-drawer" data-action="close-dialog">Close <span aria-hidden="true">×</span></button>
+    </header>
+    <div id="dialog-status" role="status" aria-live="polite"></div>
+    <div id="modal-body"></div>
+  </dialog>
+  <noscript><p class="workspace">Enable JavaScript to open the local planner.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
