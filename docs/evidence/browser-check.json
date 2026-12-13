@@ -1,5 +1,5 @@
 {
-  "build": "f2c86f4fddabd85c",
+  "build": "0e6ed6f305a51ff4",
   "browser": "159.0.8154.6",
   "completed": [
     "Keyboard path, modal escape, focus return, fallback and projected ban reason",
@@ -9,7 +9,7 @@
     "Fresh mobile profile imports exported plan; touch opens, edits and reconfirms a projection",
     "390 px viewport, 44 px touch targets, lost preparation 0/4/6 and closed five-game ledger",
     "Local draft clear and undo",
-    "200% text size at 720 CSS pixels without horizontal scrolling",
+    "200% text size at 720 and 390 CSS pixels without horizontal scrolling or clipped grades",
     "Axe WCAG 2A, 2AA and 2.1AA checks across all five surfaces",
     "Practice undo survives reload and a cleared comparison while preserving the later holder change",
     "Stale-tab and storage-quota edits stay temporary with accurate status feedback"
