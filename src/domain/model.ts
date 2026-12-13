@@ -261,7 +261,8 @@ export function parseContract(value: unknown): Contract {
 
 export function parseRoster(text: string): Champion[] {
   const rows = text.split(/\r?\n/u).filter(row => row.trim())
-  return uniqueIds(list(rows, 'Roster', 250, (value, path) => {
+  if (!rows.length) invalid('Roster', 'needs at least one champion')
+  const champions = uniqueIds(list(rows, 'Roster', 250, (value, path) => {
     const fields = (value as string).split('\t').map(field => field.trim())
     if (fields.length !== 4) invalid(path, 'needs four tab-separated fields')
     const [id, name, rawRoles, status] = fields
@@ -269,6 +270,13 @@ export function parseRoster(text: string): Champion[] {
     const roles = rawRoles.split('|').map(role => role.trim())
     return readChampion({ id, name, roles, disabled }, path)
   }), 'Roster')
+  if (hasDuplicateChampionNames(champions)) invalid('Roster', 'needs distinct champion names')
+  return champions
+}
+
+export function hasDuplicateChampionNames(champions: Champion[]): boolean {
+  const names = new Set(champions.map(champion => champion.name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()))
+  return names.size !== champions.length
 }
 
 export function rosterText(roster: Champion[]): string {

@@ -64,14 +64,25 @@ function readStorage(): PlanState {
   try {
     const saved = JSON.parse(localCopy)
     const model = parseContract(saved.model)
-    const baseline = saved.baseline ? parseContract(saved.baseline) : null
+    let auxiliaryInvalid = false
+    const optionalPlan = (entry: unknown) => {
+      if (entry === undefined || entry === null) return null
+      try {
+        return parseContract(entry)
+      } catch {
+        auxiliaryInvalid = true
+        return null
+      }
+    }
+    const baseline = optionalPlan(saved.baseline)
     // Saves from before the practice undo snapshot used the comparison for both actions.
     const legacy = saved.swapBefore === undefined && model.provenance === 'practice' &&
       model.history[1]?.home[0] === SWAP_PICK && baseline?.history[1]?.home[0] === ORIGINAL_PICK
-    storageNote = 'Saved locally'
+    const swapBefore = legacy ? baseline : optionalPlan(saved.swapBefore)
+    storageNote = auxiliaryInvalid ? 'Plan restored. An invalid comparison or practice undo was skipped.' : 'Saved locally'
     return {
       model, baseline,
-      swapBefore: saved.swapBefore ? parseContract(saved.swapBefore) : legacy ? baseline : null
+      swapBefore
     }
   } catch {
     storageNote = 'Local save could not be read · practice plan loaded'
@@ -402,6 +413,7 @@ function takeAction(button: HTMLElement): void {
       break
     case 'keep-baseline':
     case 'clear-baseline':
+      rememberUndo()
       baseline = action === 'keep-baseline' ? structuredClone(model) : null
       announceEdit(action === 'keep-baseline' ? 'Comparison captured.' : 'Comparison cleared.', saveStorage())
       refresh()
@@ -463,12 +475,24 @@ function takeAction(button: HTMLElement): void {
   }
 }
 
+function saveRoster(roster: Contract['roster'], notice: string): void {
+  const settings = document.querySelector<HTMLFormElement>('form[data-form="setup"]')
+  const pending = settings ? new FormData(settings) : null
+  edit(draft => { draft.roster = roster }, { notify: notice })
+  if (!pending) return
+  for (const field of document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('form[data-form="setup"] [name]')) {
+    if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = pending.has(field.name)
+    else field.value = String(pending.get(field.name) ?? '')
+  }
+}
+
 function submit(form: HTMLFormElement): void {
   const data = new FormData(form)
   const read = (key: string) => String(data.get(key) ?? '').trim()
   const values = (key: string, length: number) => Array.from({ length }, (_, index) => read(key + '-' + index))
   switch (form.dataset.form) {
-    case 'setup':
+    case 'setup': {
+      const pending = document.querySelector<HTMLTextAreaElement>('#roster-text')?.value
       edit(draft => {
         draft.title = read('title')
         draft.home = read('home')
@@ -479,9 +503,12 @@ function submit(form: HTMLFormElement): void {
         draft.formatSource = read('rules-source')
         draft.rulesConfirmed = data.has('verified')
       }, { notify: 'Event settings saved.' })
+      const roster = document.querySelector<HTMLTextAreaElement>('#roster-text')
+      if (roster && pending !== undefined) roster.value = pending
       break
+    }
     case 'roster':
-      edit(draft => { draft.roster = parseRoster(read('roster')) }, { notify: 'Pool saved. Recheck the ledger and opening projections.' })
+      saveRoster(parseRoster(read('roster')), 'Pool saved. Recheck the ledger and opening projections.')
       break
     case 'game': {
       const game = Number(form.dataset.game)
@@ -592,8 +619,7 @@ document.addEventListener('change', event => {
     if (input.id === 'plan-upload') {
       replace(parseContract(JSON.parse(data)), 'Local plan restored from file.')
     } else {
-      const roster = parseRoster(data)
-      edit(draft => { draft.roster = roster }, { notify: 'Roster imported and saved.' })
+      saveRoster(parseRoster(data), 'Roster imported and saved.')
     }
   }).catch(error => announce(error instanceof Error ? error.message : 'Import failed.', true))
 })

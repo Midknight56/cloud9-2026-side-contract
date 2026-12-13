@@ -122,10 +122,11 @@ export function paperBody(current: SheetInput, baseline: SheetInput | null): str
   const beforeFirst = baseline?.value.decision?.keep.find(choice => choice.right === 'first')?.grade
   const afterFirst = current.value.decision?.keep.find(choice => choice.right === 'first')?.grade
   const equivalentPractice = baseline?.model.provenance === 'practice' && current.model.provenance === 'practice' &&
+    baseline.value.draft.holder === 'home' && current.value.draft.holder === 'home' &&
     baseline.model.history[1]?.home[0] === ORIGINAL_PICK && current.model.history[1]?.home[0] === SWAP_PICK &&
     current.value.series.used.get(SWAP_PICK) === 2 && baseline.value.series.nextGame === 3 && current.value.series.nextGame === 3
   const cause = equivalentPractice && beforeFirst !== undefined && afterFirst !== undefined && beforeFirst > afterFirst
-    ? ' Ember Lynx is now unavailable under Full Fearless. The floor for keeping first pick drops from ' +
+    ? ' ' + h(championName(current.model, SWAP_PICK)) + ' is now unavailable under Full Fearless. The floor for keeping first pick drops from ' +
       beforeFirst + '/9 to ' + afterFirst + '/9.'
     : ' Earlier picks are unavailable in later games under Full Fearless.'
   return '<div id="print-body" class="paper-wrap' + (baseline ? ' comparing' : '') + '">' +

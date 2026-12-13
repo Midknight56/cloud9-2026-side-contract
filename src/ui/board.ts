@@ -1,4 +1,5 @@
 import type { Assessment } from '../domain/contract.js'
+import { ORIGINAL_PICK, SWAP_PICK } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
 import type { Choice, Right } from '../domain/selection.js'
@@ -81,8 +82,10 @@ function choiceList(assessment: Assessment, right: Right): string {
       const selected = right === option
       const champion = assessment.rulesReady && draft.holder === 'home' && decision?.keptFloor && decision.bestRights.includes(option)
       const value = choices?.find(choice => choice.right === option)?.grade
+      const name = RIGHT_LABEL[option] + (champion ? ', recommended right' : '') +
+        (value === undefined ? ', grade pending' : ', grade ' + value + ' of 9')
       return '<button id="right-' + option + '" class="right-option' + (champion ? ' preferred' : '') +
-        '" data-action="right" data-right="' + option + '" aria-pressed="' + selected + '">' +
+        '" data-action="right" data-right="' + option + '" aria-label="' + name + '" aria-pressed="' + selected + '">' +
         '<span class="right-symbol" aria-hidden="true">' + ({ blue: '◈', red: '◇', first: '↑', second: '↓' })[option] +
         '</span><span class="right-name">' + RIGHT_LABEL[option] + '</span><strong aria-label="' +
         (value === undefined ? 'Grade pending' : 'Grade ' + value) + '">' + grade(value) + '</strong></button>'
@@ -113,12 +116,13 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
   const opening = openingNames(model, assessment, key).join(' / ')
   const [side, order] = key.split('-')
   const status = assessment.series.clinch ? 'Finished' : !cell.canReview ? 'Needs setup' : cell.reviewed ? 'Reviewed' : 'Review needed'
+  const replyStatus = decisive ? (assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply') : status
   return '<button id="panel-' + key + '" data-action="panel" data-cell="' + key + '" class="fold-panel ' + side +
     (decisive ? ' decisive' : '') + '"' + (assessment.series.clinch ? ' disabled' : '') + ' aria-label="' +
     h(model.home) + ' ' + cellName(key) + ', ' + (cell.grade === null ? 'grade pending' : 'grade ' + cell.grade + ' of 9') +
-    '. Inspect opening scenarios"><span class="map-ink" aria-hidden="true"></span><span class="fold-edge" aria-hidden="true"></span>' +
+    '. ' + replyStatus + '. Inspect opening scenarios"><span class="map-ink" aria-hidden="true"></span><span class="fold-edge" aria-hidden="true"></span>' +
     '<span class="panel-top"><span class="small-label">' + (side === 'blue' ? 'Blue side' : 'Red side') + '</span><span class="panel-state">' +
-    (decisive ? (assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply') : status) + '</span></span>' +
+    replyStatus + '</span></span>' +
     '<span class="panel-middle"><span>' + (order === 'first' ? 'First pick' : 'Second pick') +
     '</span><strong class="panel-grade">' + grade(cell.grade) + '<small>/9</small></strong></span>' +
     '<span class="panel-bottom"><span>' + h(opening || (cell.grade === 0 ? 'No prepared response' : cell.scenarios.length + ' projected scenarios')) +
@@ -160,8 +164,8 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '</tbody></table></details></section></div>' +
     (canSwap || swapped ? '<section class="practice-tray" aria-labelledby="one-pick-title"><div><div class="small-label">Game 3 practice</div>' +
     '<h2 id="one-pick-title">Change one earlier pick.</h2><p>' + (swapped
-      ? 'Ember Lynx is now used in Game 2. Review the four panels and compare the revised decision.'
-      : 'Replace Tarn Lark with Ember Lynx in Game 2 and see what happens to both first-pick openings.') +
+      ? h(championName(model, SWAP_PICK)) + ' is now used in Game 2. Review the four panels and compare the revised decision.'
+      : 'Replace ' + h(championName(model, ORIGINAL_PICK)) + ' with ' + h(championName(model, SWAP_PICK)) + ' in Game 2 and see what happens to both first-pick openings.') +
     '</p></div><div class="tray-actions">' + (canSwap ? '<button class="accent" id="swap-pick" data-action="swap">Swap the Game 2 pick</button>' : '') +
     (hasBaseline ? '<button class="outline" data-action="view" data-view="sheet">Compare both plans</button>' : '') +
     (swapped && canUndoSwap ? '<button class="outline" data-action="undo-swap">Undo swap</button>' : '') + '</div></section>' : '') +

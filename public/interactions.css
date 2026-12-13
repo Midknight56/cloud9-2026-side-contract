@@ -92,7 +92,8 @@
   }
   @media (max-width: 780px) {
     .topbar-inner { flex-wrap: wrap; justify-content: space-between; gap: .1rem .55rem; padding-top: .35rem; }
-    .topbar nav { order: 3; justify-content: space-between; width: 100%; min-height: 50px; gap: .25rem; }
+    .topbar nav { order: 3; flex-wrap: wrap; width: 100%; min-height: 50px; gap: .25rem; }
+    .topbar nav button { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     .brand { gap: .6rem; }
     .brand-glyph { width: 23px; height: 23px; }
     .brand strong { font-size: 1.06rem; }
@@ -106,6 +107,9 @@
     .board-foot button { align-self: flex-start; }
     .subhero h1, .hero h1 { text-wrap: initial; }
     .board-foot .outline { display: none; }
+  }
+  @container (max-width: 12rem) {
+    .fold-board { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 365px) {
     .brand-glyph { display: none; }

@@ -26,7 +26,7 @@ npm run build
 npm start
 ```
 
-This is the 0.1.1 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
+This is the 0.1.2 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
 
 Open [the local board](http://127.0.0.1:4173/). Run `npm start -- 4300` to choose another port. Stop the local server with Ctrl+C.
 

@@ -1,5 +1,5 @@
 import type { Contract, Team } from './model.js'
-import { championName } from './model.js'
+import { championName, hasDuplicateChampionNames } from './model.js'
 
 export interface SeriesState {
   nextGame: number
@@ -23,6 +23,7 @@ export function availabilityReason(model: Contract, used: ReadonlyMap<string, nu
 
 export function replaySeries(model: Contract): SeriesState {
   const errors: string[] = []
+  if (hasDuplicateChampionNames(model.roster)) errors.push('The roster needs distinct champion names. Repair duplicates in Setup.')
   const wins: Record<Team, number> = { home: 0, away: 0 }
   const used = new Map<string, number>()
   const pool = model.roster.filter(row => !row.disabled)
