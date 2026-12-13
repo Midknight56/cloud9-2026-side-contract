@@ -14,6 +14,7 @@ The verified local static build used for these checks is `ba25f1e12dc0c3c9` with
 | Print | The side-by-side comparison and opponent reply table each occupied one A4 landscape PDF page. |
 | Browser persistence | Reloaded while offline, restored the exported plan in a fresh browser profile, edited a scenario with touch input, cleared the local draft and recovered it with Undo. |
 | Browser accessibility | Keyboard inspection and Escape returned focus. The 390 px touch viewport had no horizontal overflow and the holder controls were 44 px high. The 200% text check at 720 CSS pixels had no horizontal overflow. Axe reported no violations in its WCAG 2 A/AA and 2.1 AA checks across board, reply drawer, ledger, setup and handout. |
+| Clean source archive | `npm ci --offline` installed the three pinned build and test dependencies. The archive passed all 12 tests and reproduced `ba25f1e12dc0c3c9`. |
 | Windows launcher | `run.cmd 43794` built and served the expected HTML (200), JavaScript MIME type and 16-asset manifest. Both test server ports were closed afterward. |
 | Browser requests | 18 distinct loopback requests, zero external requests and zero captured page errors. |
 
