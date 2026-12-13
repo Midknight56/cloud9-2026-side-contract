@@ -83,6 +83,8 @@ try {
 
   await page.locator('#holder-away').click()
   assert.equal(await title.textContent(), 'Play the reply')
+  assert.match(await page.locator('#board-status').textContent(), /Harbor Club now has First Selection/u)
+  assert.equal(await page.locator('#status').textContent(), '')
   assert.match(await page.locator('.reply-preview').textContent(), /Red · First8Better reply/)
   await page.locator('#nav button[data-view="sheet"]').click()
   assert.equal(await page.locator('.handout-branches tbody tr').count(), 4)

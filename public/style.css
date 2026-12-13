@@ -139,6 +139,7 @@
   .decision-callout h2 { color: var(--accent); margin: .12rem 0 .27rem; }
   .decision-callout p { margin-bottom: 0; font-size: .9rem; }
   .scores-label { padding: 0 .35rem .25rem; }
+  .scores-label span:last-child { flex-shrink: 0; }
   .right-list { display: grid; gap: .26rem; }
   .right-option {
     display: grid; grid-template-columns: 1.35rem 1fr 1.5rem; gap: .5rem; align-items: center;

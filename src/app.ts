@@ -123,8 +123,8 @@ function announce(message: string, error = false, inline = false): void {
   }
 }
 
-function announceEdit(notice: string, saved: boolean): void {
-  announce(saved ? notice : storageNote, !saved)
+function announceEdit(notice: string, saved: boolean, inline = false): void {
+  announce(saved ? notice : storageNote, !saved, inline && saved)
 }
 
 function rememberUndo(): void {
@@ -164,7 +164,9 @@ function refresh(focusId?: string): void {
   if (mode) renderDialog()
 }
 
-function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, notify?: string, captureSwap?: boolean } = {}): boolean {
+function edit(change: (draft: Contract) => void, options: {
+  snapshot?: boolean, notify?: string, captureSwap?: boolean, inlineNotice?: boolean
+} = {}): boolean {
   const draft = structuredClone(model)
   change(draft)
   const updated = parseContract(draft)
@@ -177,7 +179,7 @@ function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, 
   model = updated
   const saved = saveStorage()
   refresh()
-  announceEdit(options.notify ?? 'Changes saved.', saved)
+  announceEdit(options.notify ?? 'Changes saved.', saved, options.inlineNotice)
   return saved
 }
 
@@ -346,7 +348,9 @@ function takeAction(button: HTMLElement): void {
       if (!value.series.clinch) {
         const holder = team as Team
         right = holder === 'away' ? 'blue' : (value.decision?.bestRights[0] ?? 'first')
-        edit(draft => { editableDraft(draft).holder = holder }, { notify: model[holder] + ' now has First Selection.' })
+        edit(draft => { editableDraft(draft).holder = holder }, {
+          notify: model[holder] + ' now has First Selection.', inlineNotice: true
+        })
       }
       break
     case 'right':
@@ -580,8 +584,7 @@ function submit(form: HTMLFormElement): void {
       closeDialog()
       right = suggestedRight(value)
       refresh('decision-title')
-      if (saved) announce('All four panels reviewed.', false, true)
-      else announceEdit('', saved)
+      announceEdit('All four panels reviewed.', saved, true)
       break
     }
   }
