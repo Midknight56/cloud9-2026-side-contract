@@ -1,5 +1,5 @@
 import type { Card, CellKey, CellPlan, Contract, Role, Scenario } from './model.js'
-import { ROLES, championName } from './model.js'
+import { ROLES, championName, nameKey } from './model.js'
 import type { SeriesState } from './series.js'
 import { availabilityReason } from './series.js'
 
@@ -140,11 +140,10 @@ export function evaluateCell(model: Contract, series: SeriesState, key: CellKey,
   const structural = plan.cards.map(card => cardIssues(model, key, card))
   const issues = plan.cards.flatMap((card, index) => structural[index].map(issue => (card.name || 'Response card') + ' — ' + issue))
   if (!plan.scenarios.length) issues.push('Add at least one projected scenario.')
-  const label = (name: string) => name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()
-  const labels = plan.scenarios.map(row => label(row.name))
+  const labels = plan.scenarios.map(row => nameKey(row.name))
   const scenarios = plan.scenarios.map(scenario => {
     const issues = scenarioIssues(model, series, key, scenario)
-    const name = label(scenario.name)
+    const name = nameKey(scenario.name)
     if (name && labels.indexOf(name) !== labels.lastIndexOf(name)) {
       issues.push('Give each projection in this panel a distinct scenario name.')
     }

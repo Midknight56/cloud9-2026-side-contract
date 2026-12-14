@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core'
 import { checkArtwork } from './artwork.mjs'
 
 const root = resolve(process.argv[2])
-assert.equal(dirname(root), resolve('test-results/0.3.0'))
+assert.equal(dirname(root), resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version))
 assert.ok(basename(root).startsWith('portable check '))
 const worker = resolve(root, 'dist/sw.js')
 const released = await readFile(worker, 'utf8')

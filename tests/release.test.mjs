@@ -17,6 +17,60 @@ function reviewed(model) {
   return { model, value: assess(model) }
 }
 
+test('both sides need distinct names after normalization, including in imported contracts', () => {
+  for (const name of ['  Harbor  Club ', 'HARBOR\u2003Club', 'Ｈarbor\u00a0Club']) {
+    const model = practiceContract()
+    model.home = name
+    const value = assess(parseContract(model))
+    assert.ok(value.series.errors.includes('Use different team names.'))
+    assert.equal(value.decision, null)
+  }
+  const distinct = practiceContract()
+  distinct.home = 'Harbor\tClub'
+  assert.throws(() => parseContract(distinct), /single-line/)
+  distinct.home = 'Harbor Club Two'
+  assert.deepEqual(assess(distinct).series.errors, [])
+})
+
+test('a limiting opponent right with two reviewed gaps never recommends either opening', () => {
+  const model = practiceContract()
+  const draft = model.drafts[2]
+  draft.holder = 'away'
+  draft.cells['red-first'].cards = []
+  draft.cells['red-second'].cards = []
+  assert.equal(assess(model).decision, null)
+  const gap = reviewed(model)
+  assert.equal(gap.value.decision.concededFloor, 0)
+  const board = boardView(model, gap.value, 'blue', false, false, false)
+  const print = paperBody(gap, null)
+  for (const copy of [board, print]) {
+    assert.match(copy, /No safe reply/)
+    assert.match(copy, /Harbor Club can force a gap by taking <strong>blue side/)
+    assert.match(copy, /Red · First or Red · Second/)
+    assert.doesNotMatch(copy, /Play the reply|Better reply|Cloud9 chooses|Consider /)
+  }
+  assert.match(board, /Forces a gap/)
+  assert.match(board, /Tied gaps/)
+  assert.match(print, /<strong>0<\/strong> \(gap\) \(tie\)/)
+  // Another inspected right still has a real reply. Keep the limiting verdict visible.
+  const other = boardView(model, gap.value, 'red', false, false, false)
+  assert.match(other, /No safe reply/)
+  assert.match(other, /Better reply/)
+})
+
+test('equal positive replies remain alternatives with the same grade', () => {
+  const model = practiceContract()
+  const draft = model.drafts[2]
+  draft.holder = 'away'
+  draft.cells['red-first'].cards.find(card => card.id === 'lynx').grade = 6
+  const plan = reviewed(model)
+  const board = boardView(model, plan.value, 'blue', false, false, false)
+  assert.match(board, /Play the reply/)
+  assert.match(board, /Tied replies/)
+  assert.doesNotMatch(board, /Better reply|Forces a gap/)
+  assert.match(paperBody(plan, null), /<strong>6<\/strong> \(tie\)/)
+})
+
 test('an edited opening follows the legal picks even if its free-text card name still names another champion', () => {
   const model = practiceContract()
   const card = model.drafts[2].cells['red-first'].cards.find(row => row.id === 'lynx')

@@ -274,8 +274,12 @@ export function parseRoster(text: string): Champion[] {
   return champions
 }
 
+export function nameKey(name: string): string {
+  return name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()
+}
+
 export function hasDuplicateChampionNames(champions: Champion[]): boolean {
-  const names = new Set(champions.map(champion => champion.name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()))
+  const names = new Set(champions.map(champion => nameKey(champion.name)))
   return names.size !== champions.length
 }
 

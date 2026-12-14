@@ -1,5 +1,5 @@
 import type { Contract, Team } from './model.js'
-import { championName, hasDuplicateChampionNames } from './model.js'
+import { championName, hasDuplicateChampionNames, nameKey } from './model.js'
 
 export interface SeriesState {
   nextGame: number
@@ -34,7 +34,7 @@ export function replaySeries(model: Contract): SeriesState {
 
   if (!model.title.trim()) errors.push('Name the series.')
   if (!model.home.trim() || !model.away.trim()) errors.push('Name both teams.')
-  if (model.home.trim().toLowerCase() === model.away.trim().toLowerCase()) errors.push('Use different team names.')
+  if (nameKey(model.home) === nameKey(model.away)) errors.push('Use different team names.')
   if (pool.length < fullDepth) {
     errors.push('A best-of-' + model.bestOf + ' needs ' + fullDepth + ' eligible champions at Game 1 after disables. This pool has ' + pool.length + '.')
   }

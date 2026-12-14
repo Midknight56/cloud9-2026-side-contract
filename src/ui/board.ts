@@ -14,7 +14,7 @@ export function outcomeTitle(assessment: Assessment): string {
   if (!draft.holder) return 'Set the selection holder'
   if (!decision) return 'Review the openings'
   if (!rulesReady) return 'Sandbox board'
-  if (draft.holder === 'away') return 'Play the reply'
+  if (draft.holder === 'away') return decision.concededFloor === 0 ? 'No safe reply' : 'Play the reply'
   if (decision.keptFloor === 0) return 'No safe choice'
   return decision.bestRights.map(right => RIGHT_LABEL[right]).join(' / ')
 }
@@ -44,12 +44,19 @@ function openingNames(model: Contract, assessment: Assessment, key: CellKey): st
 }
 
 export function takeaway(model: Contract, assessment: Assessment): string {
-  return limitingChoices(assessment).flatMap(choice => choice.decisive.map(key => {
+  const choices = limitingChoices(assessment)
+  if (assessment.draft.holder === 'away' && assessment.decision?.concededFloor === 0) {
+    return choices.map(choice => '<p>' + h(model.away) + ' can force a gap by taking <strong>' +
+      RIGHT_LABEL[choice.right].toLowerCase() + '</strong>. ' + h(model.home) + ' has no prepared response for either ' +
+      choice.responses.map(reply => CELL_LABEL[reply.cell]).join(' or ') + '. Both score <strong>0/9</strong>.</p>').join('')
+  }
+  return choices.flatMap(choice => choice.decisive.map(key => {
     const side = key.startsWith('blue') ? 'blue' : 'red'
     const held = RIGHT_LABEL[choice.right].toLowerCase()
     const cards = openingNames(model, assessment, key)
     const reply = cards ? ' opens with <strong>' + h(cards) + '</strong>' : ' has no prepared opening'
-    const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>'
+    const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>' +
+      (choice.decisive.length > 1 ? ' Both replies tie.' : '')
     if (assessment.draft.holder === 'away') {
       const order = key.endsWith('first') ? 'first' : 'second'
       const answer = choice.right === 'first' || choice.right === 'second'
@@ -90,26 +97,39 @@ function choiceList(assessment: Assessment, right: Right): string {
       const selected = right === option
       const champion = assessment.rulesReady && draft.holder === 'home' && decision?.keptFloor && decision.bestRights.includes(option)
       const value = choices?.find(choice => choice.right === option)?.grade
-      const name = RIGHT_LABEL[option] + (champion ? ', recommended right' : '') +
+      const forcesGap = assessment.rulesReady && draft.holder === 'away' && value === 0
+      const name = RIGHT_LABEL[option] + (champion ? ', recommended right' : forcesGap ? ', forces a gap' : '') +
         (value === undefined ? ', grade pending' : ', grade ' + value + ' of 9')
       return '<button id="right-' + option + '" class="right-option' + (champion ? ' preferred' : '') +
         '" data-action="right" data-right="' + option + '" aria-label="' + name + '" aria-pressed="' + selected + '">' +
         '<span class="right-symbol" aria-hidden="true">' + ({ blue: '◈', red: '◇', first: '↑', second: '↓' })[option] +
-        '</span><span class="right-name">' + RIGHT_LABEL[option] + (champion ? '<small>Recommended</small>' : '') + '</span><strong aria-label="' +
+        '</span><span class="right-name">' + RIGHT_LABEL[option] + (champion ? '<small>Recommended</small>' : forcesGap ? '<small>Forces a gap</small>' : '') + '</span><strong aria-label="' +
         (value === undefined ? 'Grade pending' : 'Grade ' + value) + '">' + grade(value) + '</strong></button>'
     }).join('') + '</div>'
 }
 
-function replyBar(model: Contract, assessment: Assessment, right: Right): string {
+function inspectedChoice(assessment: Assessment, right: Right): Choice | undefined {
   const { draft, decision } = assessment
+  return (draft.holder === 'home' ? decision?.keep : decision?.concede)?.find(branch => branch.right === right)
+}
+
+function replyLabel(assessment: Assessment, choice?: Choice): string {
+  if (!choice) return 'Reply pending'
+  if (choice.grade === 0) return choice.decisive.length > 1 ? 'Tied gaps' : 'Reviewed gap'
+  if (choice.decisive.length > 1) return 'Tied replies'
+  return assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply'
+}
+
+function replyBar(model: Contract, assessment: Assessment, right: Right): string {
+  const { draft } = assessment
   if (!draft.holder) return '<p class="muted reply-preview">Set the selection holder to test the two replies.</p>'
-  const choice = (draft.holder === 'home' ? decision?.keep : decision?.concede)?.find(branch => branch.right === right)
+  const choice = inspectedChoice(assessment, right)
   if (!choice) return '<p class="muted reply-preview">Review all four panels to compare replies.</p>'
   const owner = model[draft.holder]
   return '<div class="reply-preview"><span class="small-label">' + h(owner) + ' takes ' + RIGHT_LABEL[right].toLowerCase() +
     '</span><div class="reply-options">' + choice.responses.map(response => {
       const decisive = choice.decisive.includes(response.cell)
-      const label = draft.holder === 'home' ? (decisive ? 'Lowest reply' : 'Other reply') : (decisive ? 'Better reply' : 'Other reply')
+      const label = decisive ? replyLabel(assessment, choice) : response.grade === 0 ? 'Reviewed gap' : 'Other reply'
       return '<button id="reply-' + response.cell + '" class="reply-option' + (decisive ? ' adverse' : '') + '" data-action="panel" data-cell="' + response.cell +
         '" aria-label="' + h(model.home) + ' ' + cellName(response.cell) + ', grade ' + response.grade + ', ' + label + '">' +
         '<span>' + CELL_LABEL[response.cell] + '</span><strong>' + response.grade + '</strong><small>' + label + '</small></button>'
@@ -118,13 +138,12 @@ function replyBar(model: Contract, assessment: Assessment, right: Right): string
 
 function card(model: Contract, assessment: Assessment, key: CellKey, right: Right): string {
   const cell = assessment.cells[key]
-  const choices = assessment.draft.holder === 'away' ? assessment.decision?.concede : assessment.decision?.keep
-  const choice = choices?.find(branch => branch.right === right)
+  const choice = inspectedChoice(assessment, right)
   const decisive = choice?.decisive.includes(key)
   const opening = openingNames(model, assessment, key)
   const [side, order] = key.split('-')
   const status = assessment.series.clinch ? 'Finished' : !cell.canReview ? 'Needs setup' : cell.reviewed ? 'Reviewed' : 'Review needed'
-  const replyStatus = decisive ? (assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply') : status
+  const replyStatus = decisive ? replyLabel(assessment, choice) : cell.grade === 0 ? 'Reviewed gap' : status
   return '<button id="panel-' + key + '" data-action="panel" data-cell="' + key + '" class="fold-panel ' + side +
     (decisive ? ' decisive' : '') + '"' + (assessment.series.clinch ? ' disabled' : '') + ' aria-label="' +
     h(model.home) + ' ' + cellName(key) + ', ' + (cell.grade === null ? 'grade pending' : 'grade ' + cell.grade + ' of 9') +
@@ -162,7 +181,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     replyBar(model, assessment, right) + '</aside>' +
     '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
     '<p>Side and order for ' + h(model.home || 'your team') + (draft.holder ? ' · Inspecting ' + h(model[draft.holder]) + ' taking ' + RIGHT_LABEL[right].toLowerCase() : '') + '.</p></div><div class="board-legend">' +
-    '<span class="legend-line" aria-hidden="true"></span>' + (draft.holder === 'away' ? 'Better reply' : 'Weakest reply') + '</div></div>' +
+    '<span class="legend-line" aria-hidden="true"></span>' + replyLabel(assessment, inspectedChoice(assessment, right)) + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
     'Coach grade out of 9. Each panel shows the weakest reviewed scenario.</span></p>' +
