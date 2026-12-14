@@ -1,6 +1,7 @@
 import type { Card, CellKey, Champion, Contract, GamePlan, PlayedGame, Role } from './model.js'
 import { CELLS, RULES, emptyGamePlan } from './model.js'
 import { evaluateCell, reviewCell, roleAt } from './openers.js'
+import type { SeriesState } from './series.js'
 import { replaySeries } from './series.js'
 
 const ARCHIVE_NAMES = [
@@ -34,6 +35,18 @@ export const PRACTICE_AWAY = 'Harbor Club'
 export const PRACTICE_TITLE = 'Harbor Invitational'
 export const ORIGINAL_PICK = 'tarn-lark'
 export const SWAP_PICK = 'ember-lynx'
+
+export function practicePickConflict(model: Contract, pick: typeof ORIGINAL_PICK | typeof SWAP_PICK): string {
+  const history = model.history.map((game, index) => index === 1
+    ? { ...game, home: [pick, ...game.home.slice(1)] }
+    : game)
+  return replaySeries({ ...model, history }).errors[0] ?? ''
+}
+
+export function canSwapPracticePick(model: Contract, series: SeriesState): boolean {
+  if (model.provenance !== 'practice' || series.nextGame !== 3 || series.clinch || series.errors.length) return false
+  return model.history[1].home[0] === ORIGINAL_PICK && !practicePickConflict(model, SWAP_PICK)
+}
 
 const completeHistory: PlayedGame[] = Array.from({ length: 5 }, (_, index) => ({
   game: index + 1,

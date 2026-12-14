@@ -1,5 +1,5 @@
 import type { Assessment } from '../domain/contract.js'
-import { ORIGINAL_PICK, SWAP_PICK } from '../domain/fixtures.js'
+import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
 import type { Choice, Right } from '../domain/selection.js'
@@ -30,9 +30,16 @@ function opposingRight(key: CellKey, held: Right): string {
   return key.endsWith('first') ? 'second pick' : 'first pick'
 }
 
-function openingNames(model: Contract, assessment: Assessment, key: CellKey): string[] {
-  return [...new Set(assessment.cells[key].weakest.flatMap(line => line.best.map(({ card }) =>
-    card.picks.map(pick => championName(model, pick.champion)).join(' + '))))]
+function openingNames(model: Contract, assessment: Assessment, key: CellKey): string {
+  const lines = assessment.cells[key].weakest.map(line => ({
+    scenario: line.scenario.name,
+    cards: [...new Set(line.best.map(({ card }) =>
+      card.picks.map(pick => championName(model, pick.champion)).join(' + ')))].join(' or ')
+  }))
+  const shared = lines[0]?.cards ?? ''
+  if (lines.every(line => line.cards === shared)) return shared
+  // A tie in grade does not mean either card is legal under both sets of bans.
+  return lines.map(line => line.cards + ' under ' + line.scenario).join(' / ')
 }
 
 export function takeaway(model: Contract, assessment: Assessment): string {
@@ -40,7 +47,7 @@ export function takeaway(model: Contract, assessment: Assessment): string {
     const side = key.startsWith('blue') ? 'blue' : 'red'
     const held = RIGHT_LABEL[choice.right].toLowerCase()
     const cards = openingNames(model, assessment, key)
-    const reply = cards.length ? ' opens with <strong>' + h(cards.join(' or ')) + '</strong>' : ' has no prepared opening'
+    const reply = cards ? ' opens with <strong>' + h(cards) + '</strong>' : ' has no prepared opening'
     const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>'
     if (assessment.draft.holder === 'away') {
       const order = key.endsWith('first') ? 'first' : 'second'
@@ -113,7 +120,7 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
   const choices = assessment.draft.holder === 'away' ? assessment.decision?.concede : assessment.decision?.keep
   const choice = choices?.find(branch => branch.right === right)
   const decisive = choice?.decisive.includes(key)
-  const opening = openingNames(model, assessment, key).join(' / ')
+  const opening = openingNames(model, assessment, key)
   const [side, order] = key.split('-')
   const status = assessment.series.clinch ? 'Finished' : !cell.canReview ? 'Needs setup' : cell.reviewed ? 'Reviewed' : 'Review needed'
   const replyStatus = decisive ? (assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply') : status
@@ -129,8 +136,9 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
     '</span><span class="arrow" aria-hidden="true">↗</span></span></button>'
 }
 
-export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, canSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
+export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, offerSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
   const { series, draft, cells } = assessment
+  const canSwap = offerSwap && canSwapPracticePick(model, series)
   const quickReview = !series.clinch && CELLS.every(key => cells[key].canReview && !cells[key].gaps.length) &&
     CELLS.some(key => !cells[key].reviewed)
   const gameLabel = series.clinch ? 'Series complete' : 'Game ' + series.nextGame + ' / ' + model.bestOf

@@ -2,7 +2,7 @@ import type { Card, CellKey, Contract, Role, Scenario, Team } from './domain/mod
 import { CELLS, CELL_LABEL, MAX_IMPORT_BYTES, RULES, parseContract, parseRoster } from './domain/model.js'
 import { assess, editableDraft, invalidateEditedReviews } from './domain/contract.js'
 import type { Assessment } from './domain/contract.js'
-import { ORIGINAL_PICK, SWAP_PICK, blankContract, practiceContract } from './domain/fixtures.js'
+import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from './domain/fixtures.js'
 import { reviewCell } from './domain/openers.js'
 import type { Right } from './domain/selection.js'
 import { RIGHTS } from './domain/selection.js'
@@ -139,7 +139,7 @@ function refresh(focusId?: string): void {
   const practiceGame3 = model.provenance === 'practice' && value.series.nextGame === 3
   const changedPick = model.history[1]?.home[0]
   if (view === 'board') {
-    main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3 && changedPick === ORIGINAL_PICK,
+    main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3,
       baseline !== null, swapBefore !== null)
   } else if (view === 'history') {
     main.innerHTML = historyView(model, value, editGame)
@@ -213,6 +213,11 @@ function restoreUndo(): void {
 function undoSwap(): void {
   if (model.provenance !== 'practice' || model.history[1]?.home[0] !== SWAP_PICK ||
     swapBefore?.history[1]?.home[0] !== ORIGINAL_PICK) return
+  const conflict = practicePickConflict(model, ORIGINAL_PICK)
+  if (conflict) {
+    announce('Cannot undo the swap. ' + conflict + ' Resolve the conflict and try again. Your edits are unchanged.', true, true)
+    return
+  }
   // Reload drops the Undo stack. Keep later edits and reuse only reviews still valid for the restored ledger.
   const restored = structuredClone(model)
   restored.history[1].home[0] = ORIGINAL_PICK
@@ -405,7 +410,7 @@ function takeAction(button: HTMLElement): void {
       openDialog('review', button)
       break
     case 'swap':
-      if (model.provenance === 'practice' && model.history[1]?.home[0] === ORIGINAL_PICK) {
+      if (canSwapPracticePick(model, value.series)) {
         edit(draft => { draft.history[1].home[0] = SWAP_PICK }, {
           captureSwap: true,
           notify: 'Game 2 pick changed. Review the projections to calculate the revised choice.'

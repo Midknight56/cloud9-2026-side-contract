@@ -2,7 +2,15 @@
 
 December 13, 2026
 
-The verified local release is Side Contract 0.1.2, source `4450f7e` and build `0e6ed6f305a51ff4`, with 16 offline assets. Tests ran on Windows 11 with Node 24.19.0 and headless Chromium 159.0.8154.6. The Chromium run used separate desktop and touch profiles and a server bound to 127.0.0.1.
+## Independent review of `5f89832` and follow-up tests
+
+Build `34ed6ba7d8970d76` passed 26 automated tests and [11 browser checks](evidence/browser-check.json). The browser recorded no external requests or page errors. The revised board names the scenario for each tied reply. The practice swap is offered only when the resulting ledger is legal. Undo checks the later edits before restoring a pick. If the restored pick conflicts with a ban or another pick, the plan stays intact. The practice guide now counts 20 earlier picks before Game 3.
+
+The independent review checked all 10,000 grade boards. The default exercise still recommends first pick at 8 before the substitution and second pick at 4 after it. The film and example images show the earlier build below.
+
+## Previous recorded build
+
+The recorded release was Side Contract 0.1.2, source `4450f7e` and build `0e6ed6f305a51ff4`, with 16 offline assets. Tests ran on Windows 11 with Node 24.19.0 and headless Chromium 159.0.8154.6. The Chromium run used separate desktop and touch profiles and a server bound to 127.0.0.1.
 
 | Check | Result |
 | --- | --- |

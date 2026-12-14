@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
-import { practiceContract } from '../dist/domain/fixtures.js'
+import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick, practiceContract, practicePickConflict } from '../dist/domain/fixtures.js'
 import { CELLS, parseContract, parseRoster } from '../dist/domain/model.js'
 import { reviewCell } from '../dist/domain/openers.js'
 import { boardView, takeaway } from '../dist/ui/board.js'
@@ -79,4 +79,70 @@ test('the roster example can be pasted directly into the roster field', () => {
   const sample = setupView(practiceContract()).match(/<pre class="format-example">([^<]+)<\/pre>/u)[1]
   const rows = parseRoster(sample)
   assert.deepEqual(rows.map(row => [row.id, row.disabled]), [['ember-lynx', false], ['night-ram', true]])
+})
+
+test('equal grades with mutually blocked picks explain the opening under each projection', () => {
+  const model = practiceContract()
+  const panel = model.drafts[2].cells['red-first']
+  panel.cards.find(card => card.id === 'stag').grade = 8
+  panel.scenarios[0].bans[5] = SWAP_PICK
+  panel.scenarios[1].name = 'Targeted <squeeze>'
+  const plan = reviewed(model)
+  const rows = plan.value.cells['red-first'].weakest
+  assert.deepEqual(rows.map(row => row.best.map(item => item.card.id)), [['stag'], ['lynx']])
+  const explanation = 'Rift Stag under Standard pressure / Ember Lynx under Targeted &lt;squeeze&gt;'
+  const board = boardView(model, plan.value, 'first', false, true, false)
+  for (const text of [takeaway(model, plan.value), board, paperBody(plan, null)]) {
+    assert.ok(text.includes(explanation))
+    assert.doesNotMatch(text, /Rift Stag or Ember Lynx|Targeted <squeeze>/u)
+  }
+})
+
+test('offer the practice swap only when replay accepts the revised ledger', () => {
+  for (const [permitted, change] of [
+    [true, () => {}],
+    [true, model => { model.history[0].bans.push(SWAP_PICK) }],
+    [false, model => { model.history[0].away[0] = SWAP_PICK }],
+    [false, model => { model.history[1].away[0] = SWAP_PICK }],
+    [false, model => { model.history[1].bans.push(SWAP_PICK) }],
+    [false, model => { model.roster.find(row => row.id === SWAP_PICK).disabled = true }],
+    [false, model => { model.bestOf = 3; model.history[1].winner = 'home' }]
+  ]) {
+    const model = practiceContract()
+    change(model)
+    const value = assess(model)
+    assert.deepEqual(value.series.errors, [])
+    const before = structuredClone(model)
+    assert.equal(canSwapPracticePick(model, value.series), permitted)
+    const board = boardView(model, value, 'first', false, true, false)
+    assert.equal(board.includes('data-action="swap"'), permitted)
+    assert.deepEqual(model, before)
+  }
+})
+
+test('an already swapped plan keeps its separate undo after changing the holder', () => {
+  const model = practiceContract()
+  model.history[1].home[0] = SWAP_PICK
+  model.drafts[2].holder = 'away'
+  const plan = reviewed(model)
+  const board = boardView(model, plan.value, 'blue', true, true, false, true)
+  assert.match(board, /data-action="undo-swap"/u)
+  assert.doesNotMatch(board, /data-action="swap"/u)
+  assert.equal(plan.value.draft.holder, 'away')
+})
+
+test('undo cannot restore a champion banned after the swap and accepts a later repair', () => {
+  const model = practiceContract()
+  model.history[1].home[0] = SWAP_PICK
+  model.drafts[2].holder = 'away'
+  model.history[1].bans.push(ORIGINAL_PICK)
+  assert.deepEqual(assess(model).series.errors, [])
+  const before = structuredClone(model)
+  assert.match(practicePickConflict(model, ORIGINAL_PICK), /Game 2.*Tarn Lark was both banned and picked/u)
+  assert.deepEqual(model, before)
+  model.history[1].bans.pop()
+  model.history[0].bans.push(ORIGINAL_PICK)
+  assert.equal(practicePickConflict(model, ORIGINAL_PICK), '')
+  assert.equal(model.drafts[2].holder, 'away')
+  assert.equal(model.history[1].home[0], SWAP_PICK)
 })
