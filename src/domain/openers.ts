@@ -30,6 +30,14 @@ export interface CellResult {
   canReview: boolean
 }
 
+// A floor card is useful shorthand only when it remains legal under all projections.
+export function replyScenarios(cell: CellResult): ScenarioResult[] {
+  const conditional = cell.weakest.some(row => row.best.some(({ card }) =>
+    cell.scenarios.some(other => !other.cards.some(candidate =>
+      candidate.card.id === card.id && candidate.ready))))
+  return conditional ? cell.scenarios : cell.weakest
+}
+
 function cardIssues(model: Contract, key: CellKey, card: Card): string[] {
   const issues: string[] = []
   if (!card.name.trim()) issues.push('Name the response card.')
@@ -132,8 +140,14 @@ export function evaluateCell(model: Contract, series: SeriesState, key: CellKey,
   const structural = plan.cards.map(card => cardIssues(model, key, card))
   const issues = plan.cards.flatMap((card, index) => structural[index].map(issue => (card.name || 'Response card') + ' — ' + issue))
   if (!plan.scenarios.length) issues.push('Add at least one projected scenario.')
+  const label = (name: string) => name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()
+  const labels = plan.scenarios.map(row => label(row.name))
   const scenarios = plan.scenarios.map(scenario => {
     const issues = scenarioIssues(model, series, key, scenario)
+    const name = label(scenario.name)
+    if (name && labels.indexOf(name) !== labels.lastIndexOf(name)) {
+      issues.push('Give each projection in this panel a distinct scenario name.')
+    }
     const cards = plan.cards.map((card, index) => judgeCard(model, series, scenario, card, structural[index]))
     const legal = cards.filter(result => result.ready)
     const grade = issues.length ? null : Math.max(0, ...legal.map(result => result.card.grade))

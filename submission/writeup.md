@@ -46,4 +46,7 @@ Open Game 3, choose First pick, and inspect the red-side reply. One projection b
 
 The WebStorm CLI inspected the real project snapshot. It flagged repeated wording in the scenario editor and interpolation sites where attribute fragments appear as incomplete HTML to the static checker. The explanation now says the team with first pick opens the ban phase, and browser and axe checks cover the rendered controls. [Workflow and measured results](../AI_SHOWCASE.md)
 
-The local 0.1.2 release includes a one-page comparison that names the lost opening and explains the drop from 8/9 to 1/9 in the first-pick floor when Cloud9 holds selection. An independent automated review checked legal picks after editing, ledger repair, comparison Undo, storage recovery, roster input, enlarged text and all opponent branches. The final build passed 22 Node tests and 11 browser check groups. [Release verification](../docs/VERIFICATION.md)
+The local 0.1.2 release includes a one-page comparison that names the lost opening and explains the drop from 8/9 to 1/9 in the first-pick floor when Cloud9 holds selection. An independent automated review checked legal picks after editing, ledger repair, comparison Undo, storage recovery, roster input, enlarged text and all opponent branches. The recording shows 22 Node tests. The latest review passed 28 Node tests and 11 browser check groups. [Release verification](../docs/VERIFICATION.md)
+
+
+Each projection needs a distinct name within its panel. Give two conflicting projections the same name and the plan pauses for repair. Rename one to restore review. A coach can now tell which opening goes with each set of bans, including the case where one reply is graded 9 and the other 8.

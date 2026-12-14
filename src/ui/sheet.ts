@@ -1,3 +1,4 @@
+import { replyScenarios } from '../domain/openers.js'
 import type { Assessment } from '../domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
@@ -17,7 +18,7 @@ interface SharedBan {
 }
 
 function sharedBans(value: Assessment, keys: CellKey[]): SharedBan[] {
-  const lines = keys.flatMap(key => value.cells[key].weakest.map(row => row.scenario.bans))
+  const lines = keys.flatMap(key => replyScenarios(value.cells[key]).map(row => row.scenario.bans))
   if (!lines.length) return []
   return lines[0].flatMap((champion, slot) =>
     lines.every(line => line[slot] === champion) ? [{ slot, champion }] : [])
@@ -27,7 +28,8 @@ function detail(input: SheetInput, key: CellKey, shared: SharedBan[]): string {
   const { model, value } = input
   const cell = value.cells[key]
   const heading = '<section><h4>' + CELL_LABEL[key] + ' <span>' + grade(cell.grade) + '/9</span></h4>'
-  if (!cell.weakest.length) return heading + '<p>Panel review pending or invalid.</p></section>'
+  const replies = replyScenarios(cell)
+  if (!replies.length) return heading + '<p>Panel review pending or invalid.</p></section>'
 
   const responses = new Map<string, string[]>()
   const blockers = new Map<string, string[]>()
@@ -37,10 +39,10 @@ function detail(input: SheetInput, key: CellKey, shared: SharedBan[]): string {
     map.set(line, group)
   }
   const render = (map: Map<string, string[]>, css: string) => [...map].map(([line, scenarios]) =>
-    '<p class="' + css + '">' + (scenarios.length !== cell.weakest.length ? h(scenarios.join(' / ')) + ' · ' : '') +
+    '<p class="' + css + '">' + (scenarios.length !== replies.length ? h(scenarios.join(' / ')) + ' · ' : '') +
     h(line) + '</p>').join('')
 
-  const scenarios = cell.weakest.map(row => {
+  const scenarios = replies.map(row => {
     const scenario = row.scenario.name
     const response = row.best.map(result =>
       result.card.picks.map(pick => championName(model, pick.champion) + ' (' + pick.role + ')').join(' + ') +
@@ -54,7 +56,7 @@ function detail(input: SheetInput, key: CellKey, shared: SharedBan[]): string {
     const opener = row.scenario.opponentOpener
       ? 'opponent opens ' + championName(model, row.scenario.opponentOpener) : ''
     const context = [localBans.length ? 'ban ' + localBans.join(', ') : '', opener].filter(Boolean).join(' · ')
-    return '<li><strong>' + h(scenario) + '</strong>' + (context ? ' · ' + h(context) : '') + '</li>'
+    return '<li><strong>' + h(scenario) + '</strong>' + (replies.length > cell.weakest.length ? ' · ' + grade(row.grade) + '/9' : '') + (context ? ' · ' + h(context) : '') + '</li>'
   }).join('')
   return heading + '<div class="paper-scenario">' + render(responses, 'paper-response') +
     '<ul class="paper-assumptions">' + scenarios + '</ul>' +

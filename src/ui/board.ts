@@ -1,3 +1,4 @@
+import { replyScenarios } from '../domain/openers.js'
 import type { Assessment } from '../domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
@@ -31,14 +32,14 @@ function opposingRight(key: CellKey, held: Right): string {
 }
 
 function openingNames(model: Contract, assessment: Assessment, key: CellKey): string {
-  const lines = assessment.cells[key].weakest.map(line => ({
+  const lines = replyScenarios(assessment.cells[key]).map(line => ({
     scenario: line.scenario.name,
     cards: [...new Set(line.best.map(({ card }) =>
       card.picks.map(pick => championName(model, pick.champion)).join(' + ')))].join(' or ')
   }))
   const shared = lines[0]?.cards ?? ''
   if (lines.every(line => line.cards === shared)) return shared
-  // A tie in grade does not mean either card is legal under both sets of bans.
+  // Preserve the projection names whenever a card depends on the bans.
   return lines.map(line => line.cards + ' under ' + line.scenario).join(' / ')
 }
 

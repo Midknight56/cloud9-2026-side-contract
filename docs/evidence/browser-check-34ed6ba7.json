@@ -1,0 +1,32 @@
+{
+  "build": "34ed6ba7d8970d76",
+  "browser": "159.0.8154.6",
+  "completed": [
+    "Keyboard path, modal escape, focus return, fallback and projected ban reason",
+    "Single substitution, stale review, confirmation, decision flip, one-page comparison and undo",
+    "Opponent’s four branches, 8/9/6/9 scores, reply floor 6, one page, and JSON download",
+    "Offline reload retains plan and selection holder",
+    "Fresh mobile profile imports exported plan; touch opens, edits and reconfirms a projection",
+    "390 px viewport, 44 px touch targets, lost preparation 0/4/6 and closed five-game ledger",
+    "Local draft clear and undo",
+    "200% text size at 720 and 390 CSS pixels without horizontal scrolling or clipped grades",
+    "Axe WCAG 2A, 2AA and 2.1AA checks across all five surfaces",
+    "Practice undo survives reload and a cleared comparison while preserving the later holder change",
+    "Stale-tab and storage-quota edits stay temporary with accurate status feedback"
+  ],
+  "accessibility": {
+    "board": [],
+    "reply": [],
+    "history": [],
+    "setup": [],
+    "handout": []
+  },
+  "viewport": {
+    "width": 390,
+    "scrollWidth": 390,
+    "minControl": 44
+  },
+  "requests": 18,
+  "externalRequests": [],
+  "pageErrors": []
+}

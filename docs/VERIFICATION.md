@@ -2,9 +2,13 @@
 
 December 13, 2026
 
+## Judging review of 44903a8
+
+Build `03caeabf99025e83` passed 28 automated tests and [11 browser groups](evidence/browser-check.json). The First Selection solver still matches all 10,000 grade boards. For a pair of projections banning different first picks, the board and printable plan now keep the two legal answers even when their grades differ. This preserves the lower grade as the floor and names the projection that admits each reply. The regression in [release.test.mjs](../tests/release.test.mjs) checks grades 9 and 8 as well as the original tie. Two projections in a panel must have distinct names. The follow-up test covers case, spacing and full-width characters. Renaming the second projection restores the plan. The filmed sample still has the same legal reply.
+
 ## Independent review of `5f89832` and follow-up tests
 
-Build `34ed6ba7d8970d76` passed 26 automated tests and [11 browser checks](evidence/browser-check.json). The browser recorded no external requests or page errors. The revised board names the scenario for each tied reply. The practice swap is offered only when the resulting ledger is legal. Undo checks the later edits before restoring a pick. If the restored pick conflicts with a ban or another pick, the plan stays intact. The practice guide now counts 20 earlier picks before Game 3.
+Build `34ed6ba7d8970d76` passed 26 automated tests and [11 browser checks](evidence/browser-check-34ed6ba7.json). The browser recorded no external requests or page errors. The revised board names the scenario for each tied reply. The practice swap is offered only when the resulting ledger is legal. Undo checks the later edits before restoring a pick. If the restored pick conflicts with a ban or another pick, the plan stays intact. The practice guide now counts 20 earlier picks before Game 3.
 
 The independent review checked all 10,000 grade boards. The default exercise still recommends first pick at 8 before the substitution and second pick at 4 after it. The film and example images show the earlier build below.
 

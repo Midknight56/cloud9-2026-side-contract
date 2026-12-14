@@ -98,6 +98,43 @@ test('equal grades with mutually blocked picks explain the opening under each pr
   }
 })
 
+test('unequal grades retain a legal answer to each mutually exclusive ban', () => {
+  const model = practiceContract()
+  const panel = model.drafts[2].cells['red-first']
+  panel.scenarios[0].bans[5] = SWAP_PICK
+  panel.scenarios[1].name = 'Targeted <squeeze>'
+  const plan = reviewed(model)
+  const cell = plan.value.cells['red-first']
+  assert.deepEqual(cell.scenarios.map(row => row.grade), [9, 8])
+  assert.equal(cell.grade, 8)
+  assert.equal(plan.value.decision.keptFloor, 8)
+  const explanation = 'Rift Stag under Standard pressure / Ember Lynx under Targeted &lt;squeeze&gt;'
+  const sheet = paperBody(plan, null)
+  for (const text of [takeaway(model, plan.value), boardView(model, plan.value, 'first', false, true, false), sheet]) {
+    assert.ok(text.includes(explanation))
+    assert.doesNotMatch(text, /Targeted <squeeze>/u)
+  }
+  assert.match(sheet, /Standard pressure<\/strong> · 9\/9/u)
+  assert.match(sheet, /Targeted &lt;squeeze&gt;<\/strong> · 8\/9/u)
+})
+
+test('ambiguous scenario names block the decision until a coach distinguishes the bans', () => {
+  const model = practiceContract()
+  const panel = model.drafts[2].cells['red-first']
+  panel.scenarios[0].bans[5] = SWAP_PICK
+  for (const duplicate of ['Standard pressure', '  STANDARD   Pressure ', 'Ｓtandard pressure']) {
+    panel.scenarios[1].name = duplicate
+    const value = assess(model)
+    const cell = value.cells['red-first']
+    assert.equal(cell.canReview, false)
+    assert.equal(value.decision, null)
+    assert.ok(cell.scenarios.every(row => row.issues.some(issue => issue.includes('distinct scenario name'))))
+    assert.equal(takeaway(model, value), '')
+  }
+  panel.scenarios[1].name = 'Squeeze'
+  assert.match(takeaway(model, reviewed(model).value), /Rift Stag under Standard pressure \/ Ember Lynx under Squeeze/u)
+})
+
 test('offer the practice swap only when replay accepts the revised ledger', () => {
   for (const [permitted, change] of [
     [true, () => {}],
