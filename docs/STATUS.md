@@ -2,9 +2,13 @@
 
 December 13, 2026
 
-## Local outcome
+## 0.2.0 local review
 
-The [latest test record](VERIFICATION.md) covers the updated practice swap and tied replies in build `34ed6ba7d8970d76`. The earlier milestones below retain the original recording versions.
+Build `857fc3dc0a9d4add` distinguishes the recommended right and limiting reply from a coach's inspected choice. It retains local edits when the optional hinge is unavailable. Use the [versioned results](VERIFICATION.md) for this revision. Older images and recordings refer to earlier builds.
+
+## Earlier local outcome
+
+The [prior test record](VERIFICATION.md) covers the updated practice swap and tied replies in build `34ed6ba7d8970d76`. The earlier milestones below retain the original recording versions.
 
 The standalone planner opens at Game 3 of an invented best-of-five and can start a blank series. The board supports explicit selection-holder assignment, opponent replies, scenario and card editing, a validated game ledger, local saves, plan interchange, representative print sheets and undo.
 

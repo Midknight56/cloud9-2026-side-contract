@@ -8,6 +8,10 @@ The proposed [MIT license](LICENSE) covers original Side Contract source, origin
 | Playwright Core | 1.65.2 | Apache-2.0. `node_modules/playwright-core/LICENSE`, `NOTICE` and `ThirdPartyNotices.txt`. |
 | axe-core | 4.11.1 | MPL-2.0. `node_modules/axe-core/LICENSE` and `LICENSE-3RD-PARTY.txt`. |
 
+The hinge in `hinge.svg` uses original vector paths. Its two leaves are decorative.
+
+The optional Windows portable edition includes Node.js 24 for x64 and the matching distribution license and third-party terms at `runtime/LICENSE`. The version and executable digest are in `BUILD.txt`. Node.js serves the site on loopback. It is separate from the static site's browser code.
+
 The lockfile identifies these packages. Chromium used for local verification and FFmpeg used for the private film are installed tools under their own terms. Neither is bundled in the application. Riot and Cloud9 names identify the event or rules context. The app contains links to the published rules.
 
 This checkout and the proposed licensing files are for local review.

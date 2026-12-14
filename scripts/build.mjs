@@ -13,7 +13,8 @@ const pages = (await readdir(publicFolder)).sort()
 await mkdir(output, { recursive: true })
 for (const name of pages) await cp(new URL(name, publicFolder), new URL(name, output))
 const assets = [...names, ...pages].sort()
-const digest = createHash('sha256')
+const optional = ['./hinge.svg']
+const digest = createHash('sha256').update('split-cache-v2')
 for (const name of assets) {
   digest.update(name)
   digest.update(await readFile(new URL(name, output)))
@@ -24,8 +25,17 @@ const worker = [
   'const prefix = "side-contract:" + self.registration.scope + ":"',
   'const revision = prefix + "' + buildId + '"',
   'const assets = ' + JSON.stringify(assets.map(path => './' + path)),
+  'const optional = ' + JSON.stringify(optional),
   'self.addEventListener("install", event => {',
-  '  event.waitUntil(caches.open(revision).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()))',
+  '  event.waitUntil((async () => {',
+  '    const cache = await caches.open(revision)',
+  '    await cache.addAll(assets.filter(asset => !optional.includes(asset)))',
+  '    await Promise.allSettled(optional.map(async asset => {',
+  '      const response = await fetch(asset, { signal: AbortSignal.timeout(3000) })',
+  '      if (response.ok) await cache.put(asset, response)',
+  '    }))',
+  '    await self.skipWaiting()',
+  '  })())',
   '})',
   'self.addEventListener("activate", event => {',
   '  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(prefix) && key !== revision).map(key => caches.delete(key)))).then(() => self.clients.claim()))',
@@ -41,5 +51,5 @@ const worker = [
   ''
 ].join('\n')
 await writeFile(new URL('sw.js', output), worker)
-await writeFile(new URL('build.json', output), JSON.stringify({ buildId, assets }, null, 2) + '\n')
+await writeFile(new URL('build.json', output), JSON.stringify({ buildId, assets, optional }, null, 2) + '\n')
 process.stdout.write('Side Contract build ' + buildId + ' · ' + assets.length + ' offline assets · ' + fileURLToPath(output) + '\n')

@@ -14,6 +14,7 @@ try {
 }
 
 const type = {
+  '.svg': 'image/svg+xml',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -58,4 +59,12 @@ const server = createServer(async (request, response) => {
     response.writeHead(error instanceof URIError ? 400 : 404).end()
   }
 })
+// A parent running the portable release check owns this pipe and closes it on exit.
+if (process.env.SIDE_CONTRACT_STOP_ON_EOF === '1') {
+  process.stdin.resume()
+  process.stdin.once('end', () => {
+    server.close()
+    server.closeAllConnections()
+  })
+}
 server.listen(port, host, () => process.stdout.write('Side Contract at http://' + host + ':' + port + '/\n'))

@@ -40,7 +40,7 @@ export function historyView(model: Contract, assessment: Assessment, editGame: n
       if (editGame === index + 1) return gameEditor(model, { ...game, game: index + 1 }, false)
       const calls = (['home', 'away'] as const).map(team => '<div><strong>' + h(model[team]) + '</strong><p>' +
         game[team].map(id => h(championName(model, id))).join(' · ') + '</p></div>').join('')
-      return '<article class="game-record" id="record-game-' + (index + 1) + '"><div class="game-record-head"><div><div class="small-label">' +
+      return '<article class="game-record" tabindex="-1" id="record-game-' + (index + 1) + '"><div class="game-record-head"><div><div class="small-label">' +
         (result.errors.length ? 'Needs repair' : 'Winner · ' + h(game.winner ? model[game.winner] : 'Unknown')) + '</div><h3>Game ' +
         game.game + '</h3></div><div><button class="outline" data-action="edit-game" data-game="' + (index + 1) + '">Edit Game ' +
         (index + 1) + '</button>' + (index === model.history.length - 1 ? '<button class="text-button" data-action="remove-game">Remove last game</button>' : '') +

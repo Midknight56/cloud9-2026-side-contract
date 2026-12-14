@@ -2,6 +2,22 @@
 
 December 13, 2026
 
+## 0.2.0 · Build 857fc3dc0a9d4add
+
+Windows x64, Node.js 24.19.0, headless Chromium 159.0.8154.6, local practice only. This version keeps the original 0.1.x evidence separately. [Desktop board](evidence/0.2.0/01-board-desktop.png) · [1280 × 720](evidence/0.2.0/board-720.png) · [Touch](evidence/0.2.0/05-board-touch.png) · [Browser report](evidence/0.2.0/browser-check.json)
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd test` | 32 passing Node tests. The independent enumeration of 10,000 grade boards found the floor with First Selection higher on 5,460, lower on 2,730 and equal on 1,810. Tests cover BO3 and BO5 depth, grades, invalidation, ties and model size caps. |
+| `npm.cmd run test:browser` | 13 groups passed. Nine axe surfaces reported zero violations. 19 request URLs, no outside requests or page exceptions. Ten widths from 320 to 1920, keyboard, simulated touch, forced colors, reduced motion, double text, saved game focus, blocked script recovery, malformed save and storage conflicts. |
+| [Comparison](evidence/0.2.0/comparison.pdf) | Swapping Tarn Lark for Ember Lynx blocks the old decision until review. First pick falls from 8 to 1. Second pick at 4 becomes the recommendation. |
+| [Opponent sheet](evidence/0.2.0/opponent-handout.pdf) | Undo returns to the original ledger. Giving Harbor Club First Selection yields replies 8, 9, 6, 9. Red second at 5 changes these to 8, 9, 5, 9 after review. |
+| Printed text | PyMuPDF confirmed one A4 landscape page per background-free PDF, both decisions and cause in the comparison, and the Harbor Club holder with Mirror Hare and Lantern Koi at 6 on the opponent sheet. |
+| `npm.cmd run portable` | Two builds gave identical `side-contract-0.2.0-portable.zip` bytes, 34,745,932 bytes. SHA-256 `56427d5e8cdf33e458a5fbfb634d4bd98a99948e1b7167fc31e335033785fc91`. |
+| `npm.cmd run test:portable` | Matched all 27 extracted files against local inputs. Started the bundled launcher on port 43794, verified malformed JSON, the 1,000,000-byte boundary, 30 Undo steps, unsaved setup, decision reversal, offline standalone handout, restored holder and four replies. An interrupted worker update left the installed board usable. A simulated newer revision installed without the optional illustration. Restoring the release revision kept edits offline. Verified shutdown. |
+
+The release uses original SVG linework and no sound. The official Node.js executable had a valid OpenJS Foundation signature. Its distribution license accompanies the runtime. The portable archive is local and separate from the static site. No professional records, physical-device checks, human screen-reader session, new film or publication are claimed here.
+
 ## Judging review of 44903a8
 
 Build `03caeabf99025e83` passed 28 automated tests and [11 browser groups](evidence/browser-check.json). The First Selection solver still matches all 10,000 grade boards. For a pair of projections banning different first picks, the board and printable plan now keep the two legal answers even when their grades differ. This preserves the lower grade as the floor and names the projection that admits each reply. The regression in [release.test.mjs](../tests/release.test.mjs) checks grades 9 and 8 as well as the original tie. Two projections in a panel must have distinct names. The follow-up test covers case, spacing and full-width characters. Renaming the second projection restores the plan. The filmed sample still has the same legal reply.

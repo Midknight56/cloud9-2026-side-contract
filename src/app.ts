@@ -46,6 +46,7 @@ let editGame: number | null = null
 let right: Right = suggestedRight(value)
 let opener: HTMLElement | null = null
 let statusTimer: number | undefined
+let lastReviewed: Assessment | null = null
 
 function suggestedRight(assessment: Assessment): Right {
   return assessment.draft.holder === 'away' ? 'blue' : (assessment.decision?.bestRights[0] ?? 'first')
@@ -135,12 +136,24 @@ function rememberUndo(): void {
 function refresh(focusId?: string): void {
   const active = document.activeElement
   const previousFocus = active instanceof HTMLElement && active.id && main.contains(active) ? active.id : ''
+  const activeReplies = new Set(Array.from(main.querySelectorAll('.fold-panel.decisive'), panel => panel.id))
+  const alreadyOnBoard = !!main.querySelector('.fold-board')
+  const tableOpen = main.querySelector<HTMLDetailsElement>('.table-details')?.open
   value = assess(model)
   const practiceGame3 = model.provenance === 'practice' && value.series.nextGame === 3
   const changedPick = model.history[1]?.home[0]
   if (view === 'board') {
     main.innerHTML = boardView(model, value, right, practiceGame3 && changedPick === SWAP_PICK, practiceGame3,
       baseline !== null, swapBefore !== null)
+    if (tableOpen) main.querySelector<HTMLDetailsElement>('.table-details')!.open = true
+    if (alreadyOnBoard && value.decision && !mode) {
+      for (const key of CELLS) {
+        const node = document.getElementById('panel-' + key)!
+        if (node.classList.contains('decisive') && !activeReplies.has(node.id)) node.classList.add('new-reply')
+        if (lastReviewed && lastReviewed.cells[key].grade !== value.cells[key].grade) node.classList.add('regraded')
+      }
+    }
+    if (value.decision && !mode) lastReviewed = value
   } else if (view === 'history') {
     main.innerHTML = historyView(model, value, editGame)
   } else if (view === 'setup') {
@@ -293,9 +306,11 @@ function openDialog(next: DialogMode, trigger: HTMLElement): void {
 }
 
 function closeDialog(): void {
+  const finishCell = mode === 'cell' && value.decision && lastReviewed !== value
   mode = null
   panel = null
   if (modal.open) modal.close()
+  if (finishCell) refresh()
   if (opener) {
     const target = opener.isConnected ? opener : document.getElementById(opener.id)
     const fallback = opener.dataset.cell ? document.getElementById('panel-' + opener.dataset.cell) : null
@@ -315,7 +330,8 @@ function download(name: string, type: string, contents: string): void {
 }
 
 function savePlan(): void {
-  const body = JSON.stringify(model, null, 2) + '\n'
+  const body = JSON.stringify(model)
+  if (new Blob([body]).size > MAX_IMPORT_BYTES) throw new Error('This plan exceeds the file limit. Shorten card text and try again.')
   download('side-contract-game-' + Math.min(model.bestOf, value.series.nextGame) + '.json', 'application/json', body)
   announce('Plan file exported.')
 }
@@ -619,7 +635,7 @@ document.addEventListener('change', event => {
   const file = input.files[0]
   input.value = ''
   if (file.size > MAX_IMPORT_BYTES) {
-    announce('Import files must be smaller than 1 MB.', true)
+    announce('Import files must be at most 1,000,000 bytes.', true)
     return
   }
   void file.text().then(data => {
@@ -644,6 +660,7 @@ window.addEventListener('storage', event => {
 })
 
 refresh()
+document.querySelector<HTMLElement>('.topbar')!.inert = false
 if ('serviceWorker' in navigator && /^https?:$/u.test(location.protocol)) {
   const shellLabel = document.getElementById('offline-status')!
   navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => {

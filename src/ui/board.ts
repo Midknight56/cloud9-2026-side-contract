@@ -95,7 +95,7 @@ function choiceList(assessment: Assessment, right: Right): string {
       return '<button id="right-' + option + '" class="right-option' + (champion ? ' preferred' : '') +
         '" data-action="right" data-right="' + option + '" aria-label="' + name + '" aria-pressed="' + selected + '">' +
         '<span class="right-symbol" aria-hidden="true">' + ({ blue: '◈', red: '◇', first: '↑', second: '↓' })[option] +
-        '</span><span class="right-name">' + RIGHT_LABEL[option] + '</span><strong aria-label="' +
+        '</span><span class="right-name">' + RIGHT_LABEL[option] + (champion ? '<small>Recommended</small>' : '') + '</span><strong aria-label="' +
         (value === undefined ? 'Grade pending' : 'Grade ' + value) + '">' + grade(value) + '</strong></button>'
     }).join('') + '</div>'
 }
@@ -128,7 +128,7 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
   return '<button id="panel-' + key + '" data-action="panel" data-cell="' + key + '" class="fold-panel ' + side +
     (decisive ? ' decisive' : '') + '"' + (assessment.series.clinch ? ' disabled' : '') + ' aria-label="' +
     h(model.home) + ' ' + cellName(key) + ', ' + (cell.grade === null ? 'grade pending' : 'grade ' + cell.grade + ' of 9') +
-    '. ' + replyStatus + '. Inspect opening scenarios"><span class="map-ink" aria-hidden="true"></span><span class="fold-edge" aria-hidden="true"></span>' +
+    '. ' + replyStatus + '. Inspect opening scenarios">' +
     '<span class="panel-top"><span class="small-label">' + (side === 'blue' ? 'Blue side' : 'Red side') + '</span><span class="panel-state">' +
     replyStatus + '</span></span>' +
     '<span class="panel-middle"><span>' + (order === 'first' ? 'First pick' : 'Second pick') +
@@ -145,7 +145,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
   const gameLabel = series.clinch ? 'Series complete' : 'Game ' + series.nextGame + ' / ' + model.bestOf
   return '<section class="hero"><div><div class="case-line"><span class="case-badge">' +
     (model.provenance === 'practice' ? 'Invented practice series' : 'Local coaching plan') + '</span><span>' + h(model.title || 'Untitled series') +
-    '</span></div><h1 id="main-title">Choose what to keep.</h1><p>Keep side or draft order. Plan for the strongest reply the opponent can leave you.</p></div>' +
+    '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the strongest reply the opponent can leave you.</p></div><span class="hinge" aria-hidden="true"></span>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
     '</span></span><span>' + series.eligible.length + ' eligible <i>·</i> ' + series.used.size + ' Fearless exclusions</span></div></section>' +
@@ -161,7 +161,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Floor') + '</span></div>' + choiceList(assessment, right) +
     replyBar(model, assessment, right) + '</aside>' +
     '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
-    '<p>Side and pick order are shown for ' + h(model.home || 'your team') + '.</p></div><div class="board-legend">' +
+    '<p>Side and order for ' + h(model.home || 'your team') + (draft.holder ? ' · Inspecting ' + h(model[draft.holder]) + ' taking ' + RIGHT_LABEL[right].toLowerCase() : '') + '.</p></div><div class="board-legend">' +
     '<span class="legend-line" aria-hidden="true"></span>' + (draft.holder === 'away' ? 'Better reply' : 'Weakest reply') + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
