@@ -1,16 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 124" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 286" fill="none">
   <defs>
-    <linearGradient id="glass" x1="42" y1="4" x2="174" y2="104" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#64DCC0"/><stop offset="1" stop-color="#136D78"/>
+    <linearGradient id="teal" x1="32" y1="64" x2="334" y2="230" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55d9c5"/>
+      <stop offset=".37" stop-color="#26b6ae"/>
+      <stop offset=".373" stop-color="#16a6a2"/>
+      <stop offset=".96" stop-color="#067379"/>
     </linearGradient>
-    <linearGradient id="sky" x1="174" y1="99" x2="298" y2="20" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#006584"/><stop offset="1" stop-color="#39D6FC"/>
+    <linearGradient id="cyan" x1="310" y1="226" x2="564" y2="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#008aaa"/>
+      <stop offset=".45" stop-color="#04acd4"/>
+      <stop offset=".72" stop-color="#07bdea"/>
+      <stop offset=".723" stop-color="#23caf2"/>
+      <stop offset="1" stop-color="#4bd8f7"/>
+    </linearGradient>
+    <linearGradient id="axle" x1="314" y1="205" x2="340" y2="244" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f2ff91"/>
+      <stop offset=".52" stop-color="#d5fa43"/>
+      <stop offset="1" stop-color="#add72b"/>
     </linearGradient>
   </defs>
-  <path d="M6 14L20 4L116 21L175 105L156 111L34 78Z" fill="url(#glass)" stroke="#80EDD9" stroke-linejoin="round"/>
-  <path d="M154 106L217 42L306 16L315 26L284 78L165 112Z" fill="url(#sky)" stroke="#76E1F4" stroke-linejoin="round"/>
-  <path d="M6 14L106 35L160 107L34 78Z" fill="#033F5C" fill-opacity=".28"/>
-  <path d="M315 26L224 53L165 111L284 78Z" fill="#004568" fill-opacity=".32"/>
-  <path d="M155 105L168 91L176 105L165 112Z" fill="#11444F"/>
-  <circle cx="164" cy="106" r="11" fill="#D8F74E"/><circle cx="164" cy="106" r="4" fill="#101E2A"/>
+
+  <!-- The jade plate sits behind the cyan one. Bevels trace their straight cut edges. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 123 60 42 76 38 330 196 521 21 539 22 589 79 589 94 349 277 325 276 21 142Z"
+      fill="#061320" opacity=".82"/>
+    <path d="M13 116 54 32 74 26 363 208 366 225 345 258 326 264 18 135Z"
+      fill="#074b53" stroke="#045862" stroke-width="3"/>
+    <path d="M13 112 54 32 73 26 362 205 365 219 344 252 327 257 18 129Z"
+      fill="url(#teal)" stroke="#67d6be" stroke-width="2.4"/>
+    <path d="M16 112 56 34 73 28 358 205 68 40 60 42Z" fill="#abeedd" opacity=".74"/>
+    <path d="M19 127 17 114 309 229 327 255Z" fill="#0a616b" opacity=".63"/>
+    <path d="M18 109 56 33 73 27 157 79" stroke="#c5fff2" stroke-width="3"/>
+    <path d="M268 231 309 173 352 199 347 248 329 257Z" fill="#0b404f" opacity=".55"/>
+
+    <path d="M290 216 299 201 518 15 536 19 582 69 581 88 349 269 330 268Z"
+      fill="#005776" stroke="#036285" stroke-width="3"/>
+    <path d="M290 206 294 195 517 12 534 13 582 67 581 81 349 262 330 261Z"
+      fill="url(#cyan)" fill-opacity=".95" stroke="#4dd7f4" stroke-width="2.4"/>
+    <path d="M292 206 296 196 517 14 533 15 577 65 530 24 519 23Z" fill="#9eeefb" opacity=".6"/>
+    <path d="M327 255 577 76 578 80 347 260 333 259Z" fill="#00769b"/>
+    <path d="M448 185 571 88 580 80 581 67 534 14" stroke="#a6f2fc" stroke-width="2.6"/>
+    <path d="M294 208 297 198 318 181 362 208 363 218 344 249 333 254Z" fill="#006781" opacity=".74"/>
+    <path d="M304 192 338 164" stroke="#e6fbff" stroke-width="3"/>
+  </g>
+
+  <!-- One shared axle. Its bore is deliberately larger than a hairline at desktop size. -->
+  <circle cx="331" cy="231" r="23" fill="#073743" opacity=".8"/>
+  <circle cx="328" cy="227" r="21.5" fill="#779a20"/>
+  <circle cx="327" cy="222" r="21" fill="url(#axle)"/>
+  <path d="M308 218A19 19 0 0 1 336 205" stroke="#f4ffc1" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="327" cy="223" r="6.8" fill="#edff92"/>
+  <circle cx="327" cy="221" r="6.8" fill="#0a2330"/>
 </svg>

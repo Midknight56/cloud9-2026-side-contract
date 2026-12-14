@@ -2,6 +2,21 @@
 
 December 13, 2026
 
+## 0.3.0 · Build fa8c4ee42945f860
+
+Windows x64 · Local practice · Headless Chromium 159.0.8154.6. This build updates the illustration and responsive layout from commit `8d03817`. The decision model and practice ledger are unchanged. [Desktop board](evidence/0.3.0/01-board-desktop.png) · [1280 × 720](evidence/0.3.0/board-720.png) · [Touch](evidence/0.3.0/05-board-touch.png) · [Without artwork](evidence/0.3.0/no-illustration.png)
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd test` | 32 Node tests passed, including 10,000 independent solver comparisons. |
+| `npm.cmd run test:browser` | [14 groups passed](evidence/0.3.0/browser-check.json). Nine axe surfaces, zero reported violations, zero page errors or outside requests. Tested all ten previous widths plus the 1100 and 1101 px hinge boundary. |
+| Painting and fallback | [The browser check](../tests/artwork.mjs) decodes the SVG and compares a screenshot of the painted slot with the same slot cleared. The drawing stays clear of neighboring controls and is hidden on narrow screens, paper and in forced colors. A failed request leaves the slot empty and the correct first-pick decision at 8. |
+| `npm.cmd run portable` | Two builds gave identical `side-contract-0.3.0-portable.zip` files. 34,746,787 bytes. SHA-256 `0c8349e7824e0b32a04175d7608cd654c5de2b9930606160abc293f1b8436805`. |
+| `npm.cmd run test:portable` | All 27 extracted files matched. The bundled Windows launcher passed clean startup, interrupted update, missing artwork during installation, restored offline artwork, restored holder, 30 Undo steps, import bounds and standalone handout checks. The port closed. |
+| [Comparison](evidence/0.3.0/comparison.pdf) and [opponent sheet](evidence/0.3.0/opponent-handout.pdf) | PyMuPDF verified one A4 landscape page each with identical text and rendered pixels to the 0.2.0 handouts. The prior ZIP still matches the hash below. |
+
+All interactions used invented data. Touch was simulated. Physical devices, a human screen-reader session and publication were outside this check.
+
 ## 0.2.0 · Build 857fc3dc0a9d4add
 
 Windows x64, Node.js 24.19.0, headless Chromium 159.0.8154.6, local practice only. This version keeps the original 0.1.x evidence separately. [Desktop board](evidence/0.2.0/01-board-desktop.png) · [1280 × 720](evidence/0.2.0/board-720.png) · [Touch](evidence/0.2.0/05-board-touch.png) · [Browser report](evidence/0.2.0/browser-check.json)

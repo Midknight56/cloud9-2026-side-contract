@@ -83,7 +83,7 @@
 }
 
 @layer adaptive {
-  @media (max-width: 1100px), (forced-colors: active) {
+  @media print, (max-width: 1100px), (forced-colors: active) {
     .hinge { display: none; }
   }
   @media (forced-colors: active) {

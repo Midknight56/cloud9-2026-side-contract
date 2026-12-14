@@ -6,9 +6,10 @@ import { readFile, writeFile, rename } from 'node:fs/promises'
 import { resolve, dirname, basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { checkArtwork } from './artwork.mjs'
 
 const root = resolve(process.argv[2])
-assert.equal(dirname(root), resolve('test-results/0.2.0'))
+assert.equal(dirname(root), resolve('test-results/0.3.0'))
 assert.ok(basename(root).startsWith('portable check '))
 const worker = resolve(root, 'dist/sw.js')
 const released = await readFile(worker, 'utf8')
@@ -42,6 +43,7 @@ try {
   const button = (name) => page.getByRole('button', { name, exact: true })
   await page.goto(url)
   await page.waitForFunction(() => navigator.serviceWorker.controller)
+  await checkArtwork(page)
   assert.equal(await title.textContent(), 'First pick')
   assert.match(await page.locator('.decision-callout').textContent(), /Ember Lynx.*8\/9/)
   await button('Swap the Game 2 pick').click()
@@ -137,6 +139,7 @@ try {
   await context.setOffline(true)
   await page.reload()
   assert.equal(await title.textContent(), 'Play the reply')
+  await checkArtwork(page, 'missing')
   const keys = await page.evaluate(() => caches.keys())
   assert.equal(keys.length, 1)
   assert.ok(keys[0].endsWith('without-art'))
@@ -146,6 +149,7 @@ try {
   assert.equal(await update(), 'activated')
   await context.setOffline(true)
   await page.reload()
+  await checkArtwork(page)
   assert.equal(await page.locator('#holder-away').getAttribute('aria-pressed'), 'true')
   await page.locator('#nav button[data-view="sheet"]').click()
   assert.deepEqual(await page.locator('.handout-branches tbody tr td:last-child strong').allTextContents(), ['8', '9', '6', '9'])

@@ -69,7 +69,7 @@
   .startup { margin-block: 3rem; }
   .hero > div:first-child, .subhero > div:first-child { min-width: 0; }
   .hinge {
-    width: clamp(160px, 18vw, 300px); aspect-ratio: 320 / 124; flex-shrink: 0; align-self: center;
+    width: clamp(196px, 19vw, 290px); aspect-ratio: 600 / 286; flex-shrink: 0; align-self: center;
     background: url("./hinge.svg") center / contain no-repeat;
   }
   .hero h1, .subhero h1 {

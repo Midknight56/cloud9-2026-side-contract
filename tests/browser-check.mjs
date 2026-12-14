@@ -5,9 +5,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { checkArtwork } from './artwork.mjs'
 
 const require = createRequire(import.meta.url)
-const output = resolve('test-results', '0.2.0')
+const output = resolve('test-results', '0.3.0')
 await mkdir(output, { recursive: true })
 const port = Number(process.env.SIDE_CONTRACT_TEST_PORT ?? 43793)
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535)
@@ -34,6 +35,7 @@ try {
   desktop.on('request', request => requests.add(request.url()))
   await page.goto(base, { waitUntil: 'networkidle' })
   await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.controller)
+  await checkArtwork(page)
   const title = page.locator('#decision-title')
   assert.equal(await title.textContent(), 'First pick')
   assert.match(await page.locator('.decision-callout').textContent(), /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Worst prepared grade 8\/9\./u)
@@ -251,6 +253,10 @@ try {
   await demo.locator('.startup a').click()
   await demo.locator('#panel-red-first').waitFor()
   assert.equal(await demo.locator('.fold-panel').count(), 4)
+  await demo.waitForLoadState('networkidle')
+  await checkArtwork(demo, 'missing')
+  assert.match(await demo.locator('.decision-callout').textContent(), /Ember Lynx.*8\/9/)
+  await demo.screenshot({ path: resolve(output, 'no-illustration.png') })
   await demo.unroute('**/hinge.svg')
   await demo.evaluate(() => localStorage.setItem('side-contract.plan.v1', '{'))
   await demo.reload()
@@ -263,13 +269,24 @@ try {
       await demo.locator('#nav [data-view="' + view + '"]').click()
       assert.equal(await demo.evaluate(() => document.documentElement.scrollWidth), width, view + ' ' + width)
     }
+    if (width <= 1100) await checkArtwork(demo, 'hidden')
     if (width === 1280) {
+      await checkArtwork(demo)
       for (const id of ['#decision-title', '.fold-panel.decisive']) {
         assert.ok(await demo.locator(id).evaluate(node => node.getBoundingClientRect().bottom <= innerHeight))
       }
       await demo.screenshot({ path: resolve(output, 'board-720.png') })
     }
   }
+  await demo.setViewportSize({ width: 1101, height: 850 })
+  await checkArtwork(demo)
+  await demo.setViewportSize({ width: 1100, height: 850 })
+  await checkArtwork(demo, 'hidden')
+  await demo.setViewportSize({ width: 1440, height: 950 })
+  await demo.emulateMedia({ media: 'print' })
+  await checkArtwork(demo, 'hidden')
+  await demo.emulateMedia({ media: 'screen' })
+  results.push('Acrylic hinge paints on desktop, clears on request failure, hides on narrow screens and paper')
   await demo.locator('#right-blue').click()
   assert.equal(await demo.locator('.decisive.new-reply').getAttribute('id'), 'panel-blue-second')
   await demo.locator('#right-first').click()
@@ -280,6 +297,7 @@ try {
   await demo.getByRole('button', { name: 'Confirm all four panels' }).click()
   assert.deepEqual(await demo.locator('.regraded').evaluateAll(nodes => nodes.map(n => n.id)), ['panel-blue-first', 'panel-red-first'])
   await demo.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
+  await checkArtwork(demo, 'hidden')
   await demo.locator('[data-action=undo-swap]').click()
   assert.equal(await demo.locator('.decisive').evaluate(node => getComputedStyle(node, '::after').animationName), 'none')
   await demo.locator('#holder-away').click()

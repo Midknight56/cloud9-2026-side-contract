@@ -14,7 +14,9 @@
 
 Side Contract helps a League of Legends coach decide whether to keep side or draft order when the opponent gets the other right. An editable ledger and prepared opening cards support a conservative decision for the first draft turn. TypeScript, Node, WebStorm, Chromium and axe were used to build or check the local application. The evidence labels each use. [Technical and browser results](docs/VERIFICATION.md)
 
-![Game 3 practice board](docs/evidence/0.2.0/01-board-desktop.png)
+![Game 3 practice board](docs/evidence/0.3.0/01-board-desktop.png)
+
+The optional desktop hinge is a native SVG drawing. It stays out of the printed decision sheet and narrow layouts. [View without the illustration](docs/evidence/0.3.0/no-illustration.png)
 
 ## Run locally
 
@@ -26,7 +28,7 @@ npm run build
 npm start
 ```
 
-This is the 0.2.0 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
+This is the 0.3.0 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
 
 Open [the local board](http://127.0.0.1:4173/). Run `npm start -- 4300` to choose another port. Stop the local server with Ctrl+C.
 
@@ -34,7 +36,7 @@ The build emits a static site in `dist/`. The loopback server is enough to open 
 
 ## Portable edition
 
-For the Windows x64 package, extract `side-contract-0.2.0-portable.zip` to a fresh folder and run its **run.cmd**. Open [the board](http://127.0.0.1:4173/) in the same browser profile and port each time to keep edits. Choose **Plan files** to save a JSON backup before switching machines or replacing the folder. When the footer says **Offline-ready**, reload once to confirm the local copy. Ctrl+C stops the server.
+For the Windows x64 package, extract `side-contract-0.3.0-portable.zip` to a fresh folder and run its **run.cmd**. Open [the board](http://127.0.0.1:4173/) in the same browser profile and port each time to keep edits. Choose **Plan files** to save a JSON backup before switching machines or replacing the folder. When the footer says **Offline-ready**, reload once to confirm the local copy. Ctrl+C stops the server.
 
 To assemble this package from source, use the official Windows x64 Node.js 24 distribution with its sibling `LICENSE`, Python 3.12 and the locked build tools. Run `npm.cmd run portable`, then `npm.cmd run test:portable`. The package check extracts into an isolated folder, compares every file with its source, starts the extracted **run.cmd** on port 43794, and simulates interrupted and restored updates. Only the files listed in `dist/build.json`, the build manifest, worker, server, runtime, launcher, instructions and notices enter the ZIP. Serve the listed static files alone for a web-only deployment.
 
@@ -64,7 +66,7 @@ npx playwright-core install chromium --only-shell
 npm run test:browser
 ```
 
-The browser check starts and closes its own loopback server on port 43793. It writes screenshots, local PDFs, an invented plan file and a result report under `test-results/0.2.0/`. The Node tests do not need a browser. Read the [evidence](docs/VERIFICATION.md), [comparison](docs/evidence/0.2.0/comparison.pdf), [opponent sheet](docs/evidence/0.2.0/opponent-handout.pdf) and the [workflow record](AI_SHOWCASE.md).
+The browser check starts and closes its own loopback server on port 43793. It writes screenshots, local PDFs, an invented plan file and a result report under `test-results/0.3.0/`. The Node tests do not need a browser. Read the [evidence](docs/VERIFICATION.md), [comparison](docs/evidence/0.3.0/comparison.pdf), [opponent sheet](docs/evidence/0.3.0/opponent-handout.pdf) and the [workflow record](AI_SHOWCASE.md).
 
 ## Licensing
 
