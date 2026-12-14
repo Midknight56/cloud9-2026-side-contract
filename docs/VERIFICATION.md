@@ -1,5 +1,21 @@
 # Verification
 
+December 14, 2026
+
+## 0.3.1 · Build 51ff38fccc0ec8af
+
+The practice board gives Harbor Club First Selection. Remove all red opening cards, then acknowledge both gaps in each red panel. Harbor Club can take blue and force two zero-grade replies. The [board](evidence/0.3.1/forced-gap.png) identifies that right and both tied gaps. The [handout](evidence/0.3.1/forced-gap.pdf) names the same choice without recommending an opening.
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd test` | 35 Node tests passed, including 10,000 solver comparisons, Unicode and spacing variants of the same team name, forced gaps and genuine positive ties. |
+| `npm.cmd run test:browser` | Headless Chromium 159.0.8154.6 passed [15 browser groups](evidence/0.3.1/browser-check.json). Nine axe surfaces, zero reported violations, zero page errors and zero external requests. Coverage included the [desktop](evidence/0.3.1/01-board-desktop.png), [simulated touch](evidence/0.3.1/05-board-touch.png), [missing art](evidence/0.3.1/no-illustration.png) and the full gap exercise. |
+| Print checks | PyMuPDF verified that the [forced gap](evidence/0.3.1/forced-gap.pdf), [original opponent sheet](evidence/0.3.1/opponent-handout.pdf) and [comparison](evidence/0.3.1/comparison.pdf) each fit one A4 landscape page. The first gap capture inherited screen media from the artwork test. Restoring automatic media selection removed the navigation and restored the print layout. The new gap sheet states that both grades are zero and offers no prepared reply. |
+| `npm.cmd run portable` and `python scripts/portable.py` | Both runs produced `side-contract-0.3.1-portable.zip` with 27 files and 34,746,999 bytes. SHA-256 `50acbe754e8210d7d672c2c4955a5165b6762b820495c792f82cb4826a94f1a0`. The 0.3.0 ZIP retained its original digest. |
+| `npm.cmd run test:portable` | A clean extraction matched all 27 files. The bundled Windows launcher passed startup, 30 Undo steps, import limits, pending setup, standalone handout, interrupted updates, missing and restored art, offline holder and all four opponent branches. The server closed after the test. |
+
+All checks used invented records. Physical-device checks and a human screen-reader session remain unverified.
+
 December 13, 2026
 
 ## 0.3.0 · Build fa8c4ee42945f860

@@ -1,6 +1,10 @@
 # Side Contract build checkpoint
 
-December 13, 2026
+December 14, 2026
+
+## 0.3.1 local review
+
+Team names use the same comparison as roster and scenario names. A forcing opponent choice now shows the gap and both zero-grade replies on the board and on paper. See the [versioned checks](VERIFICATION.md) for the invented practice case. The earlier releases and their evidence remain separate.
 
 ## 0.3.0 local review
 
