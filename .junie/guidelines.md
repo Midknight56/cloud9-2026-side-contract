@@ -7,6 +7,6 @@
 - Test first. Write the test, run it, see it fail, then write the code, then see it pass. Keep old tests green.
 - Commands: `npm test` (build and node tests), `npm run test:league`, `npm run test:starter`, `npm run test:views`, `npm run test:browser`, `npm run portable` and `npm run test:portable`. Python: `python -m unittest discover -s prepare/tests -t .`.
 - Tests are silent and open no window: headless browser with `--mute-audio`. Check free memory first (6 GB).
-- Text a user can read: short plain sentences, no dashes between words, no words like invented, practice, sample, demo or simulated on the main screens.
+- Text a user can read: short plain sentences and no dashes between words.
 - Version stays below 1.0.
 - No secrets, no personal paths in any file.

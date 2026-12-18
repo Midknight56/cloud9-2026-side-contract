@@ -1,0 +1,95 @@
+1
+00:00:00,457 --> 00:00:08,821
+Side Contract is for League coaches. In LCS 2026, red had first pick in 139 of 205 games.
+
+2
+00:00:08,871 --> 00:00:15,974
+Why? Riot added First Selection in 2026, after finding big gaps in side win rates.
+
+3
+00:00:16,024 --> 00:00:24,804
+A team picks a side or a pick order. The coach must plan for what the other team leaves.
+
+4
+00:00:24,854 --> 00:00:30,709
+The rulebooks say who chooses: the team that lost the last game.
+
+5
+00:00:30,759 --> 00:00:38,701
+So the loser chooses. In LCS it took red with first pick in 80 of 130 games.
+
+6
+00:00:38,751 --> 00:00:46,267
+Blue won 59 percent. But the last winner is often stronger, and often lands on blue.
+
+7
+00:00:46,317 --> 00:00:53,005
+So here is the loser's own record: 58 wins in 130 games, 45 percent.
+
+8
+00:00:53,055 --> 00:01:00,582
+Now an opponent. LYON, by side and pick order, after a win and after a loss.
+
+9
+00:01:00,632 --> 00:01:07,742
+Its first picks when open, and the bans it opens with. All from real games.
+
+10
+00:01:07,792 --> 00:01:14,896
+The board: Cloud9 against LYON, one game each. Keep the side or the pick order?
+
+11
+00:01:14,946 --> 00:01:19,970
+Each panel holds opening cards, built from the real numbers.
+
+12
+00:01:20,020 --> 00:01:25,873
+Every grade shows its inputs: record, how often played, and ban pressure.
+
+13
+00:01:25,923 --> 00:01:30,940
+The coach can change any grade, then confirms the review.
+
+14
+00:01:30,990 --> 00:01:37,269
+The answer: keep first pick. The worst case is grade 7 of 9.
+
+15
+00:01:37,319 --> 00:01:43,590
+On the day, the tracker follows the draft. Earlier picks leave the pool.
+
+16
+00:01:43,640 --> 00:01:47,824
+It counts what is left in each role.
+
+17
+00:01:47,874 --> 00:01:55,424
+One page for the booth shows both possible replies.
+
+18
+00:01:55,474 --> 00:02:01,329
+We checked 10 drafts against the public Leaguepedia record. All 10 match.
+
+19
+00:02:01,379 --> 00:02:08,064
+And any of the 741 real series loads into the board, for both teams.
+
+20
+00:02:08,114 --> 00:02:14,803
+Junie, the JetBrains coding agent, wrote each piece from a task file, test first.
+
+21
+00:02:14,853 --> 00:02:19,875
+One run: tests first, then the code, then the checks.
+
+22
+00:02:19,925 --> 00:02:27,456
+Every run is logged: 7 tasks, 5 reviews. The agent follows rules kept in the repo.
+
+23
+00:02:27,506 --> 00:02:32,524
+PyCharm and WebStorm checked the code. Each finding is listed.
+
+24
+00:02:32,574 --> 00:02:40,063
+Side Contract turns a new rule into a plan a coach can use.

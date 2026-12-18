@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>File view</title>
+<style>
+  :root { --paper:#10201a; --panel:#172c22; --ink:#f1f8d0; --quiet:#b8c9a6; --line:#3c5646; --accent:#c3ed4c }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 'Segoe UI', system-ui, sans-serif; min-height: 100vh }
+  main { max-width: 1280px; margin: 0 auto; padding: 34px 32px 130px }
+  .tabs { display: flex; gap: 12px; align-items: center; margin-bottom: 14px }
+  .tab { background: var(--panel); border: 1px solid var(--accent); color: var(--ink); padding: 8px 16px; border-radius: 8px 8px 0 0; font: 700 18px Consolas, monospace }
+  .note { color: var(--quiet); font-size: 18px }
+  pre { margin: 0; padding: 16px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; overflow: hidden;
+        font: 20px/1.5 Consolas, 'Cascadia Mono', monospace; counter-reset: n var(--first, 0) }
+  pre span.l { display: block; padding: 0 22px 0 0; white-space: pre-wrap; overflow-wrap: anywhere }
+  pre span.l::before { counter-increment: n; content: counter(n); display: inline-block; width: 64px; padding-right: 18px; text-align: right; color: #7d9486 }
+  pre span.hl { background: rgba(195, 237, 76, .16) }
+</style>
+</head>
+<body>
+<main>
+  <div class="tabs"><span class="tab" id="name"></span><span class="note" id="what"></span></div>
+  <pre id="code" aria-label="File text"></pre>
+</main>
+<script>
+  const q = new URLSearchParams(location.search)
+  const file = q.get('file'), from = +(q.get('from') || 1), to = +(q.get('to') || 1e9), hl = (q.get('hl') || '').split(',').filter(Boolean).map(Number)
+  document.getElementById('name').textContent = file
+  document.getElementById('what').textContent = q.get('what') || ''
+  fetch('/' + file).then((r) => r.text()).then((t) => {
+    const lines = t.replace(/\r/g, '').split('\n').slice(from - 1, to)
+    const code = document.getElementById('code')
+    code.style.setProperty('--first', from - 1)
+    code.innerHTML = lines.map((l, i) => `<span class="l${hl.includes(from + i) ? ' hl' : ''}">${l.replace(/&/g, '&amp;').replace(/</g, '&lt;') || ' '}</span>`).join('')
+  })
+</script>
+</body>
+</html>
