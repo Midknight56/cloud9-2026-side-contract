@@ -20,14 +20,11 @@ GUIDE = """Side Contract for Windows x64
 2. Run run.cmd and open http://127.0.0.1:4173/ in a current browser.
    To choose a free port, run run.cmd 4300 and use http://127.0.0.1:4300/.
    Keep the same port and browser profile to retain your edits.
-3. Start on League, then select Board. Use Files to load Game 3 practice.
-   Inspect the red first-pick reply, swap Game 2 and review all four panels.
-   Compare both plans in the handout. Save a copy before updates.
-4. Undo the swap and let Harbor Club choose first. Review all four replies.
-   Offline reload works after Offline-ready in supported browser profiles.
-5. Stop the local server with Ctrl+C in the console. The server binds to loopback.
+3. Start on League. Then open Board and Tracker.
+4. The data is real. It is read from dist/league.json inside this folder.
+5. No network is needed. Stop the local server with Ctrl+C in the console.
 
-No installation or network access is needed. Keep local plans out of the app folder.
+The server binds to loopback. Keep local plans out of the app folder.
 See LICENSE, THIRD_PARTY_NOTICES.md and runtime/LICENSE for distribution terms.
 """
 LAUNCHER = r"""@echo off
@@ -53,6 +50,8 @@ def files():
     if not platform.startswith("win32 x64 v24."):
         raise SystemExit("Use the installed Windows x64 Node.js 24 distribution.")
     build = json.loads((DIST / "build.json").read_bytes())
+    if "league.json" not in build["assets"]:
+        raise SystemExit("The League data is missing from the offline asset list.")
     items = {}
     for name in [*build["assets"], "build.json", "sw.js"]:
         path = (DIST / name).resolve()
@@ -86,6 +85,8 @@ def pack():
 
 def check():
     expected = files()
+    if "dist/league.json" not in expected:
+        raise SystemExit("The portable package must include dist/league.json.")
     TESTS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="portable check ", dir=TESTS) as target:
         folder = Path(target).resolve()

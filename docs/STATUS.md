@@ -1,6 +1,10 @@
 # Side Contract build checkpoint
 
-December 14, 2026
+December 18, 2026
+
+## 0.4.0 local review
+
+Build `b873b1c2d0b54c1d` opens on real League facts. It adds the opponent panel and tracker, starter plans from League data, series loading, and the real Cloud9 Kia default plan. The Windows portable package and new evidence are recorded in [verification](VERIFICATION.md).
 
 ## 0.3.1 local review
 

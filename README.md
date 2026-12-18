@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-This is the 0.3.1 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
+This is the 0.4.0 local build. On Windows, you can run `./run.cmd` after `npm ci` to build and serve in one step.
 
 Open [the local board](http://127.0.0.1:4173/). Run `npm start -- 4300` to choose another port. Stop the local server with Ctrl+C.
 
@@ -36,7 +36,7 @@ The build emits a static site in `dist/`. The loopback server is enough to open 
 
 ## Portable edition
 
-For the Windows x64 package, extract `side-contract-0.3.1-portable.zip` to a fresh folder and run its **run.cmd**. Open [the board](http://127.0.0.1:4173/) in the same browser profile and port each time to keep edits. Choose **Plan files** to save a JSON backup before switching machines or replacing the folder. When the footer says **Offline-ready**, reload once to confirm the local copy. Ctrl+C stops the server.
+For the Windows x64 package, extract `side-contract-0.4.0-portable.zip` to a fresh folder and run its **run.cmd**. It opens on League, then use Board and Tracker. The real data is read from `dist/league.json` inside the folder. No network is needed. Open the app in the same browser profile and port each time to keep edits. Choose **Plan files** to save a JSON backup before switching machines or replacing the folder. Ctrl+C stops the server.
 
 To assemble this package from source, use the official Windows x64 Node.js 24 distribution with its sibling `LICENSE`, Python 3.12 and the locked build tools. Run `npm.cmd run portable`, then `npm.cmd run test:portable`. The package check extracts into an isolated folder, compares every file with its source, starts the extracted **run.cmd** on port 43794, and simulates interrupted and restored updates. Only the files listed in `dist/build.json`, the build manifest, worker, server, runtime, launcher, instructions and notices enter the ZIP. Serve the listed static files alone for a web-only deployment.
 
@@ -67,7 +67,7 @@ npx playwright-core install chromium --only-shell
 npm run test:browser
 ```
 
-The browser check starts and closes its own loopback server on port 43793. It writes screenshots, local PDFs, an invented plan file and a result report under `test-results/0.3.1/`. The Node tests do not need a browser. Read the [evidence](docs/VERIFICATION.md), [comparison](docs/evidence/0.3.1/comparison.pdf), [opponent sheet](docs/evidence/0.3.1/opponent-handout.pdf) and the [workflow record](AI_SHOWCASE.md).
+The browser check starts and closes its own loopback server on port 43793. It writes screenshots, local PDFs, an invented plan file and a result report under `test-results/0.4.0/`. The Node tests do not need a browser. Read the [evidence](docs/VERIFICATION.md), [comparison](docs/evidence/0.3.1/comparison.pdf), [opponent sheet](docs/evidence/0.3.1/opponent-handout.pdf) and the [workflow record](AI_SHOWCASE.md).
 
 ## Licensing
 

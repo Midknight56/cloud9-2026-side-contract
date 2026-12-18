@@ -43,6 +43,22 @@ try {
   const button = (name) => page.getByRole('button', { name, exact: true })
   await page.goto(url)
   await page.waitForFunction(() => navigator.serviceWorker.controller)
+  await page.locator('#main-title').waitFor()
+  assert.equal(await page.locator('#nav [aria-current="page"]').getAttribute('data-view'), 'league')
+  assert.equal((await page.locator('#main-title').textContent()).trim(),
+    'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.')
+  await page.locator('#nav [data-view="opponent"]').click()
+  await page.getByLabel('Opponent').selectOption({ label: 'LYON' })
+  assert.match(await page.locator('.opponent-summary').textContent(), /59 games/u)
+  await page.locator('#nav [data-view="tracker"]').click()
+  assert.equal(await page.locator('.tracker-step').count(), 20)
+  for (let position = 0; position < 6; position++) {
+    const picker = page.locator('#tracker-step-select-' + position)
+    const champion = await picker.locator('option').nth(1).getAttribute('value')
+    assert.ok(champion)
+    await picker.selectOption(champion)
+  }
+  assert.equal(await page.locator('.tracker-step.done').count(), 6)
   await page.locator('#nav [data-view="board"]').click()
   await checkArtwork(page)
   assert.match(await page.locator('.series-score').textContent(), /Cloud9 Kia/u)

@@ -1,6 +1,25 @@
 # Verification
 
-December 14, 2026
+December 18, 2026
+
+## 0.4.0 · Build b873b1c2d0b54c1d
+
+Windows x64, headless Chromium 159.0.8154.6, real League data. The app opens on League. The default plan is Cloud9 Kia versus LYON in Split 3 2026. The [League](evidence/0.4.0/01-league.png), [LYON panel](evidence/0.4.0/02-opponent.png), [default Board](evidence/0.4.0/03-board.png), [Tracker after six bans](evidence/0.4.0/04-tracker.png) and [390 px League](evidence/0.4.0/01-league-390.png) are full page captures.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 52 Node tests passed. |
+| `npm run test:league` | 10 tests passed. |
+| `npm run test:starter` | 4 tests passed. |
+| `npm run test:views` | 3 tests passed. |
+| `npm run test:browser` | 17 groups and 70 assertions passed. Twelve axe surfaces reported zero violations. 24 requests, zero outside requests and zero page errors. |
+| `python -m unittest discover -s prepare/tests -t .` | 12 prepare tests passed. |
+| `npm run portable` | Built `side-contract-0.4.0-portable.zip`, 32 files, 34,863,818 bytes. SHA 256 `a93679c1819697d0dbb718a96ed4160d2cff3c7e55552e63493ce0d25b77de4c`. |
+| `npm run test:portable` | Clean extraction matched all 32 files. The Windows launcher and offline views passed. |
+| `npm run evidence` | 21 browser assertions passed. Five full page pictures were saved above. |
+| `python tools/outside_check.py` | 10 of 10 games matched all five fields against the existing Leaguepedia cache. First pick holder is not checked. See [outside check](OUTSIDE-CHECK.md). |
+
+The portable check printed Node `DEP0137` FileHandle cleanup warnings after its PASS result.
 
 ## 0.3.1 · Build 51ff38fccc0ec8af
 
