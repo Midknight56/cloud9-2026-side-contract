@@ -23,7 +23,7 @@ ROSTER_FIELDS = [
 ]
 
 
-def write_fixture(root, series, events_by_series, rosters=()):
+def write_fixture(root, series, events_by_series, rosters=(), series_format=None):
     root = Path(root)
     (root / "lol").mkdir(parents=True, exist_ok=True)
     (root / "meta").mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,13 @@ def write_fixture(root, series, events_by_series, rosters=()):
             feed_path = root / "lol" / feed_name
             with feed_path.open("wb") as raw:
                 with zstandard.ZstdCompressor().stream_writer(raw, closefd=False) as compressed:
-                    for sequence, event in enumerate(events_by_series[series_id], start=1):
+                    events = list(events_by_series[series_id])
+                    if series_format is not None:
+                        events.insert(
+                            0,
+                            {"type": "tournament-started-series", "target": {"state": {"format": series_format}}},
+                        )
+                    for sequence, event in enumerate(events, start=1):
                         if "events" in event and "occurredAt" in event:
                             envelope = event
                         else:

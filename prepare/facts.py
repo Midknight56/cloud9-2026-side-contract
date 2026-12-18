@@ -87,6 +87,7 @@ def build_facts(series, team_index, champion_index):
                             "firstPickOpen": Counter(),
                             "firstPickGames": 0,
                             "firstBans": Counter(),
+                            "record": defaultdict(Counter),
                         },
                     )
                     panel["games"] += 1
@@ -104,7 +105,16 @@ def build_facts(series, team_index, champion_index):
                     panel["firstPickOpen"][first_champion] += 1
 
             team_bans = defaultdict(list)
-            for action_index, (team_id, kind, champion) in enumerate(game["actions"]):
+            team_picks = defaultdict(set)
+            for team_id, kind, champion in game["actions"]:
+                if event["year"] == 2026 and kind == "pick" and champion not in team_picks[team_id]:
+                    team_picks[team_id].add(champion)
+                    team_name = team_by_id[team_id]["name"]
+                    panel = panel_data[(event["league"], event["year"], team_name)]
+                    record = panel["record"][champion]
+                    record["picks"] += 1
+                    if game["winner"] == team_id:
+                        record["wins"] += 1
                 if kind == "ban":
                     team_bans[team_id].append(champion)
             if event["year"] == 2026:
@@ -112,6 +122,15 @@ def build_facts(series, team_index, champion_index):
                     team_name = team_by_id[team_id]["name"]
                     panel = panel_data[(event["league"], event["year"], team_name)]
                     panel["firstBans"].update(bans[:3])
+                    for champion in bans:
+                        panel["record"][champion]["bannedBy"] += 1
+                    for champion in bans[:3]:
+                        panel["record"][champion]["firstThreeBans"] += 1
+
+                    opponent = next(team for team in game["teams"] if team["id"] != team_id)
+                    opposing_panel = panel_data[(event["league"], event["year"], opponent["name"])]
+                    for champion in bans:
+                        opposing_panel["record"][champion]["bannedAgainst"] += 1
 
             prior_series_picks.update(champion for _, kind, champion in game["actions"] if kind == "pick")
 
@@ -175,6 +194,20 @@ def build_facts(series, team_index, champion_index):
             for name, count in panel["firstBans"].items()
         ]
         first_bans.sort(key=lambda entry: (-entry["times"], champion_names[entry["champion"]]))
+        record = [
+            {
+                "champion": champion_index[name],
+                "games": panel["games"],
+                "picks": counts["picks"],
+                "wins": counts["wins"],
+                "bannedBy": counts["bannedBy"],
+                "bannedAgainst": counts["bannedAgainst"],
+                "firstThreeBans": counts["firstThreeBans"],
+            }
+            for name, counts in panel["record"].items()
+            if any(counts.values())
+        ]
+        record.sort(key=lambda entry: (-entry["picks"], -entry["bannedAgainst"], champion_names[entry["champion"]]))
         panels.append(
             {
                 "team": panel["team"],
@@ -186,6 +219,7 @@ def build_facts(series, team_index, champion_index):
                 "afterWin": panel["afterWin"],
                 "firstPicks": first_picks,
                 "firstBans": first_bans,
+                "record": record,
             }
         )
     return {"firstPickSide": first_pick_side, "winByCell": win_by_cell, "afterResult": after_result}, panels

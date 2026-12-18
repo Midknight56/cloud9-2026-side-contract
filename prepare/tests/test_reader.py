@@ -2,11 +2,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from prepare.reader import load_series, read_feed
+from prepare.reader import load_series, read_feed, read_format
 from prepare.tests.fixture import game_events, start_game, team, team_action, undo_action, undo_start, winner, write_fixture
 
 
 class ReaderTests(unittest.TestCase):
+    def test_reads_series_format(self):
+        for series_format, expected in (("best-of-5", 5), ("best-of-1", 1), (None, None), ("regular", None)):
+            with self.subTest(series_format=series_format), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                write_fixture(
+                    root,
+                    [{"series_id": "s1", "event": "Test League - Split 1 2026"}],
+                    {"s1": []},
+                    series_format=series_format,
+                )
+                feed_path = root / "lol" / "events_s1_grid.jsonl.zst"
+                self.assertEqual(read_format(feed_path), expected)
+
     def test_merges_early_drafts_and_drops_undo_incomplete_and_bad_side_games(self):
         blue = team("blue-id", "Blue Team", "blue")
         red = team("red-id", "Red Team", "red")

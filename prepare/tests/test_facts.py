@@ -18,7 +18,7 @@ class FactsTests(unittest.TestCase):
                 "LCS - Split 1 2026",
                 [
                     (1, a, b, "blue", "B", "Ace", 1),
-                    (2, b, a, "red", "A", "Ace", 0),
+                    (2, b, a, "red", None, "Ace", 0),
                 ],
             ),
             serialized_series(
@@ -60,7 +60,7 @@ class FactsTests(unittest.TestCase):
             [
                 {"league": "LCS", "year": 2026, "cell": "blue-first", "games": 1, "wins": 0},
                 {"league": "LCS", "year": 2026, "cell": "blue-second", "games": 1, "wins": 0},
-                {"league": "LCS", "year": 2026, "cell": "red-first", "games": 1, "wins": 1},
+                {"league": "LCS", "year": 2026, "cell": "red-first", "games": 1, "wins": 0},
                 {"league": "LCS", "year": 2026, "cell": "red-second", "games": 1, "wins": 1},
                 {"league": "LEC", "year": 2025, "cell": "blue-first", "games": 2, "wins": 1},
                 {"league": "LEC", "year": 2025, "cell": "red-second", "games": 2, "wins": 1},
@@ -86,6 +86,31 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(alpha_panel["afterLoss"]["red-first"], 1)
         self.assertEqual(alpha_panel["afterWin"]["red-first"], 0)
         self.assertEqual(alpha_panel["firstPicks"], [{"champion": ace, "picks": 2, "open": 1, "games": 2}])
+        self.assertEqual(
+            alpha_panel["record"],
+            [
+                {"champion": 0, "games": 2, "picks": 2, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 25, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 27, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 28, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 30, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 32, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 34, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 37, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 39, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 41, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 43, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 45, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 47, "games": 2, "picks": 1, "wins": 0, "bannedBy": 0, "bannedAgainst": 0, "firstThreeBans": 0},
+                {"champion": 5, "games": 2, "picks": 0, "wins": 0, "bannedBy": 0, "bannedAgainst": 2, "firstThreeBans": 0},
+                {"champion": 6, "games": 2, "picks": 0, "wins": 0, "bannedBy": 0, "bannedAgainst": 2, "firstThreeBans": 0},
+                {"champion": 7, "games": 2, "picks": 0, "wins": 0, "bannedBy": 0, "bannedAgainst": 2, "firstThreeBans": 0},
+                {"champion": 1, "games": 2, "picks": 0, "wins": 0, "bannedBy": 2, "bannedAgainst": 0, "firstThreeBans": 2},
+                {"champion": 2, "games": 2, "picks": 0, "wins": 0, "bannedBy": 2, "bannedAgainst": 0, "firstThreeBans": 2},
+                {"champion": 3, "games": 2, "picks": 0, "wins": 0, "bannedBy": 2, "bannedAgainst": 0, "firstThreeBans": 2},
+                {"champion": 4, "games": 2, "picks": 0, "wins": 0, "bannedBy": 1, "bannedAgainst": 0, "firstThreeBans": 0},
+            ],
+        )
         self.assertEqual(
             alpha_panel["firstBans"],
             [

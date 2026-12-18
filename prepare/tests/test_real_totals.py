@@ -48,6 +48,27 @@ class RealTotalsTests(unittest.TestCase):
             self.assertEqual(sum(row["games"] for row in rows), 130 if league == "LCS" else 105)
             self.assertEqual({row["cell"]: row["games"] for row in rows}, expected)
 
+    def test_real_champion_records(self):
+        champions = self.data["champions"]
+        teams = self.data["teams"]
+        for team_name, champion_name, expected in (
+            ("Team Liquid Alienware", "Orianna", {"picks": 8}),
+            ("LYON", "Varus", {"picks": 6, "bannedAgainst": 23}),
+        ):
+            panel = next(
+                panel
+                for panel in self.data["panels"]
+                if teams[panel["team"]] == team_name and panel["league"] == "LCS" and panel["year"] == 2026
+            )
+            record = next(row for row in panel["record"] if champions[row["champion"]]["name"] == champion_name)
+            for key, value in expected.items():
+                self.assertEqual(record[key], value)
+
+    def test_real_series_lengths_include_known_bo_values(self):
+        series = self.data["series"]
+        self.assertTrue(all(item["bo"] in (0, 1, 3, 5) for item in series))
+        self.assertGreaterEqual(sum(item["bo"] > 0 for item in series), 700)
+
     def test_held_out_role_check_meets_the_required_threshold(self):
         role_check = self.data["roleCheck"]
         if role_check["checked"]:
