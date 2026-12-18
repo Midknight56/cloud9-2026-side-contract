@@ -15,8 +15,6 @@ __pycache__/
 .idea/dataSources*
 .idea/httpRequests/
 .idea/usage.statistics.xml
-.air/
-.junie/
 private/
 test-results/
 playwright-report/
