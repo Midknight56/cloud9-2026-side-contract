@@ -61,8 +61,9 @@ function editors(model: Contract, assessment: Assessment, route: PanelRoute): st
   return '<form data-form="card" data-id="' + h(card.id) + '"><h3>' + (card.id ? 'Edit response card' : 'Add a response card') +
     '</h3><p>9 is a preferred opening, 5 is a practiced fallback, 1 is an emergency line.</p>' +
     '<div class="fields-grid"><label>Card name<input name="name" maxlength="65" required value="' +
-    h(card.name) + '"></label><label>Coach grade<input name="grade" type="number" min="1" max="9" step="1" required value="' +
-    card.grade + '"></label></div>' + Array.from({ length: second ? 2 : 1 }, (_, index) => {
+    h(card.name) + '"></label><div class="grade-control"><label>Coach grade<input name="grade" type="number" min="1" max="9" step="1" required value="' +
+    card.grade + '"></label><p id="grade-hint" class="grade-hint" aria-live="polite"></p><details id="grade-why" class="grade-why" hidden><summary>Why</summary>' +
+    '<ul id="grade-inputs"></ul></details></div></div>' + Array.from({ length: second ? 2 : 1 }, (_, index) => {
       const pick = card.picks[index]
       return '<fieldset class="fields-grid"><legend>Pick ' + (index + 1) + '</legend><label>Champion<select name="pick-' + index +
         '" required>' + championOptions(model, pick?.champion ?? '') + '</select></label><label>Intended role<select name="role-' +

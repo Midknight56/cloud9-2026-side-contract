@@ -20,9 +20,9 @@ GUIDE = """Side Contract for Windows x64
 2. Run run.cmd and open http://127.0.0.1:4173/ in a current browser.
    To choose a free port, run run.cmd 4300 and use http://127.0.0.1:4300/.
    Keep the same port and browser profile to retain your edits.
-3. In the invented practice plan, inspect the red first-pick reply.
-   Swap the Game 2 pick, review all four panels and compare both plans.
-   In the handout, print or save a plan JSON. Save a copy before updates.
+3. Start on League, then select Board. Use Files to load Game 3 practice.
+   Inspect the red first-pick reply, swap Game 2 and review all four panels.
+   Compare both plans in the handout. Save a copy before updates.
 4. Undo the swap and let Harbor Club choose first. Review all four replies.
    Offline reload works after Offline-ready in supported browser profiles.
 5. Stop the local server with Ctrl+C in the console. The server binds to loopback.

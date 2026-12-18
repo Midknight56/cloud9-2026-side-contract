@@ -1,0 +1,86 @@
+@layer league {
+  :root {
+    color-scheme: dark;
+    --bg: #172C22;
+    --paper: #21392B;
+    --deep: #102018;
+    --raised: #304C38;
+    --ink: #F1F8D0;
+    --quiet: #bdcba4;
+    --accent: #C3ED4C;
+    --accent-ink: #17210e;
+    --line: #4d6649;
+    --display: Rockwell, "Roboto Slab", Georgia, serif;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  h1, h2, h3, h4 { font-family: var(--display); }
+  .topbar { background: #102018; border-color: var(--line); }
+  .league-view, .opponent-view, .tracker-view { min-width: 0; }
+  .league-view .subhero, .opponent-view .subhero, .tracker-view .subhero { align-items: flex-start; }
+  .league-view h1 { max-width: 30ch; font-size: clamp(1.75rem, 3vw, 3rem); }
+  .league-source { font-size: .9rem; }
+  .league-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .league-panel { min-width: 0; overflow-wrap: anywhere; }
+  .league-panel table { font-size: .9rem; }
+  .league-panel th, .league-panel td { padding: .5rem .42rem; }
+  .league-panel caption { color: var(--quiet); font-size: .88rem; line-height: 1.45; }
+  .league-actions, .tracker-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-top: 14px; }
+  .opponent-select { display: block; min-width: min(100%, 16rem); }
+  .table-details { margin-top: .75rem; }
+  .table-details p { max-width: 75ch; }
+  .opponent-summary { color: var(--quiet); margin: -.25rem 0 .7rem; }
+  .opponent-view > .league-tables { margin-bottom: 14px; }
+  .opponent-rankings { margin: 0; padding-left: 1.5rem; }
+  .opponent-rankings li { padding: .28rem 0; }
+  .opponent-rankings li span:last-child { color: var(--quiet); margin-left: .35rem; }
+  .series-panel { margin-top: 14px; }
+  .table-scroll { width: 100%; overflow-x: auto; }
+  .tracker-controls { align-items: center; justify-content: space-between; }
+  .first-pick { display: flex; flex-wrap: wrap; gap: .35rem .8rem; align-items: center; }
+  .first-pick legend { float: left; margin-right: .55rem; }
+  .first-pick label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+  .first-pick input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+  .tracker-feedback { margin: .6rem 0; }
+  .tracker-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .75fr); gap: 14px; align-items: start; }
+  .tracker-panel, .role-card { min-width: 0; }
+  .tracker-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .38rem; }
+  .tracker-step { min-width: 0; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 4px; background: var(--deep); }
+  .tracker-step.done { border-left: 3px solid var(--accent); }
+  .tracker-step.invalid { border-color: #b87558; }
+  .tracker-step-head { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; align-items: center; gap: .45rem; }
+  .tracker-position, .tracker-kind { color: var(--quiet); font-size: .85rem; }
+  .tracker-kind { border: 1px solid var(--line); padding: .16rem .38rem; border-radius: 3px; }
+  .tracker-champion { margin: .4rem 0 0; color: var(--accent); font-weight: 700; }
+  .tracker-step label { margin-top: .38rem; }
+  .tracker-step button { margin-top: .4rem; }
+  .tracker-reason { margin: .4rem 0 0; color: var(--issue); font-weight: 650; }
+  .role-count { margin: .7rem 0; }
+  .role-count > div { display: flex; justify-content: space-between; gap: .5rem; }
+  .role-count strong { font-variant-numeric: tabular-nums; }
+  .role-count progress { display: block; width: 100%; height: .55rem; margin-top: .28rem; accent-color: var(--accent); }
+  .role-card .small-note { margin-top: 1rem; }
+  .tracker-record { margin-top: 14px; }
+  .tracker-record label { max-width: 28rem; margin-bottom: .65rem; }
+  .grade-control { min-width: 0; }
+  .grade-hint { min-height: 1.4rem; margin: .32rem 0 0; color: var(--accent); font-size: .88rem; font-weight: 650; }
+  .grade-hint button { margin-left: .3rem; }
+  .grade-why { margin-top: .2rem; font-size: .87rem; }
+  .grade-why summary { min-height: 32px; width: fit-content; color: var(--quiet); }
+  .grade-why ul { margin: .35rem 0; padding-left: 1.2rem; color: var(--quiet); }
+  .accent, .outline, .holder-group button { border-color: var(--line); }
+  .outline, .holder-group button { background: #243b2b; }
+  .outline:hover:not(:disabled), .holder-group button:hover:not(:disabled) { background: #304c38; border-color: var(--accent); }
+  .topbar nav button[aria-current="page"] { border-color: var(--accent); color: var(--ink); }
+  @media (max-width: 900px) {
+    .league-tables { grid-template-columns: minmax(0, 1fr); }
+    .tracker-layout { grid-template-columns: minmax(0, 1fr); }
+    .role-card { grid-row: 1; }
+  }
+  @media (max-width: 540px) {
+    .league-panel { padding: .65rem; }
+    .league-panel table { font-size: .78rem; }
+    .league-panel th, .league-panel td { padding: .4rem .28rem; }
+    .league-actions > button { width: 100%; }
+    .tracker-step-head { grid-template-columns: 3.8rem minmax(0, 1fr) auto; }
+  }
+}

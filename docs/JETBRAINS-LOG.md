@@ -9,3 +9,5 @@
 | 2026-12-18 12:16 | Junie review (Junie Lite) | sc-03-review | task/03-league | finished | 0.3 |
 | 2026-12-18 12:30 | Junie task (Junie Lite) | sc-04-starter | task/04-starter | finished | 12.8 |
 | 2026-12-18 12:40 | Junie review (Junie Lite) | sc-04-review | task/04-starter | finished | 4.1 |
+| 2026-12-18 12:51 | Junie task (Junie Lite) | sc-05-views | task/05-views | finished | 10.3 |
+| 2026-12-18 13:01 | Junie review (Junie Lite) | sc-05-review | task/05-views | finished | 5 |

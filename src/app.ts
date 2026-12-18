@@ -1,9 +1,11 @@
 import type { Card, CellKey, Contract, Role, Scenario, Team } from './domain/model.js'
-import { CELLS, CELL_LABEL, MAX_IMPORT_BYTES, RULES, parseContract, parseRoster } from './domain/model.js'
+import { CELLS, CELL_LABEL, MAX_IMPORT_BYTES, RULES, championName, parseContract, parseRoster } from './domain/model.js'
 import { assess, editableDraft, invalidateEditedReviews } from './domain/contract.js'
 import type { Assessment } from './domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from './domain/fixtures.js'
-import { contractFromSeries, defaultContract, panelTeams, parseLeague, starterPlan } from './domain/league.js'
+import {
+  contractFromSeries, defaultContract, panelFor, panelTeams, parseLeague, starterPlan, suggestGrade, trackerSteps
+} from './domain/league.js'
 import type { League } from './domain/league.js'
 import { reviewCell } from './domain/openers.js'
 import type { Right } from './domain/selection.js'
@@ -13,12 +15,15 @@ import type { PanelRoute } from './ui/drawer.js'
 import { panelView } from './ui/drawer.js'
 import { grade, h, itemId } from './ui/html.js'
 import { historyView, setupView } from './ui/ledger.js'
+import { leagueView, opponentView } from './ui/league.js'
 import { handoutView } from './ui/sheet.js'
+import { trackerView } from './ui/tracker.js'
+import type { TrackerState } from './ui/tracker.js'
 
-type View = 'board' | 'history' | 'setup' | 'sheet'
+type View = 'league' | 'opponent' | 'board' | 'tracker' | 'history' | 'setup' | 'sheet'
 type DialogMode = 'cell' | 'files' | 'clear' | 'review'
 const STORAGE_KEY = 'side-contract.plan.v1'
-const VIEWS: View[] = ['board', 'history', 'setup', 'sheet']
+const VIEWS: View[] = ['league', 'opponent', 'board', 'tracker', 'history', 'setup', 'sheet']
 const main = document.querySelector<HTMLElement>('#main')!
 const modal = document.querySelector<HTMLDialogElement>('#modal')!
 const modalTitle = document.querySelector<HTMLElement>('#modal-title')!
@@ -54,7 +59,12 @@ let loaderOpponent = ''
 let loaderUpTo = 2
 let loaderOpen = model.history.length === 0
 let value: Assessment = assess(model)
-let view: View = 'board'
+let trackerState: TrackerState = { firstPick: value.draft.holder ?? 'home', chosen: [] }
+let trackerNotice = ''
+let opponentTeam = league
+  ? panelTeams(league).some(row => row.team === model.away) ? model.away : panelTeams(league)[0]?.team ?? ''
+  : model.away
+let view: View = league && (model.provenance === 'league' || model.history.length === 0) ? 'league' : 'board'
 let mode: DialogMode | null = null
 let panel: PanelRoute | null = null
 let editGame: number | null = null
@@ -169,6 +179,13 @@ function refresh(focusId?: string): void {
       }
     }
     if (value.decision && !mode) lastReviewed = value
+  } else if (view === 'league') {
+    main.innerHTML = league ? leagueView(league, model) : '<section class="workspace-panel"><h1 id="main-title">League data unavailable</h1></section>'
+  } else if (view === 'opponent') {
+    main.innerHTML = league ? opponentView(league, model, opponentTeam) :
+      '<section class="workspace-panel"><h1 id="main-title">League data unavailable</h1></section>'
+  } else if (view === 'tracker') {
+    main.innerHTML = trackerView(model, value, trackerState, trackerNotice)
   } else if (view === 'history') {
     main.innerHTML = historyView(model, value, editGame, league, { team: loaderTeam, opponent: loaderOpponent, upTo: loaderUpTo }, loaderOpen)
   } else if (view === 'setup') {
@@ -196,6 +213,15 @@ function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, 
   const draft = structuredClone(model)
   change(draft)
   const updated = parseContract(draft)
+  const historyChanged = JSON.stringify(model.history) !== JSON.stringify(updated.history)
+  if (historyChanged || !trackerState.chosen.length) {
+    const updatedAssessment = assess(updated)
+    trackerState = {
+      firstPick: updatedAssessment.draft.holder ?? 'home',
+      chosen: historyChanged ? [] : trackerState.chosen
+    }
+    trackerNotice = ''
+  }
   invalidateEditedReviews(model, updated)
   if (options.snapshot !== false) rememberUndo()
   if (options.captureSwap) {
@@ -219,6 +245,11 @@ function replace(next: Contract, notice: string, nextView: View = 'board'): void
   swapBefore = null
   value = assess(model)
   right = suggestedRight(value)
+  trackerState = { firstPick: value.draft.holder ?? 'home', chosen: [] }
+  trackerNotice = ''
+  opponentTeam = league
+    ? panelTeams(league).some(row => row.team === model.away) ? model.away : panelTeams(league)[0]?.team ?? ''
+    : model.away
   view = nextView
   editGame = null
   const saved = saveStorage()
@@ -234,6 +265,8 @@ function restoreUndo(): void {
   swapBefore = previous.swapBefore
   const restored = assess(model)
   right = suggestedRight(restored)
+  trackerState = { firstPick: restored.draft.holder ?? 'home', chosen: [] }
+  trackerNotice = ''
   editGame = null
   const saved = saveStorage()
   refresh('main-title')
@@ -262,6 +295,8 @@ function undoSwap(): void {
   swapBefore = null
   model = restored
   right = suggestedRight(assess(model))
+  trackerState = { firstPick: assess(model).draft.holder ?? 'home', chosen: [] }
+  trackerNotice = ''
   const saved = saveStorage()
   refresh('main-title')
   announceEdit('Game 2 pick restored. Later edits kept.', saved)
@@ -370,9 +405,46 @@ function changeActiveEditor(editing: 'scenario' | 'card' | null, id = ''): void 
   panel.edit = editing
   panel.id = id
   renderDialog()
+  if (editing === 'card') updateGradeHint()
   const field = editing ? modalBody.querySelector<HTMLElement>('input[name="name"]') : null
   const target = field ?? modalTitle
   target.focus()
+}
+
+function updateGradeHint(): void {
+  const hint = modalBody.querySelector<HTMLElement>('#grade-hint')
+  const details = modalBody.querySelector<HTMLDetailsElement>('#grade-why')
+  const inputs = modalBody.querySelector<HTMLElement>('#grade-inputs')
+  if (!hint || !details || !inputs) return
+  hint.replaceChildren()
+  inputs.replaceChildren()
+  details.hidden = true
+  if (!league || !panelFor(league, model.home) || !panelFor(league, model.away)) return
+  const champions = Array.from(modalBody.querySelectorAll<HTMLSelectElement>('form[data-form="card"] select[name^="pick-"]'))
+    .map(select => select.value).filter(Boolean)
+  if (!champions.length) return
+  const used = new Set(value.series.used.keys())
+  const suggestions = champions.map(champion => ({
+    champion,
+    suggestion: suggestGrade(league, { us: model.home, them: model.away, champion, used })
+  }))
+  const suggested = Math.min(...suggestions.map(row => row.suggestion.grade))
+  hint.append('Data suggests ' + suggested + ' of 9 ')
+  const use = document.createElement('button')
+  use.className = 'text-button'
+  use.type = 'button'
+  use.dataset.action = 'use-suggestion'
+  use.dataset.grade = String(suggested)
+  use.textContent = 'Use ' + suggested
+  hint.append(use)
+  for (const { champion, suggestion } of suggestions) {
+    for (const input of suggestion.inputs) {
+      const item = document.createElement('li')
+      item.textContent = (suggestions.length > 1 ? championName(model, champion) + ' · ' : '') + input.label + ': ' + input.value
+      inputs.append(item)
+    }
+  }
+  details.hidden = false
 }
 
 function takeAction(button: HTMLElement): void {
@@ -393,6 +465,22 @@ function takeAction(button: HTMLElement): void {
         right = button.dataset.right as Right
         refresh()
       }
+      break
+    case 'use-suggestion': {
+      const input = modalBody.querySelector<HTMLInputElement>('form[data-form="card"] input[name="grade"]')
+      const suggested = Number(button.dataset.grade)
+      if (input && Number.isInteger(suggested) && suggested >= 1 && suggested <= 9) input.value = String(suggested)
+      break
+    }
+    case 'clear-tracker':
+      trackerState.chosen = []
+      trackerNotice = ''
+      refresh('tracker-step-select-0')
+      break
+    case 'undo-tracker':
+      trackerState.chosen.pop()
+      trackerNotice = ''
+      refresh('tracker-step-select-' + trackerState.chosen.length)
       break
     case 'panel':
       if (value.series.clinch || !CELLS.includes(cell as CellKey)) return
@@ -518,6 +606,9 @@ function takeAction(button: HTMLElement): void {
     case 'load-series':
       if (!league) break
       {
+        if (button.dataset.team) loaderTeam = button.dataset.team
+        const selectedUpTo = Number(button.dataset.upTo)
+        if (Number.isFinite(selectedUpTo)) loaderUpTo = Math.min(4, Math.max(0, Math.floor(selectedUpTo)))
         const seriesIndex = Number(index)
         const series = league.series[seriesIndex]
         if (!series) throw new Error('That series is no longer available.')
@@ -580,6 +671,22 @@ function submit(form: HTMLFormElement): void {
         }
       }, { notify: 'Game saved. Any conflicts are listed in the ledger.' })
       document.getElementById('record-game-' + game)?.focus()
+      break
+    }
+    case 'tracker-record': {
+      const chosen = trackerState.chosen.slice(0, 20)
+      const steps = trackerSteps(model, trackerState.firstPick, chosen, new Set(value.series.used.keys()))
+      if (chosen.length !== 20 || steps.some(step => !step.legal)) throw new Error('Complete a legal draft before recording it.')
+      const home = steps.filter(step => step.kind === 'pick' && step.team === 'home').map(step => step.champion).filter((champion): champion is string => !!champion)
+      const away = steps.filter(step => step.kind === 'pick' && step.team === 'away').map(step => step.champion).filter((champion): champion is string => !!champion)
+      const bans = steps.filter(step => step.kind === 'ban').map(step => step.champion).filter((champion): champion is string => !!champion)
+      if (home.length !== 5 || away.length !== 5 || bans.length !== 10) throw new Error('The draft must contain five picks per team and ten bans.')
+      const game = value.series.nextGame
+      view = 'history'
+      edit(draft => {
+        draft.history.push({ game, winner: read('winner') as Team, home, away, bans })
+      }, { notify: 'Game recorded. Check the ledger for any errors.' })
+      editGame = null
       break
     }
     case 'scenario':
@@ -677,6 +784,38 @@ document.addEventListener('change', event => {
       loaderUpTo = Number.isFinite(upTo) ? Math.min(4, Math.max(0, Math.floor(upTo))) : 2
       loaderOpen = true
       refresh(input.id)
+      return
+    }
+    if (input instanceof HTMLSelectElement && input.hasAttribute('data-opponent-select')) {
+      opponentTeam = input.value
+      refresh(input.id)
+      return
+    }
+    if (input instanceof HTMLInputElement && input.name === 'first-pick' &&
+      (input.value === 'home' || input.value === 'away')) {
+      trackerState.firstPick = input.value
+      trackerNotice = ''
+      refresh(input.id)
+      return
+    }
+    if (input instanceof HTMLSelectElement && input.hasAttribute('data-tracker-step')) {
+      const position = Number(input.dataset.trackerStep)
+      const selectedChampion = input.value
+      if (!Number.isInteger(position) || position !== trackerState.chosen.length || !selectedChampion) return
+      const chosen = [...trackerState.chosen, selectedChampion]
+      const step = trackerSteps(model, trackerState.firstPick, chosen, new Set(value.series.used.keys()))[position]
+      if (!step?.legal) {
+        trackerNotice = step?.reason ?? 'That champion is not available.'
+        refresh('tracker-step-select-' + position)
+        return
+      }
+      trackerState.chosen = chosen
+      trackerNotice = ''
+      refresh(chosen.length === 20 ? 'tracker-winner' : 'tracker-step-select-' + chosen.length)
+      return
+    }
+    if (input instanceof HTMLSelectElement && input.name.startsWith('pick-') && input.closest('form[data-form="card"]')) {
+      updateGradeHint()
       return
     }
   }

@@ -253,6 +253,7 @@ try {
   await demo.unroute('**/app.js')
   await demo.route('**/hinge.svg', route => route.abort())
   await demo.locator('.startup a').click()
+  await demo.locator('#nav [data-view="board"]').click()
   await demo.locator('#panel-red-first').waitFor()
   await demo.locator('#files').click()
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
@@ -265,6 +266,7 @@ try {
   await demo.evaluate(() => localStorage.setItem('side-contract.plan.v1', '{'))
   await demo.reload()
   assert.match(await demo.locator('#storage-status').textContent(), /League plan loaded/u)
+  await demo.locator('#nav [data-view="board"]').click()
   assert.match(await demo.locator('.series-score').textContent(), /Cloud9 Kia/u)
   assert.equal(await demo.locator('#decision-title').textContent(), 'Review the openings')
   await demo.locator('#files').click()
@@ -359,6 +361,7 @@ try {
   const initialText = await realSeriesPage.locator('body').textContent()
   assert.match(initialText, /Cloud9 Kia/u)
   assert.doesNotMatch(initialText, /\b(?:practice|invented|sample|demo)\b/iu)
+  await realSeriesPage.locator('#nav [data-view="board"]').click()
   const earlierPlanTitle = await realSeriesPage.locator('.case-line').textContent()
   await realSeriesPage.locator('#nav [data-view="history"]').click()
   await realSeriesPage.locator('#loader summary').click()
@@ -373,6 +376,114 @@ try {
   assert.match(await realSeriesPage.locator('.series-score').textContent(), /Cloud9 Kia/u)
   results.push('Fresh profile starts on real data; Ledger loads a Team Liquid series and Undo restores the prior plan')
   await emptyStorage.close()
+
+  const viewsContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const viewsPage = await viewsContext.newPage()
+  const viewsRequests = new Set()
+  const viewsErrors = []
+  const viewAssertions = []
+  const verifyView = (condition, message) => {
+    viewAssertions.push(message)
+    assert.ok(condition, message)
+  }
+  viewsContext.on('request', request => viewsRequests.add(request.url()))
+  viewsPage.on('pageerror', error => viewsErrors.push(error.message))
+  await viewsPage.goto(base, { waitUntil: 'networkidle' })
+  const headline = 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.'
+  verifyView(await viewsPage.locator('#nav [aria-current="page"]').getAttribute('data-view') === 'league', 'Fresh profile opens on League')
+  verifyView((await viewsPage.locator('#main-title').textContent()).trim() === headline, 'League title matches its data headline')
+  await viewsPage.screenshot({ path: resolve(output, 'league-view.png'), fullPage: true })
+
+  await viewsPage.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  const viewsAxe = () => viewsPage.evaluate(async () => {
+    const result = await window.axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } })
+    return result.violations.map(issue => ({ id: issue.id, nodes: issue.nodes.map(node => node.target.join(' ')) }))
+  })
+  for (const viewName of ['league', 'opponent', 'board', 'tracker', 'history', 'setup', 'sheet']) {
+    const tab = viewsPage.locator('#nav [data-view="' + viewName + '"]')
+    await tab.click()
+    if (['league', 'opponent', 'tracker'].includes(viewName)) {
+      accessibility['view-' + viewName] = await viewsAxe()
+      assert.deepEqual(accessibility['view-' + viewName], [], viewName + ' view has no axe violations')
+    }
+    verifyView(await viewsPage.locator('#nav [aria-current="page"]').getAttribute('data-view') === viewName,
+      'Navigation selects ' + viewName)
+    verifyView(await tab.getAttribute('aria-current') === 'page', viewName + ' tab exposes current page')
+  }
+
+  await viewsPage.locator('#nav [data-view="opponent"]').click()
+  await viewsPage.getByLabel('Opponent').selectOption({ label: 'LYON' })
+  verifyView((await viewsPage.locator('.opponent-summary').textContent()).includes('59'), 'LYON panel shows 59 games')
+  await viewsPage.screenshot({ path: resolve(output, 'opponent-view.png'), fullPage: true })
+
+  await viewsPage.locator('#nav [data-view="tracker"]').click()
+  const roleBefore = await viewsPage.locator('.role-card').textContent()
+  let bannedChampion = ''
+  for (let position = 0; position < 6; position++) {
+    const picker = viewsPage.locator('#tracker-step-select-' + position)
+    const champion = await picker.locator('option').nth(1).getAttribute('value')
+    verifyView(Boolean(champion), 'Tracker offers a champion at step ' + (position + 1))
+    if (position === 0) bannedChampion = champion
+    await picker.selectOption(champion)
+  }
+  verifyView((await viewsPage.locator('.role-card').textContent()) !== roleBefore, 'Role counts change as bans are chosen')
+  await viewsPage.screenshot({ path: resolve(output, 'tracker-view.png'), fullPage: true })
+  await viewsPage.locator('#tracker-step-select-6').evaluate((select, champion) => {
+    select.add(new Option('Banned choice', champion))
+    select.value = champion
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  }, bannedChampion)
+  verifyView(await viewsPage.locator('.tracker-feedback').textContent() === 'Banned earlier in this game',
+    'A banned champion is refused with a visible reason')
+  verifyView(await viewsPage.locator('.tracker-step.done').count() === 6, 'Refused pick does not advance the tracker')
+
+  await viewsPage.setViewportSize({ width: 390, height: 844 })
+  for (const viewName of ['league', 'opponent', 'board', 'tracker', 'history', 'setup', 'sheet']) {
+    await viewsPage.locator('#nav [data-view="' + viewName + '"]').click()
+    const size = await viewsPage.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }))
+    verifyView(size.width === size.scroll, viewName + ' has no horizontal page scroll at 390 pixels')
+    const shortest = await viewsPage.evaluate(() => Math.min(...Array.from(document.querySelectorAll('button'))
+      .filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().height)))
+    verifyView(shortest >= 44, viewName + ' buttons are at least 44 pixels high')
+  }
+
+  await viewsPage.locator('#nav [data-view="board"]').click()
+  await viewsPage.locator('#panel-red-first').click()
+  const editor = viewsPage.getByRole('dialog')
+  await editor.getByRole('button', { name: /Add card/u }).click()
+  await editor.getByLabel('Card name').fill('League grade check')
+  await editor.getByLabel('Why prepare this line?').fill('Use current team data for this opening.')
+  await editor.locator('select[name="pick-0"]').selectOption({ index: 1 })
+  const gradeHint = editor.locator('#grade-hint')
+  await gradeHint.getByRole('button', { name: /^Use [1-9]$/u }).waitFor()
+  verifyView(/^Data suggests [1-9] of 9/u.test(await gradeHint.textContent()), 'Card editor displays a grade hint')
+  const suggestedGrade = await gradeHint.locator('button[data-action="use-suggestion"]').getAttribute('data-grade')
+  await gradeHint.getByRole('button', { name: /^Use [1-9]$/u }).click()
+  verifyView(await editor.getByLabel('Coach grade').inputValue() === suggestedGrade, 'Use applies the suggested grade')
+  verifyView(await editor.locator('#grade-inputs li').count() > 0, 'Grade explanation lists its input facts')
+  await editor.getByRole('button', { name: 'Save opening card' }).click()
+  verifyView((await editor.textContent()).includes('League grade check'), 'Suggested grade card saves')
+  await viewsPage.keyboard.press('Escape')
+  await viewsPage.locator('#nav [data-view="tracker"]').click()
+  await viewsPage.getByRole('button', { name: 'Clear the draft' }).click()
+  for (let position = 0; position < 20; position++) {
+    const picker = viewsPage.locator('#tracker-step-select-' + position)
+    const champion = await picker.locator('option').nth(1).getAttribute('value')
+    verifyView(Boolean(champion), 'Tracker can fill draft position ' + (position + 1))
+    await picker.selectOption(champion)
+  }
+  verifyView(await viewsPage.locator('#tracker-winner').count() === 1, 'Complete draft offers a winner selection')
+  await viewsPage.locator('#tracker-winner').selectOption('home')
+  await viewsPage.getByRole('button', { name: 'Record as Game 3' }).click()
+  const recordedGame = viewsPage.locator('#record-game-3')
+  verifyView(await recordedGame.locator('.game-calls p').count() === 2, 'Recorded game has both teams of picks')
+  verifyView((await recordedGame.textContent()).includes('Recorded bans:'), 'Recorded game keeps all bans')
+  await viewsPage.locator('#undo').click()
+  verifyView(await viewsPage.locator('#record-game-3').count() === 0, 'Undo removes the recorded game')
+  verifyView(viewsErrors.length === 0, 'New views produce no browser errors')
+  verifyView([...viewsRequests].every(url => url.startsWith(base)), 'New views make no requests to another origin')
+  results.push('League, opponent and tracker views, grade hint, mobile layout (' + viewAssertions.length + ' assertions)')
+  await viewsContext.close()
 
   await check.close()
   assert.deepEqual([...requests].filter(url => !url.startsWith(base)), [])

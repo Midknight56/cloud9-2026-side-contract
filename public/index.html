@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A local First Selection planner and decision sheet for League of Legends coaches.">
-  <meta name="theme-color" content="#101e2a">
+  <meta name="theme-color" content="#172C22">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./interactions.css">
+  <link rel="stylesheet" href="./league.css">
   <link rel="stylesheet" href="./sheet.css">
   <title>Side Contract · First Selection planner</title>
 </head>
@@ -19,7 +20,10 @@
         <span><strong>Side Contract</strong><small>First Selection planner</small></span>
       </button>
       <nav id="nav" aria-label="Workspace">
-        <button data-action="view" data-view="board" aria-current="page">Board</button>
+        <button data-action="view" data-view="league" aria-current="page">League</button>
+        <button data-action="view" data-view="opponent">Opponent</button>
+        <button data-action="view" data-view="board">Board</button>
+        <button data-action="view" data-view="tracker">Tracker</button>
         <button data-action="view" data-view="history">Ledger</button>
         <button data-action="view" data-view="setup">Setup</button>
         <button data-action="view" data-view="sheet">Handout</button>
@@ -41,6 +45,8 @@
     <div>
       <span>Side Contract 0.3.1</span>
       <a href="https://lolesports.com/en-US/lolesports/news/season-start-2026-lol-esports">2026 First Selection</a>
+      <a href="https://cdn.sanity.io/files/dsfx7636/news_live/360cac5b9c29e8891004ca92468a1e2489b2aa71.pdf">LCS rulebook 2.6.5</a>
+      <a href="https://static.wikia.nocookie.net/lolesports_gamepedia_en/images/c/cf/LEC_2026_Rulebook.pdf/revision/latest?cb=20260106011609">LEC rulebook 6.8.5</a>
       <a href="https://lolesports.com/en-US/news/lol-esports-in-2025">Full Fearless</a>
       <span id="offline-status">Local mode</span>
       <span id="storage-status">Local save</span>
