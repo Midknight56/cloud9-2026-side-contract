@@ -10,6 +10,7 @@
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "npm run build && node tests/browser-check.mjs",
+    "test:prepare": "python -m unittest discover -s prepare/tests -t .",
     "start": "node scripts/serve.mjs",
     "portable": "npm run build && python scripts/portable.py",
     "test:portable": "python scripts/portable.py --check"
