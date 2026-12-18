@@ -74,6 +74,12 @@ try {
   verify(await page.locator('.series-score').textContent().then(text => text.includes('Cloud9 Kia')),
     'Board shows the real default series')
   verify(await page.locator('.fold-panel').count() === 4, 'Default board shows all four opening panels')
+  // The coach confirms the review, then the board shows its grades and the decision.
+  await page.locator('#review-all').click()
+  await page.locator('#modal input[name="confirmed"]').check()
+  await page.locator('#modal').getByRole('button', { name: 'Confirm all four panels' }).click()
+  await page.locator('#modal').waitFor({ state: 'hidden' })
+  verify(!(await page.locator('#main').textContent()).includes('Review the openings'), 'Board shows a decision after the review')
   await page.screenshot({ path: resolve(output, '03-board.png'), fullPage: true })
 
   await page.locator('#nav [data-view="tracker"]').click()

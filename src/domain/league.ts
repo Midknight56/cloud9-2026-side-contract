@@ -398,8 +398,7 @@ export function contractFromSeries(l: League, seriesIndex: number, ourTeam: stri
   const drafts: GamePlan[] = Array.from({ length: bestOf }, (_, index) => emptyGamePlan(index + 1))
   if (history.length > 0) {
     const previous = series.g[history.length - 1]
-    const loser = previous.w === homeIndex ? 'away' : previous.w === awayIndex ? 'home' : null
-    drafts[history.length].holder = loser
+    drafts[history.length].holder = previous.w === homeIndex ? 'away' : previous.w === awayIndex ? 'home' : null
   }
   return {
     schemaVersion: 1,

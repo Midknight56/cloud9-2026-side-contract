@@ -167,7 +167,7 @@ def build_facts(series, team_index, champion_index):
             "games": cell_counts[(league, year, cell)],
             "wins": cell_wins[(league, year, cell)],
         }
-        for league, year, cell in sorted(cell_counts, key=lambda key: (key[0], key[1], _CELL_INDEX[key[2]]))
+        for league, year, cell in sorted(cell_counts, key=lambda item: (item[0], item[1], _CELL_INDEX[item[2]]))
     ]
     after_result = [
         {"league": league, "year": year, "after": after, "cell": cell, "games": games}

@@ -18,3 +18,8 @@ __pycache__/
 private/
 test-results/
 playwright-report/
+
+# JetBrains tool folders: keep only the guidelines file
+.junie/*
+!.junie/guidelines.md
+.air/cache/

@@ -1,0 +1,116 @@
+[
+  {
+    "local_start": "2026-12-18T13:35:03-04:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "prepare",
+    "completed": true,
+    "log_sha256": "25cdabd0f8da86ed748ac0aae5e09e76ee4ef3f2d90878cf9a9798ab9d8dc6e0",
+    "reports": [
+      {
+        "inspection": "DuplicatedCode",
+        "lines": [
+          79,
+          96
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "PyAttributeOutsideInitInspection",
+        "lines": [
+          15,
+          16,
+          17,
+          33,
+          35,
+          36
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "PyPep8NamingInspection",
+        "lines": [
+          12,
+          14,
+          38
+        ],
+        "count": 3
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-18T13:31:50-04:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "cd73c9a9bf94d7197a5b2a2fbed225f24f9b6c5b7dd941ead641bebb19cc350b",
+    "reports": [
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          65,
+          67
+        ],
+        "count": 13
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          58,
+          92,
+          104,
+          173,
+          175
+        ],
+        "count": 118
+      },
+      {
+        "inspection": "JSUnusedGlobalSymbols",
+        "lines": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          13,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          24,
+          26,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          42,
+          44,
+          45,
+          46,
+          47,
+          48,
+          51,
+          54,
+          55,
+          61,
+          64
+        ],
+        "count": 93
+      }
+    ]
+  }
+]

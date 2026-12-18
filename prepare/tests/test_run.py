@@ -57,7 +57,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(decoded["series"][0]["g"]), 1)
         self.assertNotIn("id", decoded["series"][0])
         self.assertNotIn("id", decoded["series"][0]["g"][0])
-        self.assertTrue(all(not isinstance(team, dict) or "id" not in team for team in decoded["teams"]))
+        self.assertTrue(all(not isinstance(name, dict) or "id" not in name for name in decoded["teams"]))
         self.assertEqual(decoded["events"][0], {"name": "Test League - Split 1 2026", "league": "Test League", "year": 2026, "split": "Split 1"})
         self.assertEqual(decoded["series"][0]["g"][0]["f"], "b")
         self.assertEqual(len(decoded["series"][0]["g"][0]["a"]), 20)

@@ -392,6 +392,13 @@ try {
   const headline = 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.'
   verifyView(await viewsPage.locator('#nav [aria-current="page"]').getAttribute('data-view') === 'league', 'Fresh profile opens on League')
   verifyView((await viewsPage.locator('#main-title').textContent()).trim() === headline, 'League title matches its data headline')
+  // The stylesheets must parse and apply: a broken block leaves the page with no styles.
+  const styled = await viewsPage.evaluate(() => {
+    const title = getComputedStyle(document.querySelector('#main-title'))
+    return { rules: [...document.styleSheets].reduce((sum, sheet) => sum + sheet.cssRules.length, 0), size: parseFloat(title.fontSize), color: title.color }
+  })
+  verifyView(styled.rules > 50, 'Stylesheets parsed with ' + styled.rules + ' rules')
+  verifyView(styled.size >= 28 && styled.color !== 'rgb(0, 0, 0)', 'League title has its own style')
   await viewsPage.screenshot({ path: resolve(output, 'league-view.png'), fullPage: true })
 
   await viewsPage.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })

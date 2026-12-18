@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from prepare.reader import load_series, read_feed, read_format
-from prepare.tests.fixture import game_events, start_game, team, team_action, undo_action, undo_start, winner, write_fixture
+from prepare.tests.fixture import game_events, start_game, team, team_action, undo_action, undo_start, write_fixture
 
 
 class ReaderTests(unittest.TestCase):

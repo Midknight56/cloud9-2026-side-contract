@@ -34,8 +34,7 @@ const storage = document.querySelector<HTMLElement>('#storage-status')!
 let league: League | null = null
 try {
   const response = await fetch('./league.json', { cache: 'no-store' })
-  if (!response.ok) throw new Error('League data is unavailable.')
-  league = parseLeague(await response.json())
+  if (response.ok) league = parseLeague(await response.json())
 } catch {
   league = null
 }
