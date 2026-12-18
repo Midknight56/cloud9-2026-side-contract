@@ -16,6 +16,11 @@
 | 2026-12-18 | lane lead, by hand | sc-04 fixes: pairs in second pick cards share no champion; outside check exit code | task/04-starter | tests green | n/a |
 | 2026-12-18 | lane lead, by hand | outside check script, rules source and story draft | task/04-starter | 10 of 10 games match | n/a |
 | 2026-12-18 | lane lead, by hand | axe scans of the three new views; evidence board picture after review | task/05-views | no violations | n/a |
-| 2026-12-18 | lane lead, by hand | inspection fixes in prepare and src | main | tests green | n/a |
-| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | prepare folder, Contest profile | main | 11 findings (test fixture duplication, test setUp attributes, naming) | 1 |
-| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | main | see docs/INSPECTIONS.json (HTML attribute findings inside template strings, wording, unused exports) | 1 |
+| 2026-12-18 | lane lead, by hand | inspection fixes in prepare and src | default branch | tests green | n/a |
+| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | prepare folder, Contest profile | default branch | 11 findings (test fixture duplication, test setUp attributes, naming) | 1 |
+| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | see docs/INSPECTIONS.json (HTML attribute findings inside template strings, wording, unused exports) | 1 |
+| 2026-12-18 13:48 | Junie task (Junie Lite) | sc-07-holder | task/07-round | finished | 6.6 |
+| 2026-12-18 13:55 | Junie review (Junie Lite) | sc-07-review | task/07-round | finished | 3.7 |
+| 2026-12-18 | lane lead, by hand | 0.4.1: prepare adds wins after a loss and after a win (test first), holder table style, README and workflow story from the log, submission folder moved out | default branch | tests green | n/a |
+| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | prepare folder, Contest profile, fresh index | default branch | findings in test helpers only (duplicated fixture code, setUp attributes) | 1 |
+| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | see docs/INSPECTIONS.json | 1 |

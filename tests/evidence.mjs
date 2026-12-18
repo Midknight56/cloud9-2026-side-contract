@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
-const output = resolve('docs/evidence/0.4.0')
+const output = resolve('docs/evidence/0.4.1')
 const headline = 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.'
 await mkdir(output, { recursive: true })
 

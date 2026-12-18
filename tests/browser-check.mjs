@@ -9,6 +9,8 @@ import { checkArtwork } from './artwork.mjs'
 
 const require = createRequire(import.meta.url)
 const output = resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version)
+const leagueData = JSON.parse(await readFile('public-data/league.json', 'utf8'))
+const leagues2026 = [...new Set(leagueData.facts.firstPickSide.filter(row => row.year === 2026).map(row => row.league))]
 await mkdir(output, { recursive: true })
 const port = Number(process.env.SIDE_CONTRACT_TEST_PORT ?? 43793)
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535)
@@ -28,7 +30,7 @@ try {
     once(server.stdout, 'data'),
     once(server, 'exit').then(([code]) => { throw new Error('Local verification server exited ' + code) })
   ])
-  browser = await chromium.launch({ headless: true, args: ['--disable-gpu'] })
+  browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   const page = await desktop.newPage()
   page.on('pageerror', error => pageErrors.push(error.message))
@@ -381,17 +383,37 @@ try {
   const viewsPage = await viewsContext.newPage()
   const viewsRequests = new Set()
   const viewsErrors = []
+  const viewsConsoleErrors = []
+  const viewsFailedRequests = []
   const viewAssertions = []
   const verifyView = (condition, message) => {
     viewAssertions.push(message)
     assert.ok(condition, message)
   }
   viewsContext.on('request', request => viewsRequests.add(request.url()))
+  viewsContext.on('requestfailed', request => viewsFailedRequests.push(request.url()))
   viewsPage.on('pageerror', error => viewsErrors.push(error.message))
+  viewsPage.on('console', message => {
+    if (message.type() === 'error') viewsConsoleErrors.push(message.text())
+  })
   await viewsPage.goto(base, { waitUntil: 'networkidle' })
   const headline = 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.'
   verifyView(await viewsPage.locator('#nav [aria-current="page"]').getAttribute('data-view') === 'league', 'Fresh profile opens on League')
   verifyView((await viewsPage.locator('#main-title').textContent()).trim() === headline, 'League title matches its data headline')
+  const caution = viewsPage.locator('.caution')
+  verifyView(await caution.isVisible(), 'League caution is visible')
+  verifyView((await caution.textContent()).trim() === 'Blue\'s rate mixes the side with the team. The team that won the last game is often the stronger one, and it gets the choice that is left, which is usually blue. The next table is a fairer comparison. It shows no cause.', 'League caution text is exact')
+  const holderTable = viewsPage.locator('.league-tables table').filter({ hasText: 'How each team did, by what it ended up with' })
+  const holderRows = await holderTable.locator('tbody tr').evaluateAll(rows => rows.map(row => ({
+    league: row.querySelector('th')?.textContent?.trim(),
+    result: row.querySelectorAll('th')[1]?.textContent?.trim()
+  })))
+  verifyView(holderRows.length === leagues2026.length * 2, 'Holder results show two rows per 2026 league')
+  for (const name of leagues2026) {
+    verifyView(holderRows.filter(row => row.league === name).length === 2, name + ' holder results have two rows')
+  }
+  const favicon = await fetch(base + 'favicon.ico')
+  verifyView(favicon.status === 200 && favicon.headers.get('content-type') === 'image/x-icon', 'Favicon is served with its image type')
   // The stylesheets must parse and apply: a broken block leaves the page with no styles.
   const styled = await viewsPage.evaluate(() => {
     const title = getComputedStyle(document.querySelector('#main-title'))
@@ -488,6 +510,8 @@ try {
   await viewsPage.locator('#undo').click()
   verifyView(await viewsPage.locator('#record-game-3').count() === 0, 'Undo removes the recorded game')
   verifyView(viewsErrors.length === 0, 'New views produce no browser errors')
+  verifyView(viewsConsoleErrors.length === 0, 'New views produce no console errors')
+  verifyView(viewsFailedRequests.length === 0, 'New views produce no failed requests')
   verifyView([...viewsRequests].every(url => url.startsWith(base)), 'New views make no requests to another origin')
   results.push('League, opponent and tracker views, grade hint, mobile layout (' + viewAssertions.length + ' assertions)')
   await viewsContext.close()

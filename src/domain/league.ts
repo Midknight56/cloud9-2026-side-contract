@@ -45,7 +45,7 @@ export interface LeagueSeries {
 export interface LeagueFacts {
   firstPickSide: { league: string; year: number; blue: number; red: number }[]
   winByCell: { league: string; year: number; cell: CellKey; games: number; wins: number }[]
-  afterResult: { league: string; year: number; after: 'loss' | 'win'; cell: CellKey; games: number }[]
+  afterResult: { league: string; year: number; after: 'loss' | 'win'; cell: CellKey; games: number; wins: number }[]
 }
 
 export interface Panel {
@@ -79,6 +79,12 @@ export interface Scope {
   cells: { cell: CellKey; games: number; wins: number }[]
   afterLoss: { cell: CellKey; games: number }[]
   afterWin: { cell: CellKey; games: number }[]
+}
+
+export interface HolderSide {
+  cells: { cell: CellKey; games: number; wins: number }[]
+  games: number
+  wins: number
 }
 
 export interface SeriesEntry {
@@ -176,7 +182,10 @@ function readFacts(value: unknown): LeagueFacts {
     const entry = object(item, path)
     if (entry.after !== 'loss' && entry.after !== 'win') invalid(path + ' after', 'must be loss or win')
     const after = entry.after as 'loss' | 'win'
-    return { league: text(entry.league, path + ' league'), year: integer(entry.year, path + ' year'), after, cell: cell(entry.cell, path + ' cell'), games: integer(entry.games, path + ' games') }
+    const games = integer(entry.games, path + ' games')
+    const wins = integer(entry.wins, path + ' wins')
+    if (wins > games) invalid(path + ' wins', 'must not exceed games')
+    return { league: text(entry.league, path + ' league'), year: integer(entry.year, path + ' year'), after, cell: cell(entry.cell, path + ' cell'), games, wins }
   })
   return { firstPickSide, winByCell, afterResult }
 }
@@ -316,6 +325,25 @@ export function scopes(l: League): Scope[] {
     }
   })
   return result.sort((a, b) => b.year - a.year || a.league.localeCompare(b.league))
+}
+
+export function holderResults(l: League, league: string, year: number): { loss: HolderSide; win: HolderSide } {
+  const createSide = () => Object.fromEntries(CELLS.map(cell => [cell, { games: 0, wins: 0 }])) as Record<CellKey, { games: number; wins: number }>
+  const totals = { loss: createSide(), win: createSide() }
+  for (const row of l.facts.afterResult) {
+    if (row.league !== league || row.year !== year) continue
+    totals[row.after][row.cell].games += row.games
+    totals[row.after][row.cell].wins += row.wins
+  }
+  const side = (values: Record<CellKey, { games: number; wins: number }>): HolderSide => {
+    const cells = CELLS.map(cell => ({ cell, ...values[cell] }))
+    return {
+      cells,
+      games: cells.reduce((sum, row) => sum + row.games, 0),
+      wins: cells.reduce((sum, row) => sum + row.wins, 0)
+    }
+  }
+  return { loss: side(totals.loss), win: side(totals.win) }
 }
 
 export function sideReading(scope: Scope): string {

@@ -11,7 +11,7 @@ class FactsTests(unittest.TestCase):
         c = team("C", "Cinder", "blue")
         d = team("D", "Delta", "red")
         e = team("E", "Elm", "blue")
-        f = team("F", "Fable", "red")
+        f = team("F", "Fern", "red")
         series = [
             serialized_series(
                 "lcs-1",
@@ -34,7 +34,7 @@ class FactsTests(unittest.TestCase):
                 "LEC - Winter 2025",
                 [
                     (1, e, f, "blue", "E", "ElmFirst", 0),
-                    (2, f, e, "blue", "E", "FableFirst", 0),
+                    (2, f, e, "blue", "E", "FernFirst", 0),
                 ],
             ),
         ]
@@ -73,12 +73,12 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(
             facts["afterResult"],
             [
-                {"league": "LCS", "year": 2026, "after": "loss", "cell": "red-first", "games": 1},
-                {"league": "LCS", "year": 2026, "after": "win", "cell": "blue-second", "games": 1},
-                {"league": "LEC", "year": 2025, "after": "loss", "cell": "blue-first", "games": 1},
-                {"league": "LEC", "year": 2025, "after": "win", "cell": "red-second", "games": 1},
-                {"league": "LEC", "year": 2026, "after": "loss", "cell": "blue-first", "games": 1},
-                {"league": "LEC", "year": 2026, "after": "win", "cell": "red-second", "games": 1},
+                {"league": "LCS", "year": 2026, "after": "loss", "cell": "red-first", "games": 1, "wins": 0},
+                {"league": "LCS", "year": 2026, "after": "win", "cell": "blue-second", "games": 1, "wins": 0},
+                {"league": "LEC", "year": 2025, "after": "loss", "cell": "blue-first", "games": 1, "wins": 0},
+                {"league": "LEC", "year": 2025, "after": "win", "cell": "red-second", "games": 1, "wins": 1},
+                {"league": "LEC", "year": 2026, "after": "loss", "cell": "blue-first", "games": 1, "wins": 1},
+                {"league": "LEC", "year": 2026, "after": "win", "cell": "red-second", "games": 1, "wins": 0},
             ],
         )
         alpha_panel = next(panel for panel in panels if panel["team"] == team_index["Alpha"])

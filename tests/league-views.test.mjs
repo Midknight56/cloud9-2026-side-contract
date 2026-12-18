@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
-import { defaultContract, parseLeague, trackerSteps } from '../dist/domain/league.js'
+import { defaultContract, holderResults, parseLeague, trackerSteps } from '../dist/domain/league.js'
 import { leagueView, opponentView } from '../dist/ui/league.js'
 import { trackerView } from '../dist/ui/tracker.js'
 
@@ -15,6 +15,66 @@ test('league view presents the 2026 First Selection facts', () => {
   assert.match(view, /In LCS 2026 the red side had first pick in 139 of 205 games\. Blue won 59% of games\./u)
   for (const value of ['66', '139', '40 of 66', '80 of 139']) assert.ok(view.includes(value), value)
   assert.doesNotMatch(view, /invented|practice|sample|demo|simulated/iu)
+})
+
+test('holder results sum cells and the League view explains the comparison', () => {
+  const tiny = {
+    champions: [],
+    teams: [],
+    events: [],
+    series: [],
+    facts: {
+      firstPickSide: [{ league: 'Test League', year: 2026, blue: 10, red: 10 }],
+      winByCell: [],
+      afterResult: [
+        { league: 'Test League', year: 2026, after: 'loss', cell: 'blue-first', games: 4, wins: 3 },
+        { league: 'Test League', year: 2026, after: 'loss', cell: 'red-first', games: 6, wins: 2 },
+        { league: 'Test League', year: 2026, after: 'win', cell: 'blue-second', games: 6, wins: 4 },
+        { league: 'Test League', year: 2026, after: 'win', cell: 'red-second', games: 4, wins: 1 }
+      ]
+    },
+    panels: []
+  }
+  const totals = holderResults(tiny, 'Test League', 2026)
+  assert.equal(totals.loss.games, 10)
+  assert.equal(totals.loss.wins, 5)
+  assert.equal(totals.win.games, 10)
+  assert.equal(totals.win.wins, 5)
+  assert.deepEqual(totals.loss.cells, [
+    { cell: 'blue-first', games: 4, wins: 3 },
+    { cell: 'blue-second', games: 0, wins: 0 },
+    { cell: 'red-first', games: 6, wins: 2 },
+    { cell: 'red-second', games: 0, wins: 0 }
+  ])
+
+  const view = leagueView(tiny, { home: 'Test Team' })
+  assert.equal((view.match(/5 of 10 · 50%/gu) ?? []).length, 2)
+  assert.ok(view.includes('<p class="caution">Blue\'s rate mixes the side with the team. The team that won the last game is often the stronger one, and it gets the choice that is left, which is usually blue. The next table is a fairer comparison. It shows no cause.</p>'))
+  assert.ok(view.includes('In Game 2 and later the team that lost the previous game holds First Selection (LCS rulebook 2.6.5, LEC rulebook 6.8.5). It takes a side or a pick order, and the other team takes what is left.'))
+})
+
+test('afterResult validates wins and reports league holder totals', () => {
+  const tooManyWins = structuredClone(source)
+  tooManyWins.facts.afterResult[0].wins = tooManyWins.facts.afterResult[0].games + 1
+  assert.throws(() => parseLeague(tooManyWins), /facts afterResult #1 wins must not exceed games/u)
+
+  const missingWins = structuredClone(source)
+  delete missingWins.facts.afterResult[0].wins
+  assert.throws(() => parseLeague(missingWins), /facts afterResult #1 wins must be a non-negative integer/u)
+
+  for (const [name, expectedLossGames, expectedLossWins, expectedWinGames, expectedWinWins] of [
+    ['LCS', 130, 58, 130, 72],
+    ['LEC', 105, 42, 105, 63]
+  ]) {
+    const results = holderResults(league, name, 2026)
+    assert.equal(results.loss.games, expectedLossGames)
+    assert.equal(results.loss.wins, expectedLossWins)
+    assert.equal(results.win.games, expectedWinGames)
+    assert.equal(results.win.wins, expectedWinWins)
+  }
+  const view = leagueView(league, model)
+  assert.ok(view.includes('58 of 130 · 45%'))
+  assert.ok(view.includes('72 of 130 · 55%'))
 })
 
 test('opponent view shows Team Liquid Alienware panel facts and champion names', () => {

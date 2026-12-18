@@ -19,6 +19,7 @@
   .league-view .subhero, .opponent-view .subhero, .tracker-view .subhero { align-items: flex-start; }
   .league-view h1 { max-width: 30ch; font-size: clamp(1.75rem, 3vw, 3rem); }
   .league-source { font-size: .9rem; }
+  .holder-table th:first-child { white-space: nowrap; }
   .league-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .league-panel { min-width: 0; overflow-wrap: anywhere; }
   .league-panel table { font-size: .9rem; }

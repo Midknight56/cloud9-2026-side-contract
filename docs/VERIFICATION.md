@@ -1,5 +1,9 @@
 # Verification
 
+## 0.4.1
+
+Run on 18 December 2026: `npm test` (54), `npm run test:views` (5, includes a hand counted fixture for the holder table and the real totals LCS 58 of 130 and 72 of 130, LEC 42 of 105 and 63 of 105), `npm run test:browser` (no console error, favicon served), `npm run portable` and `npm run test:portable`, and `python -m unittest discover -s prepare/tests -t .` (12 tests, hand counted wins after a loss and after a win). Outside check: 10 of 10 ([OUTSIDE-CHECK.md](OUTSIDE-CHECK.md)).
+
 December 18, 2026
 
 ## 0.4.0 · Build b873b1c2d0b54c1d

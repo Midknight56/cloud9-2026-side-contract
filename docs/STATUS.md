@@ -1,5 +1,9 @@
 # Side Contract build checkpoint
 
+## 0.4.1
+
+The League screen shows how the team that lost the previous game did, by the side and pick order it ended up with, and a caution that blue's win rate mixes the side with the team. The app has a favicon. The `submission` folder moved out of the repo. The README and the workflow story are rewritten from the log.
+
 December 18, 2026
 
 ## 0.4.0 local review

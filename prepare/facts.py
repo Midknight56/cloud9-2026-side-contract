@@ -49,6 +49,7 @@ def build_facts(series, team_index, champion_index):
     cell_counts = Counter()
     cell_wins = Counter()
     after_counts = Counter()
+    after_wins = Counter()
     panel_data = {}
     champion_names = {index: name for name, index in champion_index.items()}
 
@@ -149,6 +150,8 @@ def build_facts(series, team_index, champion_index):
                     continue
                 cell = _cell(following, team_info["id"], next_first_side)
                 after_counts[(event["league"], event["year"], outcome, cell)] += 1
+                if following["winner"] == team_info["id"]:
+                    after_wins[(event["league"], event["year"], outcome, cell)] += 1
                 if event["year"] == 2026:
                     key = (event["league"], event["year"], team_info["name"])
                     panel = panel_data.get(key)
@@ -170,7 +173,8 @@ def build_facts(series, team_index, champion_index):
         for league, year, cell in sorted(cell_counts, key=lambda item: (item[0], item[1], _CELL_INDEX[item[2]]))
     ]
     after_result = [
-        {"league": league, "year": year, "after": after, "cell": cell, "games": games}
+        {"league": league, "year": year, "after": after, "cell": cell, "games": games,
+         "wins": after_wins[(league, year, after, cell)]}
         for (league, year, after, cell), games in sorted(
             after_counts.items(), key=lambda item: (item[0][0], item[0][1], item[0][2], _CELL_INDEX[item[0][3]])
         )

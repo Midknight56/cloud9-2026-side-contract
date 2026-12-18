@@ -11,6 +11,7 @@ import { checkArtwork } from './artwork.mjs'
 const root = resolve(process.argv[2])
 assert.equal(dirname(root), resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version))
 assert.ok(basename(root).startsWith('portable check '))
+assert.ok((await readFile(resolve(root, 'dist/favicon.ico'))).length > 0)
 const worker = resolve(root, 'dist/sw.js')
 const released = await readFile(worker, 'utf8')
 const { buildId } = JSON.parse(await readFile(resolve(root, 'dist/build.json')))
@@ -30,7 +31,10 @@ try {
   assert.equal((await fetch(url + 'runtime/node.exe')).status, 404)
   assert.equal((await fetch(url + 'scripts/serve.mjs')).status, 404)
   assert.match((await fetch(url + 'hinge.svg')).headers.get('content-type'), /image\/svg\+xml/)
-  browser = await chromium.launch({ headless: true, args: ['--disable-gpu'] })
+  const favicon = await fetch(url + 'favicon.ico')
+  assert.equal(favicon.status, 200)
+  assert.equal(favicon.headers.get('content-type'), 'image/x-icon')
+  browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
   const failures = []
   context.on('request', (r) => {

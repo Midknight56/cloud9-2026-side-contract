@@ -1,11 +1,32 @@
-# Letting the opponent answer
+# How Side Contract 0.4.1 was built
 
-A separate enumeration covers the opponent’s reply. In the practice fixture, Blue side contains a grade-9 opener. Taking Blue side lets the opponent give Cloud9 second pick, which has a prepared grade of 4. Taking First pick guarantees 8 across the two sides in that same model. The independent test enumerates each response directly and matches the production solver on all 10,000 boards.
+An AI lane lead planned and reviewed the work. Junie, JetBrains' coding agent on the free Junie Lite tier, wrote the first version of each task. PyCharm and WebStorm inspected the code. This page says who did what, and where the proof is.
 
-A second check makes the failure visible. Changing one earlier legal pick removes Ember Lynx from both first-pick plans. The displayed recommendation moves from First pick at 8 to Second pick at 4. The [one-page comparison](docs/evidence/comparison.pdf) names the edit and each fallback. The [opponent reply handout](docs/evidence/opponent-handout.pdf) shows how the other holder changes the calculation.
+## The problem that nearly hid a bug
 
-During implementation, the first browser-generated comparison ran to two pages. The revised sheet groups identical projected bans and repeated response cards while keeping every weakest scenario. Chromium then verified the practice comparison and opponent sheet at one A4 landscape page each. On 0.1.0, WebStorm 2026.3.1 flagged the editor wording “first bans first” ten times. The editor now says “The team with first pick opens the ban phase.” The next inspection reported no grammar warnings. Both passes reported 115 zero-length HTML attribute findings at template interpolation sites. The release checks exercise the rendered controls in Chromium and check the page with axe. [Inspection record](docs/VERIFICATION.md)
+The first goal was to turn the real match data into a small file the app can read. The data comes as one event feed for each series. A draft is correct only if the picks and bans are counted in the right order, and if an undone action is removed.
 
-A separate automated review of the first one-page comparison saw one opening drop from 9 to 2 and missed both recommended rights. The next version gave the recommendation and limiting reply a clear place at the top. A second automated read of the revised sheet found both recommendations and both prepared openers. The 0.1.1 print revision moved the ledger edit and the first-pick grade drop to the top of the sheet. Browser assertions check both recommendation sentences and the one-page result. The demo film uses 0.1.2, build `0e6ed6f305a51ff4`. [Release record](docs/VERIFICATION.md) · [Comparison sheet](docs/evidence/comparison.pdf)
+Junie's first version of the reader passed its own tests. On the real data it found 1,725 games, but a separate research script had counted 1,709. The 16 extra games were drafts that had been undone in the feed. The cause was a wrong event name for an undo (`team-!-picked-character` instead of `team-!picked-character`). The same wrong name was in the test helper that makes fake feeds, so the unit tests could never fail on it. The lane lead found the gap by comparing the totals with the research script, fixed the name in the reader and in the helper, and added the 1,709 total to the real data test so the fault cannot return. [Reader](prepare/reader.py) · [Real totals test](prepare/tests/test_real_totals.py)
 
-The example uses invented preparations. The enumeration establishes the solver result on the modeled boards. It makes no claim about real win rates, unmodeled bans or the performance of a professional coach. The record covers the tools and checks listed here.
+## Who did what
+
+| Step | Done by | Proof |
+| --- | --- | --- |
+| Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
+| First version of the code for each task (7 tasks, about 62 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
+| Review of the changes (5 Junie reviews) | Junie review | the same log |
+| Faults fixed by hand (6 log rows) | AI lane lead | the same log, rows marked "by hand" |
+| Code inspection of `prepare` and `src` | PyCharm 2026.3.1 and WebStorm 2026.3.1 | [docs/INSPECTIONS.json](docs/INSPECTIONS.json) |
+| Rules Junie follows in this repo | Written by the lane lead | [.junie/guidelines.md](.junie/guidelines.md) |
+
+## One mistake a Junie review caught
+
+The starter plan builds two projected ban sets for each panel and three opening cards. Junie's first version made the second pick cards by pairing the top champions in order, so every pair shared one champion. In the set called "Squeeze on our best" one ban removed all three cards, and the panel had no legal opening. A Junie review of the change reported exactly this. The fix makes the pairs share no champion. A new test checks that every projection of the default plan keeps at least one legal card. [Test](tests/starter.test.mjs)
+
+## What the IDE checks found
+
+PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `prepare` reported an unused import, an inconsistent return, and shadowed names. The lane lead fixed them and ran the inspection again. The last runs are in the inspection file. WebStorm still reports HTML attribute findings inside template strings. They are not defects in the rendered page, which the browser tests check with axe.
+
+## Limits
+
+These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 10 drafts with the public Leaguepedia record and all 10 matched on picks, bans, sides and winner. It does not cover who held the first pick, because that record does not list it. The rulebooks do: the team that lost the previous game holds First Selection ([RULES-SOURCE.md](docs/RULES-SOURCE.md)).

@@ -1,6 +1,6 @@
 import type { Contract, CellKey } from '../domain/model.js'
 import {
-  panelFor, panelTeams, percent, scopes, seriesEntries, sideReading
+  holderResults, panelFor, panelTeams, percent, scopes, seriesEntries, sideReading
 } from '../domain/league.js'
 import type { League, Scope } from '../domain/league.js'
 import { h, selected } from './html.js'
@@ -48,10 +48,10 @@ function winRateTable(values: Scope[]): string {
     '<th scope="col">League</th>' + Object.values(CELL_LABEL).map(label => '<th scope="col">' + h(label) + '</th>').join('') +
     '</tr></thead><tbody>' + values.map(scope => '<tr><th scope="row">' + h(scope.league) + '</th>' +
       scope.cells.map(cell => '<td>' + cellValue(cell.wins, cell.games) + '</td>').join('') + '</tr>').join('') +
-    '</tbody></table></section>'
+    '</tbody></table><p class="caution">Blue\'s rate mixes the side with the team. The team that won the last game is often the stronger one, and it gets the choice that is left, which is usually blue. The next table is a fairer comparison. It shows no cause.</p></section>'
 }
 
-function previousLoserTable(values: Scope[]): string {
+function previousLoserTable(l: League, values: Scope[]): string {
   return '<section class="workspace-panel league-panel"><h2>The previous loser, next game</h2><table><caption>' +
     'In Game 2 and later the team that lost the previous game holds First Selection (LCS rulebook 2.6.5, LEC rulebook 6.8.5). It takes a side or a pick order, and the other team takes what is left.</caption><thead><tr>' +
     '<th scope="col">League</th>' + Object.values(CELL_LABEL).map(label => '<th scope="col">' + h(label) + '</th>').join('') +
@@ -59,6 +59,18 @@ function previousLoserTable(values: Scope[]): string {
       const total = scope.afterLoss.reduce((sum, cell) => sum + cell.games, 0)
       return '<tr><th scope="row">' + h(scope.league) + '</th>' + scope.afterLoss.map(cell =>
         '<td>' + cell.games + ' of ' + total + ' · ' + percent(cell.games, total) + '</td>').join('') + '</tr>'
+    }).join('') + '</tbody></table><table class="holder-table"><caption>How each team did, by what it ended up with</caption><thead><tr>' +
+    '<th scope="col">League</th><th scope="col">Previous result</th>' +
+    Object.values(CELL_LABEL).map(label => '<th scope="col">' + h(label) + '</th>').join('') +
+    '<th scope="col">All games</th></tr></thead><tbody>' + values.map(scope => {
+      const results = holderResults(l, scope.league, scope.year)
+      return (['loss', 'win'] as const).map(after => {
+        const label = after === 'loss' ? 'Lost the previous game' : 'Won the previous game'
+        const holder = results[after]
+        return '<tr><th scope="row">' + h(scope.league) + '</th><th scope="row">' + label + '</th>' +
+          holder.cells.map(cell => '<td>' + cellValue(cell.wins, cell.games) + '</td>').join('') +
+          '<td>' + cellValue(holder.wins, holder.games) + '</td></tr>'
+      }).join('')
     }).join('') + '</tbody></table></section>'
 }
 
@@ -68,7 +80,7 @@ export function leagueView(l: League, model: Contract): string {
   return '<section class="league-view"><header class="subhero"><div><div class="small-label">First Selection facts</div>' +
     '<h1 id="main-title">' + h(sideReading(headlineScope)) + '</h1><p class="league-source">' + h(sourceLine(l, headlineScope)) +
     '</p></div></header><div class="league-tables">' + firstPickTable(l) + winRateTable(yearScopes) +
-    previousLoserTable(yearScopes) + '</div><div class="league-actions"><button class="accent" data-action="view" data-view="board">' +
+    previousLoserTable(l, yearScopes) + '</div><div class="league-actions"><button class="accent" data-action="view" data-view="board">' +
     'Open the board for ' + h(model.home) + '</button><button class="outline" data-action="view" data-view="opponent">' +
     'Look at an opponent</button></div><details class="table-details"><summary>How to read this</summary>' +
     '<p>Counts are of complete drafts in the data. A cell with fewer than 60 games is a lead, not a law.</p></details></section>'

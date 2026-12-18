@@ -56,7 +56,7 @@ def files():
     for name in [*build["assets"], "build.json", "sw.js"]:
         path = (DIST / name).resolve()
         if (path.relative_to(DIST).as_posix() != name or path.suffix not in
-                {".js", ".json", ".css", ".html", ".svg"}):
+                {".js", ".json", ".css", ".html", ".svg", ".ico"}):
             raise SystemExit("Unexpected build asset")
         items["dist/" + name] = path.read_bytes()
     for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "scripts/serve.mjs"):
