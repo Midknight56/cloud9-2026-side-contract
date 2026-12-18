@@ -52,11 +52,15 @@ await beat('Side Contract is for <b>League coaches</b>. In LCS 2026, red had fir
   await moveTo(film, '#main-title', 1500, 420, 30)
 })
 await beat('Why? Riot added <b>First Selection</b> in 2026, after finding big gaps in side win rates.', async () => {
-  await page.goto(viewer('docs/story.json', '&from=1&to=22&hl=6' + what('the true story, with its source')))
+  await moveTo(film, 'th:has-text("Red side first pick")', 1400); await sleep(1.2)
+  await show(film, 'h2:has-text("Win rate by side")', 1400, 90)
 })
-await beat('A team picks a side or a pick order. The coach must plan for what the other team leaves.', async () => { await sleep(0.5) })
+await beat('A team picks a side or a pick order. The coach must plan for what the other team leaves.', async () => {
+  await moveTo(film, 'th:has-text("Blue, first pick")', 1300); await sleep(1.0)
+  await moveTo(film, 'td:has-text("40 of 66")', 1200)
+})
 await beat('The rulebooks say who chooses: the team that <b>lost the last game</b>.', async () => {
-  await page.goto(viewer('docs/RULES-SOURCE.md', '&from=1&to=14&hl=3' + what('rulebook text, with links')))
+  await moveTo(film, '.league-panel caption, h2:has-text("The previous loser")', 1200).catch(() => {})
 })
 await beat('So the loser chooses. In LCS it took red with first pick in <b>80 of 130</b> games.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#main-title')
@@ -74,13 +78,17 @@ await beat('Now an opponent. LYON, by side and pick order, after a win and after
 await beat('Its first picks when open, and the bans it opens with. All from real games.', async () => {
   await show(film, 'text=First pick when open', 1200, 100)
 })
+await beat('Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.', async () => {
+  await top(film, 500); await choose(film, '#opponent-select', 'Team Liquid Alienware'); await sleep(0.6)
+  await show(film, 'text=First three bans', 1100, 120)
+})
 await beat('The board: Cloud9 against LYON, one game each. Keep the side or the pick order?', async () => {
   await top(film, 400); await view('board')
 })
 await beat('Each panel holds opening cards, built from the real numbers.', async () => {
   await click(film, '#panel-red-first', { ms: 1000 })
 })
-await beat('Every grade shows its inputs: record, how often played, and ban pressure.', async () => {
+await beat('Grades run from 0 to 9. Nine is the opening you prepared most.', async () => {
   await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 1100 }); await sleep(0.9)
   await click(film, '#grade-why summary', { ms: 900 })
 })
@@ -90,7 +98,7 @@ await beat('The coach can change any grade, then confirms the review.', async ()
   await click(film, '#modal button:has-text("Confirm all four panels")', { ms: 900 })
   await page.locator('#modal').waitFor({ state: 'hidden' })
 })
-await beat('The answer: keep <b>first pick</b>. The worst case is grade 7 of 9.', async () => {
+await beat('The answer: keep <b>first pick</b>. Both of its replies grade 7 of 9. Second pick only 5.', async () => {
   await moveTo(film, '#decision-title', 1200, 120, 10)
 })
 await beat('On the day, the tracker follows the draft. Earlier picks leave the pool.', async () => {
@@ -99,6 +107,13 @@ await beat('On the day, the tracker follows the draft. Earlier picks leave the p
     const picker = page.locator('#tracker-step-select-' + p)
     const champion = await picker.locator('option').nth(2 + p).getAttribute('value')
     await picker.selectOption(champion); await sleep(0.5)
+  }
+})
+await beat('Six bans, then the picks. Twenty steps in all, and each one is checked.', async () => {
+  for (let p = 6; p < 12; p++) {
+    const picker = page.locator('#tracker-step-select-' + p)
+    const champion = await picker.locator('option').nth(3 + p).getAttribute('value')
+    await picker.selectOption(champion); await sleep(0.7)
   }
 })
 await beat('It counts what is left in each role.', async () => {
@@ -112,21 +127,21 @@ await beat('One page for the booth shows both possible replies.', async () => {
 await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 10 match.</b>', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=20' + what('a record written by others')))
 })
-await beat('And any of the <b>741 real series</b> loads into the board, for both teams.', async () => {
+await beat('Any of <b>741 real series</b> loads into the board.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#main-title'); await view('history')
   await click(film, '#loader summary', { ms: 1000 }); await sleep(0.8)
 })
-await beat('<b>Junie</b>, the JetBrains coding agent, wrote each piece from a task file, test first.', async () => {
+await beat('<b>Junie</b>, the JetBrains agent, wrote each piece from a task file.', async () => {
   await page.goto(viewer('docs/tasks/05-views.md', '&from=1&to=13' + what('one task file')))
 })
-await beat('One run: tests first, then the code, then the checks.', async () => {
+await beat('One run: tests first, then the code.', async () => {
   await page.goto(viewer('docs/film/junie-run.txt', '&from=1&to=28' + what('the real console log of one run')))
 })
-await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. The agent follows rules kept in the repo.`, async () => {
-  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(3.0)
+await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. Rules live in the repo.`, async () => {
+  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(2.6)
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=14' + what('rules for the agent')))
 })
-await beat('PyCharm and WebStorm checked the code. Each finding is listed.', async () => {
+await beat('PyCharm and WebStorm checked the code.', async () => {
   await page.goto(viewer('docs/film/inspections.txt', what('JetBrains code checks')))
 })
 await beat('Side Contract turns a new rule into a plan a coach can use.', async () => {

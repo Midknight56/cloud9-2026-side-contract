@@ -32,8 +32,8 @@ const overlay = () => `
   const css = document.createElement('style')
   css.textContent = \`
   html { scroll-behavior: auto !important }
-  #film-caption { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2147483000; max-width: 1200px; width: max-content;
-    padding: 12px 28px 14px; border-radius: 12px; background: ${STYLE.bg}; color: #fff; font: 600 31px/1.25 system-ui, 'Segoe UI', sans-serif;
+  #film-caption { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2147483000; max-width: 1000px; width: max-content;
+    padding: 12px 28px 14px; border-radius: 12px; background: ${STYLE.bg}; color: #fff; font: 600 25px/1.25 system-ui, 'Segoe UI', sans-serif;
     text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.4); pointer-events: none; opacity: 0; transition: opacity .25s }
   #film-caption.on { opacity: 1 }
   #film-caption b { color: ${STYLE.key}; font-weight: 700 }
@@ -63,7 +63,7 @@ const overlay = () => `
 })()
 `
 
-export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }, scale = 4 / 3 }) {
+export async function openFilm({ outDir, viewport = { width: 1200, height: 675 }, scale = 1.6 }) {
   fs.rmSync(path.join(outDir, 'frames'), { recursive: true, force: true })
   fs.mkdirSync(path.join(outDir, 'frames'), { recursive: true })
   const browser = await chromium.launch({ headless: true, channel: process.env.FILM_CHANNEL || undefined, args: ['--mute-audio', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=' + scale] })

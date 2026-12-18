@@ -13,21 +13,60 @@
   },
   "setting": "A coach preparing a best of five series: the league facts, the opponent's record, the board of openings, the draft tracker and the printed handout for the booth.",
   "place": [
-    { "thing": "League facts screen with the real first pick counts", "at": "0:02" },
-    { "thing": "Rulebook text on who chooses", "at": "0:25" },
-    { "thing": "Opponent panel for LYON", "at": "0:53" },
-    { "thing": "Reply board with four opening panels", "at": "1:08" },
-    { "thing": "Opening card with its grade inputs", "at": "1:20" },
-    { "thing": "Draft tracker with role counts", "at": "1:38" },
-    { "thing": "One page handout", "at": "1:48" }
+    {
+      "thing": "League facts screen with the real first pick counts",
+      "at": "0:02"
+    },
+    {
+      "thing": "Opponent panel for LYON",
+      "at": "0:55"
+    },
+    {
+      "thing": "Reply board with four opening panels",
+      "at": "1:16"
+    },
+    {
+      "thing": "Opening card with its grade inputs",
+      "at": "1:28"
+    },
+    {
+      "thing": "Draft tracker with role counts",
+      "at": "1:46"
+    },
+    {
+      "thing": "One page handout",
+      "at": "2:04"
+    },
+    {
+      "thing": "Series loader with real series",
+      "at": "2:17"
+    }
   ],
   "full_use": [
-    { "step": "Read the league facts", "at": "0:02" },
-    { "step": "Look at the opponent", "at": "0:53" },
-    { "step": "Plan the openings on the board", "at": "1:08" },
-    { "step": "Confirm the review and read the answer", "at": "1:26" },
-    { "step": "Follow the draft in the tracker", "at": "1:38" },
-    { "step": "Print the handout", "at": "1:48" }
+    {
+      "step": "Read the league facts",
+      "at": "0:02"
+    },
+    {
+      "step": "Look at the opponent",
+      "at": "0:55"
+    },
+    {
+      "step": "Plan the openings on the board",
+      "at": "1:16"
+    },
+    {
+      "step": "Confirm the review and read the answer",
+      "at": "1:36"
+    },
+    {
+      "step": "Follow the draft in the tracker",
+      "at": "1:46"
+    },
+    {
+      "step": "Print the handout",
+      "at": "2:04"
+    }
   ],
   "real_data": {
     "what": "745 League series from the Cloud9 x JetBrains GRID starter data: 1,709 complete drafts, counts only",
