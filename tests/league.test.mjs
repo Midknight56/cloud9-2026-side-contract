@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { championName, parseContract } from '../dist/domain/model.js'
+import { replaySeries } from '../dist/domain/series.js'
+import {
+  contractFromSeries,
+  leftByRole,
+  panelFor,
+  panelTeams,
+  parseLeague,
+  percent,
+  rosterFor,
+  scopes,
+  seriesEntries,
+  sideReading,
+  suggestGrade,
+  trackerSteps
+} from '../dist/domain/league.js'
+
+const source = JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8'))
+const league = parseLeague(source)
+
+test('parseLeague rejects missing lists, incomplete action sequences, and invalid champion indexes', () => {
+  const missingSeries = structuredClone(source)
+  delete missingSeries.series
+  assert.throws(() => parseLeague(missingSeries), /series.*list|series.*array/i)
+
+  const shortActions = structuredClone(source)
+  shortActions.series[0].g[0].a.pop()
+  assert.throws(() => parseLeague(shortActions), /20|action/i)
+
+  const invalidChampion = structuredClone(source)
+  invalidChampion.series[0].g[0].a[0][2] = source.champions.length
+  assert.throws(() => parseLeague(invalidChampion), /champion|index|range/i)
+})
+
+test('build includes the league file as an offline asset', () => {
+  const built = JSON.parse(readFileSync(new URL('../dist/league.json', import.meta.url), 'utf8'))
+  const manifest = JSON.parse(readFileSync(new URL('../dist/build.json', import.meta.url), 'utf8'))
+  assert.deepEqual(built, source)
+  assert.ok(manifest.assets.includes('league.json'))
+})
+
+test('scopes include all cells and first-selection facts, with the expected side reading', () => {
+  const values = scopes(league)
+  const lcs = values.find(row => row.league === 'LCS' && row.year === 2026)
+  const lec = values.find(row => row.league === 'LEC' && row.year === 2026)
+  assert.deepEqual([lcs.firstPickBlue, lcs.firstPickRed], [66, 139])
+  assert.deepEqual([lec.firstPickBlue, lec.firstPickRed], [137, 99])
+  assert.ok(values.filter(row => row.year === 2025).every(row => row.firstPickRed === 0))
+  assert.deepEqual(lcs.cells.map(row => row.cell), ['blue-first', 'blue-second', 'red-first', 'red-second'])
+  assert.equal(sideReading(lcs), 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.')
+  assert.equal(percent(0, 0), 'none')
+  assert.equal(percent(1, 8), '13%')
+})
+
+test('team panels expose the expected Team Liquid Alienware totals', () => {
+  const panel = panelFor(league, 'Team Liquid Alienware')
+  assert.equal(panel.games, 56)
+  const lossesAfterPreviousGame = Object.values(panel.afterLoss).reduce((sum, games) => sum + games, 0)
+  assert.equal(lossesAfterPreviousGame, 15)
+  assert.ok(panelTeams(league).some(row => row.team === 'Team Liquid Alienware' && row.league === panel.league))
+  assert.equal(panelFor(league, 'No such team'), null)
+})
+
+test('roster contains unique champions and valid lane roles', () => {
+  const roster = rosterFor(league)
+  assert.equal(new Set(roster.map(row => row.id)).size, roster.length)
+  assert.ok(roster.every(row => row.roles.length >= 1 && row.roles.length <= 3 && !row.disabled))
+  assert.ok(roster.find(row => row.name === 'Orianna').roles.includes('Mid'))
+})
+
+test('every real series imports as a valid contract for either team', () => {
+  for (const [index, series] of league.series.entries()) {
+    const teams = series.t.map(teamIndex => league.teams[teamIndex])
+    for (const ourTeam of teams) {
+      const contract = contractFromSeries(league, index, ourTeam)
+      assert.doesNotThrow(() => parseContract(JSON.parse(JSON.stringify(contract))))
+      assert.deepEqual(replaySeries(contract).errors, [], `${series.i}: ${ourTeam}`)
+    }
+  }
+  assert.ok(seriesEntries(league).length > 0)
+})
+
+test('a loaded series game preserves its picks, bans, and next-game holder', () => {
+  const index = league.series.findIndex(row => row.g.length === 3)
+  assert.notEqual(index, -1)
+  const row = league.series[index]
+  const home = league.teams[row.t[0]]
+  const contract = contractFromSeries(league, index, home)
+  const game = contract.history[0]
+  const sourceGame = row.g[0]
+  const selected = sourceGame.a
+  const names = indices => indices.map(champion => league.champions[champion].name)
+  const homeSide = sourceGame.b === row.t[0] ? 'b' : 'r'
+  const awaySide = homeSide === 'b' ? 'r' : 'b'
+  assert.deepEqual(game.home.map(id => championName(contract, id)), names(selected.filter(action => action.kind === 1 && action.side === homeSide).map(action => action.champion)))
+  assert.deepEqual(game.away.map(id => championName(contract, id)), names(selected.filter(action => action.kind === 1 && action.side === awaySide).map(action => action.champion)))
+  assert.deepEqual(game.bans.map(id => championName(contract, id)), names(selected.filter(action => action.kind === 0).map(action => action.champion)))
+  const last = row.g[contract.history.length - 1]
+  const loser = last.w === last.b ? last.r : last.b
+  assert.equal(contract.drafts[contract.history.length].holder, league.teams[loser] === home ? 'home' : 'away')
+})
+
+test('grade suggestions are repeatable, bounded, and recognize used champions and missing panels', () => {
+  let seed = 0x5eed1234
+  const random = maximum => {
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    return seed % maximum
+  }
+  const teams = panelTeams(league).map(row => row.team)
+  const champion = league.champions[random(league.champions.length)]
+  for (let count = 0; count < 200; count++) {
+    const options = { us: teams[random(teams.length)], them: teams[random(teams.length)], champion: champion.id, used: new Set() }
+    const grade = suggestGrade(league, options)
+    assert.ok(Number.isInteger(grade.grade) && grade.grade >= 1 && grade.grade <= 9)
+    assert.deepEqual(suggestGrade(league, options), grade)
+  }
+  const used = suggestGrade(league, { us: teams[0], them: teams[1], champion: champion.id, used: new Set([champion.id]) })
+  assert.equal(used.grade, 1)
+  assert.equal(used.note, 'Already picked earlier in this series')
+  assert.equal(suggestGrade(league, { us: 'No panel team', them: teams[0], champion: champion.id, used: new Set() }).grade, 5)
+})
+
+test('tracker has twenty alternating team actions and reports earlier series picks', () => {
+  const contract = contractFromSeries(league, 0, league.teams[league.series[0].t[0]])
+  const champ = contract.roster[0].id
+  const used = new Set([champ])
+  const steps = trackerSteps(contract, 'away', [champ], used)
+  assert.equal(steps.length, 20)
+  assert.equal(steps[0].team, 'away')
+  assert.equal(steps[0].legal, false)
+  assert.ok(steps[0].reason.length > 0)
+  assert.ok(steps.slice(1).every(step => step.champion === null && step.legal))
+})
+
+test('role counts start at full eligible roster size', () => {
+  const contract = contractFromSeries(league, 0, league.teams[league.series[0].t[0]])
+  const rows = leftByRole(contract, new Set(), new Set())
+  assert.deepEqual(rows.map(row => row.role), ['Top', 'Jungle', 'Mid', 'Bot', 'Support'])
+  assert.ok(rows.every(row => row.left === row.total))
+  assert.equal(rows.reduce((sum, row) => sum + row.total, 0), contract.roster.length)
+})

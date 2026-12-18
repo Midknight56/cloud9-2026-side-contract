@@ -58,7 +58,7 @@ export interface Contract {
   away: string
   bestOf: 3 | 5
   format: Format
-  provenance: 'practice' | 'custom'
+  provenance: 'practice' | 'custom' | 'league'
   patch: string
   formatSource: string
   rulesConfirmed: boolean
@@ -249,7 +249,7 @@ export function parseContract(value: unknown): Contract {
     away: string(row.away, 'Opponent', 60),
     bestOf: oneOf(row.bestOf, 'Series length', [3, 5]),
     format: oneOf(row.format, 'Rules format', [RULES, 'sandbox']),
-    provenance: oneOf(row.provenance, 'Plan origin', ['practice', 'custom']),
+    provenance: oneOf(row.provenance, 'Plan origin', ['practice', 'custom', 'league']),
     patch: string(row.patch, 'Patch', 75),
     formatSource: string(row.formatSource, 'Tournament rules reference', 240),
     rulesConfirmed: bool(row.rulesConfirmed, 'Rules confirmation'),

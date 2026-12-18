@@ -1,0 +1,495 @@
+import { CELLS, ROLES, RULES, emptyGamePlan } from './model.js'
+import type { CellKey, Champion, Contract, GamePlan, Role, Team } from './model.js'
+
+export interface LeagueChampion {
+  name: string
+  id: string
+  roles: Role[]
+  games: number
+  roleGames: Record<Role, number>
+}
+
+export interface LeagueEvent {
+  name: string
+  league: string
+  year: number
+  split: string
+}
+
+export interface LeagueAction {
+  side: 'b' | 'r'
+  kind: 0 | 1
+  champion: number
+}
+
+export interface LeagueGame {
+  n: number
+  p: string
+  b: number
+  r: number
+  w: number
+  f: 'b' | 'r'
+  a: LeagueAction[]
+}
+
+export interface LeagueSeries {
+  i: number
+  e: number
+  d: string
+  t: [number, number]
+  bo: 0 | 1 | 3 | 5
+  g: LeagueGame[]
+}
+
+export interface LeagueFacts {
+  firstPickSide: { league: string; year: number; blue: number; red: number }[]
+  winByCell: { league: string; year: number; cell: CellKey; games: number; wins: number }[]
+  afterResult: { league: string; year: number; after: 'loss' | 'win'; cell: CellKey; games: number }[]
+}
+
+export interface Panel {
+  team: number
+  league: string
+  year: number
+  games: number
+  cells: Record<CellKey, { games: number; wins: number }>
+  afterLoss: Record<CellKey, number>
+  afterWin: Record<CellKey, number>
+  firstPicks: { champion: number; picks: number; open: number; games: number }[]
+  firstBans: { champion: number; times: number }[]
+  record: { champion: number; games: number; picks: number; wins: number; bannedBy: number; bannedAgainst: number; firstThreeBans: number }[]
+}
+
+export interface League {
+  champions: LeagueChampion[]
+  teams: string[]
+  events: LeagueEvent[]
+  series: LeagueSeries[]
+  facts: LeagueFacts
+  panels: Panel[]
+}
+
+export interface Scope {
+  league: string
+  year: number
+  games: number
+  firstPickBlue: number
+  firstPickRed: number
+  cells: { cell: CellKey; games: number; wins: number }[]
+  afterLoss: { cell: CellKey; games: number }[]
+  afterWin: { cell: CellKey; games: number }[]
+}
+
+export interface SeriesEntry {
+  index: number
+  date: string
+  league: string
+  split: string
+  year: number
+  teams: [string, string]
+  bestOf: 1 | 3 | 5
+  games: number
+  score: string
+  winner: string
+}
+
+export interface GradeSuggestion {
+  grade: number
+  inputs: { label: string; value: string }[]
+  note: string
+}
+
+export interface TrackerStep {
+  position: number
+  team: Team
+  kind: 'ban' | 'pick'
+  champion: string | null
+  legal: boolean
+  reason: string
+}
+
+type Entry = Record<string, unknown>
+type Reader<T> = (value: unknown, path: string) => T
+
+function invalid(path: string, reason: string): never {
+  throw new Error(path + ' ' + reason + '.')
+}
+
+function object(value: unknown, path: string): Entry {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) invalid(path, 'must be an object')
+  return value as Entry
+}
+
+function text(value: unknown, path: string): string {
+  if (typeof value !== 'string' || !value.trim() || /[\u0000-\u001f\u007f]/u.test(value)) invalid(path, 'must be plain text')
+  return value
+}
+
+function integer(value: unknown, path: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) invalid(path, 'must be a non-negative integer')
+  return value
+}
+
+function array<T>(value: unknown, path: string, read: Reader<T>): T[] {
+  if (!Array.isArray(value)) invalid(path, 'must be a list')
+  return value.map((item, index) => read(item, path + ' #' + (index + 1)))
+}
+
+function index(value: unknown, length: number, path: string): number {
+  const result = integer(value, path)
+  if (result >= length) invalid(path, 'index is outside the available list')
+  return result
+}
+
+function roles(value: unknown, path: string): Role[] {
+  if (!Array.isArray(value) || !value.length || value.length > ROLES.length) invalid(path, 'must be a non-empty list of roles')
+  const result = value.map((item, i) => {
+    if (!ROLES.includes(item as Role)) invalid(path + ' #' + (i + 1), 'is not a supported role')
+    return item as Role
+  })
+  if (new Set(result).size !== result.length) invalid(path, 'contains duplicate roles')
+  return result
+}
+
+function cell(value: unknown, path: string): CellKey {
+  if (!CELLS.includes(value as CellKey)) invalid(path, 'is not a supported cell')
+  return value as CellKey
+}
+
+function nonnegativeMap(value: unknown, path: string): Record<CellKey, number> {
+  const row = object(value, path)
+  return Object.fromEntries(CELLS.map(key => [key, integer(row[key], path + ' ' + key)])) as Record<CellKey, number>
+}
+
+function readFacts(value: unknown): LeagueFacts {
+  const row = object(value, 'facts')
+  const firstPickSide = array(row.firstPickSide, 'facts firstPickSide', (item, path) => {
+    const entry = object(item, path)
+    return { league: text(entry.league, path + ' league'), year: integer(entry.year, path + ' year'), blue: integer(entry.blue, path + ' blue'), red: integer(entry.red, path + ' red') }
+  })
+  const winByCell = array(row.winByCell, 'facts winByCell', (item, path) => {
+    const entry = object(item, path)
+    return { league: text(entry.league, path + ' league'), year: integer(entry.year, path + ' year'), cell: cell(entry.cell, path + ' cell'), games: integer(entry.games, path + ' games'), wins: integer(entry.wins, path + ' wins') }
+  })
+  const afterResult = array(row.afterResult, 'facts afterResult', (item, path) => {
+    const entry = object(item, path)
+    if (entry.after !== 'loss' && entry.after !== 'win') invalid(path + ' after', 'must be loss or win')
+    const after = entry.after as 'loss' | 'win'
+    return { league: text(entry.league, path + ' league'), year: integer(entry.year, path + ' year'), after, cell: cell(entry.cell, path + ' cell'), games: integer(entry.games, path + ' games') }
+  })
+  return { firstPickSide, winByCell, afterResult }
+}
+
+function readPanel(value: unknown, path: string, teams: string[], champions: LeagueChampion[]): Panel {
+  const row = object(value, path)
+  const team = index(row.team, teams.length, path + ' team')
+  const rawCells = object(row.cells, path + ' cells')
+  const cells = Object.fromEntries(CELLS.map(key => {
+    const entry = object(rawCells[key], path + ' cells ' + key)
+    return [key, { games: integer(entry.games, path + ' cells ' + key + ' games'), wins: integer(entry.wins, path + ' cells ' + key + ' wins') }]
+  })) as Panel['cells']
+  const readChampionIndex = (source: unknown, sourcePath: string): number => index(source, champions.length, sourcePath)
+  return {
+    team,
+    league: text(row.league, path + ' league'),
+    year: integer(row.year, path + ' year'),
+    games: integer(row.games, path + ' games'),
+    cells,
+    afterLoss: nonnegativeMap(row.afterLoss, path + ' afterLoss'),
+    afterWin: nonnegativeMap(row.afterWin, path + ' afterWin'),
+    firstPicks: array(row.firstPicks, path + ' firstPicks', (item, itemPath) => {
+      const entry = object(item, itemPath)
+      return { champion: readChampionIndex(entry.champion, itemPath + ' champion'), picks: integer(entry.picks, itemPath + ' picks'), open: integer(entry.open, itemPath + ' open'), games: integer(entry.games, itemPath + ' games') }
+    }),
+    firstBans: array(row.firstBans, path + ' firstBans', (item, itemPath) => {
+      const entry = object(item, itemPath)
+      return { champion: readChampionIndex(entry.champion, itemPath + ' champion'), times: integer(entry.times, itemPath + ' times') }
+    }),
+    record: array(row.record, path + ' record', (item, itemPath) => {
+      const entry = object(item, itemPath)
+      return {
+        champion: readChampionIndex(entry.champion, itemPath + ' champion'),
+        games: integer(entry.games, itemPath + ' games'),
+        picks: integer(entry.picks, itemPath + ' picks'),
+        wins: integer(entry.wins, itemPath + ' wins'),
+        bannedBy: integer(entry.bannedBy, itemPath + ' bannedBy'),
+        bannedAgainst: integer(entry.bannedAgainst, itemPath + ' bannedAgainst'),
+        firstThreeBans: integer(entry.firstThreeBans, itemPath + ' firstThreeBans')
+      }
+    })
+  }
+}
+
+export function parseLeague(value: unknown): League {
+  const root = object(value, 'League data')
+  if (root.version !== 1) invalid('League data version', 'is unsupported')
+  const champions = array(root.champions, 'champions', (item, path) => {
+    const row = object(item, path)
+    const roleGames = object(row.roleGames, path + ' roleGames')
+    return {
+      name: text(row.name, path + ' name'),
+      id: text(row.id, path + ' id'),
+      roles: roles(row.roles, path + ' roles'),
+      games: integer(row.games, path + ' games'),
+      roleGames: Object.fromEntries(ROLES.map(role => [role, integer(roleGames[role], path + ' roleGames ' + role)])) as Record<Role, number>
+    }
+  })
+  const teams = array(root.teams, 'teams', text)
+  const events = array(root.events, 'events', (item, path) => {
+    const row = object(item, path)
+    return { name: text(row.name, path + ' name'), league: text(row.league, path + ' league'), year: integer(row.year, path + ' year'), split: text(row.split, path + ' split') }
+  })
+  const series = array(root.series, 'series', (item, path) => {
+    const row = object(item, path)
+    const event = index(row.e, events.length, path + ' event')
+    if (!Array.isArray(row.t) || row.t.length !== 2) invalid(path + ' teams', 'must contain two team indexes')
+    const teamsInSeries = [index(row.t[0], teams.length, path + ' blue team'), index(row.t[1], teams.length, path + ' red team')] as [number, number]
+    const bo = row.bo
+    if (bo !== 0 && bo !== 1 && bo !== 3 && bo !== 5) invalid(path + ' best of', 'must be 0, 1, 3, or 5')
+    const bestOf = bo as LeagueSeries['bo']
+    return {
+      i: integer(row.i, path + ' index'),
+      e: event,
+      d: text(row.d, path + ' date'),
+      t: teamsInSeries,
+      bo: bestOf,
+      g: array(row.g, path + ' games', (gameValue, gamePath) => {
+        const game = object(gameValue, gamePath)
+        const blue = index(game.b, teams.length, gamePath + ' blue team')
+        const red = index(game.r, teams.length, gamePath + ' red team')
+        const winner = game.w === -1 ? -1 : index(game.w, teams.length, gamePath + ' winner')
+        if (game.f !== 'b' && game.f !== 'r') invalid(gamePath + ' first pick', 'must be blue or red')
+        const firstPick = game.f as 'b' | 'r'
+        return {
+          n: integer(game.n, gamePath + ' number'),
+          p: text(game.p, gamePath + ' patch'),
+          b: blue,
+          r: red,
+          w: winner,
+          f: firstPick,
+          a: (() => {
+            if (!Array.isArray(game.a) || game.a.length !== 20) invalid(gamePath + ' actions', 'must contain exactly 20 actions')
+            return game.a.map((action, actionIndex) => {
+              const actionPath = gamePath + ' action #' + (actionIndex + 1)
+              if (!Array.isArray(action) || action.length !== 3) invalid(actionPath, 'must contain side, kind, and champion index')
+              if (action[0] !== 'b' && action[0] !== 'r') invalid(actionPath + ' side', 'must be blue or red')
+              if (action[1] !== 0 && action[1] !== 1) invalid(actionPath + ' kind', 'must be ban or pick')
+              return { side: action[0], kind: action[1], champion: index(action[2], champions.length, actionPath + ' champion') }
+            })
+          })()
+        }
+      })
+    }
+  })
+  const facts = readFacts(root.facts)
+  const panels = array(root.panels, 'panels', (item, path) => readPanel(item, path, teams, champions))
+  return { champions, teams, events, series, facts, panels }
+}
+
+export function percent(wins: number, games: number): string {
+  return games === 0 ? 'none' : Math.floor(wins / games * 100 + 0.5) + '%'
+}
+
+const zeroCells = (): Record<CellKey, number> => Object.fromEntries(CELLS.map(key => [key, 0])) as Record<CellKey, number>
+
+export function scopes(l: League): Scope[] {
+  const keys = new Map<string, { league: string; year: number }>()
+  for (const row of l.facts.firstPickSide) keys.set(row.league + '|' + row.year, { league: row.league, year: row.year })
+  const result = [...keys.values()].map(({ league, year }) => {
+    const first = l.facts.firstPickSide.find(row => row.league === league && row.year === year)
+    const cells = Object.fromEntries(CELLS.map(cellKey => [cellKey, { games: 0, wins: 0 }])) as Record<CellKey, { games: number; wins: number }>
+    for (const row of l.facts.winByCell) {
+      if (row.league === league && row.year === year) cells[row.cell] = { games: row.games, wins: row.wins }
+    }
+    const after = (kind: 'loss' | 'win') => {
+      const values = zeroCells()
+      for (const row of l.facts.afterResult) if (row.league === league && row.year === year && row.after === kind) values[row.cell] = row.games
+      return CELLS.map(cell => ({ cell, games: values[cell] }))
+    }
+    const firstPickBlue = first?.blue ?? 0
+    const firstPickRed = first?.red ?? 0
+    return {
+      league, year, games: firstPickBlue + firstPickRed, firstPickBlue, firstPickRed,
+      cells: CELLS.map(cell => ({ cell, ...cells[cell] })),
+      afterLoss: after('loss'), afterWin: after('win')
+    }
+  })
+  return result.sort((a, b) => b.year - a.year || a.league.localeCompare(b.league))
+}
+
+export function sideReading(scope: Scope): string {
+  const { league, year, games, firstPickBlue, firstPickRed } = scope
+  if (firstPickBlue === 0 || firstPickRed === 0) {
+    const side = firstPickBlue > 0 ? 'blue' : 'red'
+    return 'In ' + league + ' ' + year + ' the ' + side + ' side had first pick in all ' + games + ' games.'
+  }
+  const side = firstPickBlue > firstPickRed ? 'blue' : 'red'
+  const count = side === 'blue' ? firstPickBlue : firstPickRed
+  const blueGames = scope.cells.filter(row => row.cell.startsWith('blue-')).reduce((sum, row) => sum + row.games, 0)
+  const blueWins = scope.cells.filter(row => row.cell.startsWith('blue-')).reduce((sum, row) => sum + row.wins, 0)
+  return 'In ' + league + ' ' + year + ' the ' + side + ' side had first pick in ' + count + ' of ' + games + ' games. Blue won ' + percent(blueWins, blueGames) + ' of games.'
+}
+
+export function panelTeams(l: League): { team: string; league: string; games: number }[] {
+  return l.panels.map(panel => ({ team: l.teams[panel.team], league: panel.league, games: panel.games }))
+    .sort((a, b) => a.team.localeCompare(b.team) || a.league.localeCompare(b.league))
+}
+
+export function panelFor(l: League, team: string): Panel | null {
+  return l.panels.find(panel => l.teams[panel.team] === team) ?? null
+}
+
+export function rosterFor(l: League): Champion[] {
+  return l.champions.map(champion => ({ id: champion.id, name: champion.name, roles: [...champion.roles], disabled: false }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+function seriesBestOf(series: LeagueSeries): 3 | 5 {
+  if (series.bo === 3 || series.bo === 5) return series.bo
+  if (series.bo === 1) return 3
+  return series.g.length > 3 ? 5 : 3
+}
+
+function entryFor(l: League, series: LeagueSeries, index: number): SeriesEntry {
+  const event = l.events[series.e]
+  const teams: [string, string] = [l.teams[series.t[0]], l.teams[series.t[1]]]
+  const wins = [0, 0]
+  for (const game of series.g) {
+    if (game.w === series.t[0]) wins[0]++
+    if (game.w === series.t[1]) wins[1]++
+  }
+  const winner = wins[0] === wins[1] ? '' : teams[wins[0] > wins[1] ? 0 : 1]
+  return { index, date: series.d, league: event.league, split: event.split, year: event.year, teams, bestOf: seriesBestOf(series), games: series.g.length, score: wins[0] + '-' + wins[1], winner }
+}
+
+export function seriesEntries(l: League, filter: { team?: string; opponent?: string; league?: string; year?: number } = {}): SeriesEntry[] {
+  return l.series.map((series, index) => entryFor(l, series, index)).filter(entry => {
+    if (filter.team && !entry.teams.includes(filter.team)) return false
+    if (filter.opponent && !entry.teams.includes(filter.opponent)) return false
+    if (filter.team && filter.opponent && filter.team === filter.opponent) return false
+    return (!filter.league || entry.league === filter.league) && (filter.year === undefined || entry.year === filter.year)
+  }).sort((a, b) => b.date.localeCompare(a.date) || a.index - b.index)
+}
+
+function historyGame(l: League, game: LeagueGame, gameNumber: number, homeTeam: number): Contract['history'][number] {
+  const homeSide = game.b === homeTeam ? 'b' : 'r'
+  const awaySide = homeSide === 'b' ? 'r' : 'b'
+  const picks = game.a.filter(action => action.kind === 1)
+  const bans = game.a.filter(action => action.kind === 0).map(action => l.champions[action.champion].id)
+  const home = picks.filter(action => action.side === homeSide).map(action => l.champions[action.champion].id)
+  const away = picks.filter(action => action.side === awaySide).map(action => l.champions[action.champion].id)
+  const winner: Team | null = game.w === -1 ? null : game.w === homeTeam ? 'home' : 'away'
+  return { game: gameNumber, winner, home, away, bans }
+}
+
+export function contractFromSeries(l: League, seriesIndex: number, ourTeam: string, upTo?: number): Contract {
+  const series = l.series[seriesIndex]
+  if (!series) throw new Error('Series index is outside the league data.')
+  const homeIndex = series.t.find(index => l.teams[index] === ourTeam)
+  if (homeIndex === undefined) throw new Error('Our team must be one of the teams in the series.')
+  const awayIndex = series.t.find(index => index !== homeIndex) as number
+  const event = l.events[series.e]
+  const bestOf = seriesBestOf(series)
+  const defaultCount = Math.max(0, series.g.length - 1)
+  const requested = upTo === undefined ? defaultCount : Number.isFinite(upTo) ? Math.floor(upTo) : 0
+  const historyCount = Math.min(Math.max(0, requested), series.g.length, bestOf - 1)
+  const history = series.g.slice(0, historyCount).map((game, index) => historyGame(l, game, index + 1, homeIndex))
+  const drafts: GamePlan[] = Array.from({ length: bestOf }, (_, index) => emptyGamePlan(index + 1))
+  if (history.length > 0) {
+    const previous = series.g[history.length - 1]
+    const loser = previous.w === homeIndex ? 'away' : previous.w === awayIndex ? 'home' : null
+    drafts[history.length].holder = loser
+  }
+  return {
+    schemaVersion: 1,
+    title: l.teams[homeIndex] + ' vs ' + l.teams[awayIndex] + ' · ' + event.split + ' ' + event.year,
+    home: l.teams[homeIndex],
+    away: l.teams[awayIndex],
+    bestOf,
+    format: RULES,
+    provenance: 'league',
+    patch: series.g[Math.max(0, historyCount - 1)]?.p ?? series.g[0]?.p ?? '',
+    formatSource: 'League rulebooks 2026: LCS section 2.6.5 and LEC section 6.8.5 (loser of the previous game holds First Selection)',
+    rulesConfirmed: true,
+    roster: rosterFor(l),
+    history,
+    drafts
+  }
+}
+
+function panelRecord(l: League, panel: Panel, championId: string): Panel['record'][number] | undefined {
+  const champion = l.champions.findIndex(row => row.id === championId)
+  return panel.record.find(row => row.champion === champion)
+}
+
+function percentageValue(count: number, total: number): string {
+  return total === 0 ? '0%' : percent(count, total)
+}
+
+export function suggestGrade(l: League, opts: { us: string; them: string; champion: string; used: ReadonlySet<string> }): GradeSuggestion {
+  if (opts.used.has(opts.champion)) return { grade: 1, inputs: [{ label: 'Already used', value: 'Already picked earlier in this series' }], note: 'Already picked earlier in this series' }
+  const us = panelFor(l, opts.us)
+  if (!us) return { grade: 5, inputs: [], note: 'No 2026 games for this team' }
+  const them = panelFor(l, opts.them)
+  const our = panelRecord(l, us, opts.champion)
+  const opponent = them ? panelRecord(l, them, opts.champion) : undefined
+  const ourPicks = our?.picks ?? 0
+  const ourWins = our?.wins ?? 0
+  const opponentPicks = opponent?.picks ?? 0
+  const bans = opponent?.firstThreeBans ?? 0
+  const inputs = [
+    { label: 'Our record', value: our ? our.wins + ' wins in ' + our.picks + ' games' : '0 wins in 0 games' },
+    { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')' },
+    { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')' },
+    { label: 'Opponent plays it', value: opponentPicks + ' picks in ' + (them?.games ?? 0) + ' games (' + percentageValue(opponentPicks, them?.games ?? 0) + ')' }
+  ]
+  let grade = 5
+  if (ourPicks >= 3) {
+    if (ourWins / ourPicks >= 0.6) grade += 2
+    else if (ourWins / ourPicks >= 0.5) grade++
+    else if (ourWins / ourPicks < 0.4) grade--
+  }
+  if (us.games > 0 && ourPicks / us.games >= 0.2) grade++
+  if (them && bans / them.games >= 0.3) grade -= 2
+  else if (them && bans / them.games >= 0.15) grade--
+  if (them && them.games > 0 && opponentPicks / them.games >= 0.25) grade--
+  return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ 2026 pick and ban results.' }
+}
+
+const BAN_PICK_ORDER = 'bbbbbbppppppbbbbpppp'
+const TEAM_ORDER = 'ABABABABBAABBABABAAB'
+
+function previousGame(l: Contract, champion: string): number | undefined {
+  return l.history.find(game => game.home.includes(champion) || game.away.includes(champion))?.game
+}
+
+export function trackerSteps(model: Contract, firstPick: Team, chosen: string[], used: ReadonlySet<string>): TrackerStep[] {
+  const roster = new Map(model.roster.map(champion => [champion.id, champion]))
+  const steps: TrackerStep[] = []
+  for (let position = 0; position < 20; position++) {
+    const team: Team = TEAM_ORDER[position] === 'A' ? firstPick : firstPick === 'home' ? 'away' : 'home'
+    const kind = BAN_PICK_ORDER[position] === 'b' ? 'ban' : 'pick'
+    const champion = chosen[position] ?? null
+    let reason = ''
+    if (champion !== null) {
+      const entry = roster.get(champion)
+      if (!entry || entry.disabled) reason = 'Outside the event pool'
+      else if (used.has(champion)) {
+        const game = previousGame(model, champion)
+        reason = game ? 'Already picked in Game ' + game : 'Already picked earlier in this series'
+      } else {
+        const previous = chosen.slice(0, position).findIndex(value => value === champion)
+        if (previous !== -1) reason = BAN_PICK_ORDER[previous] === 'b' ? 'Banned earlier in this game' : 'Picked earlier in this game'
+      }
+    }
+    steps.push({ position, team, kind, champion, legal: !reason, reason })
+  }
+  return steps
+}
+
+export function leftByRole(model: Contract, used: ReadonlySet<string>, inGame: ReadonlySet<string>): { role: Role; left: number; total: number }[] {
+  return ROLES.map(role => {
+    const eligible = model.roster.filter(champion => !champion.disabled && champion.roles[0] === role)
+    return { role, left: eligible.filter(champion => !used.has(champion.id) && !inGame.has(champion.id)).length, total: eligible.length }
+  })
+}
