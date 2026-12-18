@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -97,7 +98,9 @@ def check():
                 if Path(archive.extract(name, folder)).read_bytes() != data:
                     raise SystemExit("Changed release file " + name)
         print("Verified clean extraction", len(expected), "files", sha(OUTPUT.read_bytes()), flush=True)
-        subprocess.run(["node", "tests/portable.mjs", str(folder)], cwd=ROOT, check=True)
+        environment = os.environ.copy()
+        environment["PATH"] = str(folder) + os.pathsep + environment["PATH"]
+        subprocess.run(["node", "tests/portable.mjs", str(folder)], cwd=ROOT, env=environment, check=True)
 
 
 if __name__ == "__main__":

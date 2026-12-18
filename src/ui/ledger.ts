@@ -1,6 +1,8 @@
 import type { Assessment } from '../domain/contract.js'
 import type { Contract, PlayedGame } from '../domain/model.js'
+import type { League } from '../domain/league.js'
 import { RULES, championName, rosterText } from '../domain/model.js'
+import { panelTeams, seriesEntries } from '../domain/league.js'
 import { championOptions, checked, formMessage, h, selected } from './html.js'
 import { preparedList } from './board.js'
 
@@ -22,16 +24,40 @@ function gameEditor(model: Contract, game: PlayedGame, adding: boolean): string 
     '<button class="outline" type="button" data-action="close-game">Cancel</button></div></form>'
 }
 
-export function historyView(model: Contract, assessment: Assessment, editGame: number | null): string {
+export function historyView(
+  model: Contract,
+  assessment: Assessment,
+  editGame: number | null,
+  league: League | null = null,
+  loader: { team: string; opponent: string; upTo: number } = { team: model.home, opponent: '', upTo: 2 },
+  loaderOpen: boolean = model.history.length === 0
+): string {
   const { series } = assessment
   const openGame = editGame === series.nextGame && !series.clinch
+  const teams = league ? [...new Set(panelTeams(league).map(row => row.team))] : []
+  const ourTeam = teams.includes(loader.team) ? loader.team : teams.includes(model.home) ? model.home : teams[0] ?? ''
+  const opponent = teams.includes(loader.opponent) ? loader.opponent : ''
+  const entries = league && ourTeam ? seriesEntries(league, { team: ourTeam, ...(opponent ? { opponent } : {}) }).slice(0, 12) : []
+  const loaderContent = !league ? '<p>League data did not load. Reload the page.</p>' :
+    '<form class="ledger-form" data-form="series-loader"><div class="fields-grid"><label>Our team<select id="series-our-team" name="team">' +
+    teams.map(team => '<option value="' + h(team) + '"' + selected(team, ourTeam) + '>' + h(team) + '</option>').join('') +
+    '</select></label><label>Opponent<select id="series-opponent" name="opponent"><option value="">Any team</option>' +
+    teams.map(team => '<option value="' + h(team) + '"' + selected(team, opponent) + '>' + h(team) + '</option>').join('') +
+    '</select></label><label>Games already played<input id="series-up-to" name="upTo" type="number" min="0" max="4" step="1" value="' +
+    Math.min(4, Math.max(0, loader.upTo)) + '"></label></div></form>' +
+    (entries.length ? '<table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th><th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
+      entries.map(entry => '<tr><td>' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) + '</td><td>' +
+        h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games + '</td><td><button class="outline" type="button" data-action="load-series" data-index="' +
+        entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
+      '</tbody></table>' : '<p class="muted">No matching series.</p>')
   return '<section class="subhero"><div><div class="small-label">Full Fearless</div><h1 id="main-title">Series ledger</h1>' +
     '<p>Every final pick leaves the pool for both teams. Previous bans expire after that game.</p></div>' +
     (model.provenance === 'practice' ? '<div class="preset-game"><span class="small-label">Replay the practice series</span>' +
       '<div aria-label="Practice game" class="preset-buttons">' + [1, 2, 3, 4, 5, 6].map(game =>
         '<button class="outline" data-action="practice-game" data-game="' + game + '" aria-pressed="' +
         (model.history.length === game - 1) + '">' + (game === 6 ? 'Final' : 'Game ' + game) + '</button>').join('') + '</div></div>' : '') +
-    '</section><div class="ledger-layout"><section class="workspace-panel"><div class="section-head"><div><h2>Completed games</h2><p>' +
+    '</section><details class="table-details" id="loader"' + (loaderOpen ? ' open' : '') + '><summary>Load a real series</summary>' +
+    loaderContent + '</details><div class="ledger-layout"><section class="workspace-panel"><div class="section-head"><div><h2>Completed games</h2><p>' +
     h(model.home) + ' ' + series.wins.home + '–' + series.wins.away + ' ' + h(model.away) + '</p></div>' +
     (!series.clinch && series.nextGame <= model.bestOf ? '<button class="accent" data-action="add-game">Record Game ' + series.nextGame + '</button>' : '') +
     '</div>' + formMessage(series.errors) + (!model.history.length ? '<p class="muted">No games have been recorded.</p>' : '') +

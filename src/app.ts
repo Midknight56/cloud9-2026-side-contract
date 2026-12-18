@@ -3,6 +3,8 @@ import { CELLS, CELL_LABEL, MAX_IMPORT_BYTES, RULES, parseContract, parseRoster 
 import { assess, editableDraft, invalidateEditedReviews } from './domain/contract.js'
 import type { Assessment } from './domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from './domain/fixtures.js'
+import { contractFromSeries, defaultContract, panelTeams, parseLeague, starterPlan } from './domain/league.js'
+import type { League } from './domain/league.js'
 import { reviewCell } from './domain/openers.js'
 import type { Right } from './domain/selection.js'
 import { RIGHTS } from './domain/selection.js'
@@ -24,6 +26,15 @@ const modalBody = document.querySelector<HTMLElement>('#modal-body')!
 const status = document.querySelector<HTMLElement>('#status')!
 const storage = document.querySelector<HTMLElement>('#storage-status')!
 
+let league: League | null = null
+try {
+  const response = await fetch('./league.json', { cache: 'no-store' })
+  if (!response.ok) throw new Error('League data is unavailable.')
+  league = parseLeague(await response.json())
+} catch {
+  league = null
+}
+
 interface PlanState {
   model: Contract
   baseline: Contract | null
@@ -38,6 +49,10 @@ const initial = readStorage()
 let model = initial.model
 let baseline = initial.baseline
 let swapBefore = initial.swapBefore
+let loaderTeam = model.home
+let loaderOpponent = ''
+let loaderUpTo = 2
+let loaderOpen = model.history.length === 0
 let value: Assessment = assess(model)
 let view: View = 'board'
 let mode: DialogMode | null = null
@@ -53,7 +68,7 @@ function suggestedRight(assessment: Assessment): Right {
 }
 
 function readStorage(): PlanState {
-  const fresh = () => ({ model: practiceContract(), baseline: null, swapBefore: null })
+  const fresh = () => ({ model: league ? defaultContract(league) : practiceContract(), baseline: null, swapBefore: null })
   try {
     localCopy = localStorage.getItem(STORAGE_KEY)
   } catch {
@@ -86,7 +101,7 @@ function readStorage(): PlanState {
       swapBefore
     }
   } catch {
-    storageNote = 'Local save could not be read · practice plan loaded'
+    storageNote = 'Local save could not be read · ' + (league ? 'League plan loaded' : 'Practice plan loaded')
     return fresh()
   }
 }
@@ -155,7 +170,7 @@ function refresh(focusId?: string): void {
     }
     if (value.decision && !mode) lastReviewed = value
   } else if (view === 'history') {
-    main.innerHTML = historyView(model, value, editGame)
+    main.innerHTML = historyView(model, value, editGame, league, { team: loaderTeam, opponent: loaderOpponent, upTo: loaderUpTo }, loaderOpen)
   } else if (view === 'setup') {
     main.innerHTML = setupView(model)
   } else {
@@ -198,6 +213,8 @@ function replace(next: Contract, notice: string, nextView: View = 'board'): void
   rememberUndo()
   closeDialog()
   model = next
+  loaderTeam = next.home
+  loaderOpen = next.history.length === 0
   baseline = null
   swapBefore = null
   value = assess(model)
@@ -272,6 +289,7 @@ function renderDialog(): void {
     modalBody.innerHTML = '<p>Plan files include the ledger, champion roles, coach grades and projection reviews.</p>' +
       '<div class="file-actions"><button class="accent" data-action="save-plan">Save plan JSON</button>' +
       '<label>Open a plan JSON file<input id="plan-upload" type="file" accept=".json,application/json"></label>' +
+      '<button class="outline" data-action="open-loader">Load a real series</button>' +
       '<button class="outline" data-action="load-practice">Load Game 3 practice</button>' +
       '<button class="outline" data-action="create-blank">Start a blank plan</button>' +
       '<button class="outline danger" data-action="clear-plan">Clear local draft</button></div>'
@@ -358,7 +376,7 @@ function changeActiveEditor(editing: 'scenario' | 'card' | null, id = ''): void 
 }
 
 function takeAction(button: HTMLElement): void {
-  const { action, team, game, cell, id } = button.dataset
+  const { action, team, game, cell, id, index } = button.dataset
   switch (action) {
     case 'view':
       if (VIEWS.includes(button.dataset.view as View)) show(button.dataset.view as View)
@@ -480,6 +498,11 @@ function takeAction(button: HTMLElement): void {
     case 'files':
       openDialog('files', button)
       break
+    case 'open-loader':
+      closeDialog()
+      loaderOpen = true
+      show('history')
+      break
     case 'clear-plan':
       openDialog('clear', button)
       break
@@ -491,6 +514,19 @@ function takeAction(button: HTMLElement): void {
       break
     case 'load-practice':
       replace(practiceContract(), 'Game 3 practice loaded.')
+      break
+    case 'load-series':
+      if (!league) break
+      {
+        const seriesIndex = Number(index)
+        const series = league.series[seriesIndex]
+        if (!series) throw new Error('That series is no longer available.')
+        const teams = [...new Set(panelTeams(league).map(row => row.team))]
+        if (!teams.includes(loaderTeam)) loaderTeam = teams.includes(model.home) ? model.home : teams[0] ?? ''
+        const upTo = Math.min(4, Math.max(0, Math.floor(loaderUpTo)), Math.max(0, series.g.length - 1))
+        replace(starterPlan(league, contractFromSeries(league, seriesIndex, loaderTeam, upTo)),
+          'Series loaded. Review the openings and confirm them.')
+      }
       break
     case 'create-blank':
       replace(blankContract(), 'Blank plan ready. Enter your event and champion pool.', 'setup')
@@ -631,6 +667,19 @@ document.addEventListener('submit', event => {
 
 document.addEventListener('change', event => {
   const input = event.target
+  if (input instanceof HTMLElement) {
+    const form = input.closest<HTMLFormElement>('form[data-form="series-loader"]')
+    if (form) {
+      const data = new FormData(form)
+      loaderTeam = String(data.get('team') ?? '')
+      loaderOpponent = String(data.get('opponent') ?? '')
+      const upTo = Number(data.get('upTo'))
+      loaderUpTo = Number.isFinite(upTo) ? Math.min(4, Math.max(0, Math.floor(upTo))) : 2
+      loaderOpen = true
+      refresh(input.id)
+      return
+    }
+  }
   if (!(input instanceof HTMLInputElement) || !['plan-upload', 'roster-upload'].includes(input.id) || !input.files?.length) return
   const file = input.files[0]
   input.value = ''
@@ -646,6 +695,11 @@ document.addEventListener('change', event => {
     }
   }).catch(error => announce(error instanceof Error ? error.message : 'Import failed.', true))
 })
+
+document.addEventListener('toggle', event => {
+  const details = event.target
+  if (details instanceof HTMLDetailsElement && details.id === 'loader') loaderOpen = details.open
+}, true)
 
 modal.addEventListener('cancel', event => {
   event.preventDefault()

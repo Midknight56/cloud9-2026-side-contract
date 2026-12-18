@@ -10,6 +10,7 @@
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:league": "npm run build && node --test tests/league.test.mjs",
+    "test:starter": "npm run build && node --test tests/starter.test.mjs",
     "test:browser": "npm run build && node tests/browser-check.mjs",
     "test:prepare": "python -m unittest discover -s prepare/tests -t .",
     "start": "node scripts/serve.mjs",

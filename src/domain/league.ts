@@ -1,5 +1,6 @@
 import { CELLS, ROLES, RULES, emptyGamePlan } from './model.js'
-import type { CellKey, Champion, Contract, GamePlan, Role, Team } from './model.js'
+import type { Card, CellKey, Champion, Contract, GamePlan, Role, Scenario, Team } from './model.js'
+import { replaySeries } from './series.js'
 
 export interface LeagueChampion {
   name: string
@@ -454,6 +455,120 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
   else if (them && bans / them.games >= 0.15) grade--
   if (them && them.games > 0 && opponentPicks / them.games >= 0.25) grade--
   return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ 2026 pick and ban results.' }
+}
+
+export function starterPlan(l: League, contract: Contract): Contract {
+  const result = structuredClone(contract)
+  const series = replaySeries(result)
+  if (series.clinch || series.nextGame > result.bestOf) return result
+
+  const us = result.home
+  const them = result.away
+  const ourPanel = panelFor(l, us)
+  const opponentPanel = panelFor(l, them)
+  const used = new Set(series.used.keys())
+  const eligible = new Set(result.roster.filter(champion => !champion.disabled && !used.has(champion.id)).map(champion => champion.id))
+  const rosterById = new Map(result.roster.map(champion => [champion.id, champion]))
+  const panelChampion = (index: number) => l.champions[index]
+  const opponentRecords = (opponentPanel?.record ?? []).slice().sort((a, b) => b.picks - a.picks)
+  const opponentBans = (opponentPanel?.firstBans ?? []).slice().sort((a, b) => b.times - a.times)
+  const usualBans: string[] = []
+  const addBan = (champion: string) => {
+    if (eligible.has(champion) && !usualBans.includes(champion) && usualBans.length < 6) usualBans.push(champion)
+  }
+  opponentBans.forEach(row => addBan(panelChampion(row.champion).id))
+  opponentRecords.forEach(row => addBan(panelChampion(row.champion).id))
+  result.roster.forEach(champion => addBan(champion.id))
+
+  const ownRecords = (ourPanel?.record ?? []).slice().sort((a, b) =>
+    b.picks - a.picks || b.wins - a.wins || panelChampion(a.champion).name.localeCompare(panelChampion(b.champion).name))
+  const squeezeBans = [...usualBans]
+  if (ourPanel) {
+    const ownBan = ownRecords.map(row => panelChampion(row.champion).id)
+      .find(champion => eligible.has(champion) && !squeezeBans.includes(champion))
+    if (ownBan && squeezeBans.length === 6) squeezeBans[5] = ownBan
+  } else {
+    const fallbackBan = result.roster.find(champion => eligible.has(champion.id) && !squeezeBans.includes(champion.id))
+    if (fallbackBan && squeezeBans.length === 6) squeezeBans[5] = fallbackBan.id
+  }
+
+  const firstPicks = (opponentPanel?.firstPicks ?? []).slice().sort((a, b) => b.picks - a.picks)
+  const mostPicked = opponentRecords
+  const openerFor = (bans: string[]) => {
+    const banned = new Set(bans)
+    const firstPick = firstPicks.map(row => panelChampion(row.champion).id)
+      .find(champion => eligible.has(champion) && !banned.has(champion))
+    if (firstPick) return firstPick
+    const recordPick = mostPicked.map(row => panelChampion(row.champion).id)
+      .find(champion => eligible.has(champion) && !banned.has(champion))
+    if (recordPick) return recordPick
+    return result.roster.find(champion => eligible.has(champion.id) && !banned.has(champion.id))?.id ?? ''
+  }
+
+  const rankedIds = ownRecords.map(row => panelChampion(row.champion).id).filter(champion => eligible.has(champion))
+  const ranked = rankedIds.map(id => rosterById.get(id)!).filter((champion, index) => rankedIds.indexOf(champion.id) === index)
+  for (const champion of result.roster) {
+    if (eligible.has(champion.id) && !ranked.some(candidate => candidate.id === champion.id)) ranked.push(champion)
+  }
+  const statsFor = (champion: Champion) => ourPanel?.record.find(row => panelChampion(row.champion).id === champion.id)
+  const rationaleFor = (champion: Champion) => {
+    const stats = statsFor(champion)
+    return stats?.picks
+      ? stats.picks + ' picks and ' + stats.wins + ' wins for ' + us + ' in 2026'
+      : 'No 2026 games for ' + us + ' with this champion yet'
+  }
+  const makeCard = (id: string, champions: Champion[]): Card => ({
+    id,
+    name: champions.map(champion => champion.name).join(' + '),
+    rationale: champions.map(rationaleFor).join('. ').slice(0, 240),
+    grade: Math.min(...champions.map(champion => suggestGrade(l, { us, them, champion: champion.id, used }).grade)),
+    picks: champions.map(champion => ({ champion: champion.id, role: champion.roles[0] }))
+  })
+
+  const game = result.drafts.find(draft => draft.game === series.nextGame) ?? emptyGamePlan(series.nextGame)
+  if (!result.drafts.includes(game)) result.drafts.push(game)
+  for (const key of CELLS) {
+    const second = key.endsWith('second')
+    const scenarios: Scenario[] = [
+      { id: 'usual', name: 'Their usual bans', bans: [...usualBans], opponentOpener: '' },
+      { id: 'squeeze', name: 'Squeeze on our best', bans: [...squeezeBans], opponentOpener: '' }
+    ]
+    if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
+
+    const picks: Champion[][] = []
+    if (!second) {
+      ranked.slice(0, 3).forEach(champion => picks.push([champion]))
+    } else {
+      // Pairs share no champion, so one ban cannot remove every card.
+      const taken = new Set<string>()
+      for (const first of ranked) {
+        if (picks.length === 3) break
+        if (taken.has(first.id)) continue
+        const mate = ranked.find(candidate => candidate.id !== first.id && !taken.has(candidate.id) &&
+          candidate.roles[0] !== first.roles[0])
+        if (!mate) continue
+        taken.add(first.id)
+        taken.add(mate.id)
+        picks.push([first, mate])
+      }
+    }
+    game.cells[key] = {
+      scenarios,
+      cards: picks.map((champions, index) => makeCard('c' + (index + 1), champions)),
+      review: null
+    }
+  }
+  return result
+}
+
+export function defaultContract(l: League): Contract {
+  const cloud9 = seriesEntries(l, { team: 'Cloud9 Kia' }).find(entry => entry.games >= 3)
+  if (cloud9) return starterPlan(l, contractFromSeries(l, cloud9.index, 'Cloud9 Kia', 2))
+
+  const team = panelTeams(l).sort((a, b) => b.games - a.games || a.team.localeCompare(b.team))[0]?.team
+  const fallback = team ? seriesEntries(l, { team }).find(entry => entry.games >= 3) : undefined
+  if (!team || !fallback) throw new Error('League data has no series with at least three games.')
+  return starterPlan(l, contractFromSeries(l, fallback.index, team, 2))
 }
 
 const BAN_PICK_ORDER = 'bbbbbbppppppbbbbpppp'

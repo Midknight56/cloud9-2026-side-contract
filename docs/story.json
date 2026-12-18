@@ -1,0 +1,20 @@
+{
+  "status": "draft",
+  "kind": "public source",
+  "note": "This draft uses a public account from the league itself.",
+  "who": "A League of Legends coach or analyst who prepares a best of three or best of five series, such as the Cloud9 coaching staff.",
+  "problem": "From 2026 the team that lost the previous game holds First Selection. It picks the side or the pick order, and the other team takes what is left. A coach has to know, before the draft, what to open with in each of the four cases.",
+  "why_it_matters": "In the 2026 data the red side had the first pick in 139 of 205 LCS games, and blue won 59% of them. The side and the pick order are now a choice made under pressure, and a wrong choice can leave a team with no prepared opening.",
+  "true_story": "Riot's Competitive Operations team wrote that it found large differences in side win rates, and that it chose a fix that gives teams agency instead of strengthening one side. First Selection is that fix.",
+  "source": {
+    "title": "LoL Esports season start 2026",
+    "url": "https://lolesports.com/en-US/news/season-start-2026-lol-esports",
+    "quote": "One standout finding was the variance in side win rates.",
+    "read_on": "2026-12-18"
+  },
+  "rule_text": {
+    "file": "docs/RULES-SOURCE.md",
+    "summary": "In Game 2 and later, the team that lost the previous game holds the right (LCS rulebook 2.6.5, LEC rulebook 6.8.5)."
+  },
+  "outside_answer": "docs/OUTSIDE-CHECK.md: 10 of 10 games match the public Leaguepedia record."
+}

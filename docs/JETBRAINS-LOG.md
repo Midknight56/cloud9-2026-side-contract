@@ -7,3 +7,5 @@
 | 2026-12-18 12:06 | Junie task (Junie Lite) | sc-02-records | task/02-domain | finished | 7.2 |
 | 2026-12-18 12:15 | Junie task (Junie Lite) | sc-03-league | task/03-league | finished | 6 |
 | 2026-12-18 12:16 | Junie review (Junie Lite) | sc-03-review | task/03-league | finished | 0.3 |
+| 2026-12-18 12:30 | Junie task (Junie Lite) | sc-04-starter | task/04-starter | finished | 12.8 |
+| 2026-12-18 12:40 | Junie review (Junie Lite) | sc-04-review | task/04-starter | finished | 4.1 |
