@@ -201,6 +201,7 @@ def _assemble(series, data_dir):
                 "e": event_index[series_item["event"]],
                 "d": series_item["date"],
                 "t": participants,
+                "bo": series_item.get("bo") or 0,
                 "g": output_games,
             }
         )

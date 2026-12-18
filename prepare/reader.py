@@ -184,6 +184,32 @@ def _valid_sides(teams):
     )
 
 
+def read_format(path):
+    """Series length from the first `tournament-started-series` event ("best-of-5" gives 5), or None."""
+    with Path(path).open("rb") as compressed_file:
+        with zstandard.ZstdDecompressor().stream_reader(compressed_file) as reader:
+            pending = b""
+            lines = 0
+            while True:
+                chunk = reader.read(1024 * 256)
+                if not chunk:
+                    return None
+                pending += chunk
+                while b"\n" in pending:
+                    raw, pending = pending.split(b"\n", 1)
+                    lines += 1
+                    if lines > 200:  # the event comes at the start of the feed
+                        return None
+                    if b"tournament-started-series" not in raw:
+                        continue
+                    for event in orjson.loads(raw).get("events", []):
+                        if _event_type(event) == "tournament-started-series":
+                            text = str(((event.get("target") or {}).get("state") or {}).get("format") or "")
+                            digits = text.rsplit("-", 1)[-1]
+                            if text.startswith("best-of-") and digits.isdigit():
+                                return int(digits)
+
+
 def read_feed(path):
     """Read and validate one compressed series feed, returning its games and drop counts."""
     sessions, dropped = _read_sessions(path)
@@ -249,6 +275,7 @@ def _series_feed_task(task):
             "event": row["event"],
             "date": _scheduled_date(row["scheduled_start"]),
             "games": records,
+            "bo": read_format(feed_path),
         },
         report,
     )
