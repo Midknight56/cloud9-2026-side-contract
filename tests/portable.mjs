@@ -6,7 +6,6 @@ import { readFile, writeFile, rename } from 'node:fs/promises'
 import { resolve, dirname, basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
-import { checkArtwork } from './artwork.mjs'
 
 const root = resolve(process.argv[2])
 assert.equal(dirname(root), resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version))
@@ -30,7 +29,8 @@ try {
   assert.ok(start[0].toString().includes(url))
   assert.equal((await fetch(url + 'runtime/node.exe')).status, 404)
   assert.equal((await fetch(url + 'scripts/serve.mjs')).status, 404)
-  assert.match((await fetch(url + 'hinge.svg')).headers.get('content-type'), /image\/svg\+xml/)
+  assert.match((await fetch(url + 'archivo-900.woff2')).headers.get('content-type'), /font\/woff2/)
+  assert.match((await fetch(url + 'c-ahri.webp')).headers.get('content-type'), /image\/webp/)
   const favicon = await fetch(url + 'favicon.ico')
   assert.equal(favicon.status, 200)
   assert.equal(favicon.headers.get('content-type'), 'image/x-icon')
@@ -64,7 +64,6 @@ try {
   }
   assert.equal(await page.locator('.tracker-step.done').count(), 6)
   await page.locator('#nav [data-view="board"]').click()
-  await checkArtwork(page)
   assert.match(await page.locator('.series-score').textContent(), /Cloud9 Kia/u)
   assert.equal(await title.textContent(), 'Review the openings')
   await page.locator('#files').click()
@@ -162,29 +161,30 @@ try {
   await page.reload()
   assert.equal(await title.textContent(), 'Play the reply')
   await context.setOffline(false)
-  // A new revision with missing optional artwork can still replace the old cache.
-  await rename(resolve(root, 'dist/hinge.svg'), resolve(root, 'spare.svg'))
+  // A new revision with a missing optional champion picture can still replace the old cache.
+  await rename(resolve(root, 'dist/c-ahri.webp'), resolve(root, 'spare.webp'))
   await writeFile(worker, released.replace(buildId, 'without-art'))
   assert.equal(await update(), 'activated')
   await context.setOffline(true)
   await page.reload()
   assert.equal(await title.textContent(), 'Play the reply')
-  await checkArtwork(page, 'missing')
+  assert.equal(await page.evaluate(async () => Boolean(await caches.match('./c-ahri.webp'))), false, 'the missing picture is not cached')
+  assert.equal(await page.evaluate(async () => Boolean(await caches.match('./c-aatrox.webp'))), true, 'the other pictures are cached')
   const keys = await page.evaluate(() => caches.keys())
   assert.equal(keys.length, 1)
   assert.ok(keys[0].endsWith('without-art'))
   await context.setOffline(false)
-  await rename(resolve(root, 'spare.svg'), resolve(root, 'dist/hinge.svg'))
+  await rename(resolve(root, 'spare.webp'), resolve(root, 'dist/c-ahri.webp'))
   await writeFile(worker, released)
   assert.equal(await update(), 'activated')
   await context.setOffline(true)
   await page.reload()
-  await checkArtwork(page)
+  assert.equal(await page.evaluate(async () => Boolean(await caches.match('./c-ahri.webp'))), true, 'the restored picture is cached again')
   assert.equal(await page.locator('#holder-away').getAttribute('aria-pressed'), 'true')
   await page.locator('#nav button[data-view="sheet"]').click()
   assert.deepEqual(await page.locator('.handout-branches tbody tr td:last-child strong').allTextContents(), ['8', '9', '6', '9'])
   assert.deepEqual(failures, [])
-  console.log('PASS Windows launcher, 30 Undo steps, file limits, pending setup, standalone handout, installed and interrupted updates, optional art, offline holder, opponent branches', browser.version(), buildId)
+  console.log('PASS Windows launcher, 30 Undo steps, file limits, pending setup, standalone handout, installed and interrupted updates, optional champion pictures, offline holder, opponent branches', browser.version(), buildId)
 } finally {
   child.stdin.end()
   if (browser) await browser.close()

@@ -12,7 +12,8 @@ const model = defaultContract(league)
 
 test('league view presents the 2026 First Selection facts', () => {
   const view = leagueView(league, model)
-  assert.match(view, /In LCS 2026 the red side had first pick in 139 of 205 games\. Blue won 59% of games\./u)
+  const text = view.replace(/<[^>]+>/gu, '') // the numbers in the headline are wrapped for emphasis in 0.5.0
+  assert.match(text, /In LCS 2026 the red side had first pick in 139 of 205 games\. Blue won 59% of games\./u)
   for (const value of ['66', '139', '40 of 66', '80 of 139']) assert.ok(view.includes(value), value)
   assert.doesNotMatch(view, /invented|practice|sample|demo|simulated/iu)
 })
@@ -94,4 +95,43 @@ test('tracker view renders twenty steps, first pick controls, and invalid duplic
   const duplicate = model.roster.find(champion => !champion.disabled).id
   const invalid = trackerView(model, assess(model), { firstPick: 'home', chosen: [duplicate, duplicate] })
   assert.match(invalid, /Banned earlier in this game/u)
+})
+test('League opens as a Versus split: first picks by side, win rates, the loser bar and the opponent portraits', () => {
+  const view = leagueView(league, model)
+  assert.match(view, /<section class="versus"/u)
+  assert.match(view, /data-count="66"/u)
+  assert.match(view, /data-count="139"/u)
+  assert.match(view, /games of 205/u)
+  assert.ok(view.includes('Won 40 · 61%'), 'blue with first pick won 40 of 66')
+  assert.ok(view.includes('Won 59 · 42%'), 'red with first pick won 59 of 139')
+  assert.match(view, /class="side-chart"/u)
+  for (const value of ['61%', '55%', '58%', '46%', '42%', '54%', '39%', '45%']) assert.ok(view.includes(value), value)
+  assert.match(view, /class="loss-bar"/u)
+  for (const value of ['>80<', '>34<', '>9<', '>7<']) assert.ok(view.includes(value), value)
+  assert.match(view, /After a loss the team was red with first pick in 80 of 130 next games\. It won 31 of them\./u)
+  assert.match(view, /<img class="champ[^"]*" src="\.\/c-[a-z0-9-]+\.webp"/u)
+  assert.doesNotMatch(view, /invented|practice|sample|demo|simulated/iu)
+})
+
+test('the League view still works when the facts are small', () => {
+  const tiny = { champions: [], teams: [], events: [], series: [], facts: { firstPickSide: [{ league: 'Test League', year: 2026, blue: 3, red: 1 }], winByCell: [], afterResult: [] }, panels: [] }
+  const view = leagueView(tiny, { home: 'Test Team', away: 'Nobody' })
+  assert.match(view, /data-count="3"/u)
+  assert.doesNotMatch(view, /<img/u)
+})
+
+test('opponent lists carry a champion portrait on every row', () => {
+  const view = opponentView(league, model, 'Team Liquid Alienware')
+  const rows = view.match(/<li class="champ-row">/gu) ?? []
+  assert.ok(rows.length >= 8, 'first picks and bans show portraits')
+  assert.match(view, /src="\.\/c-orianna\.webp"/u)
+})
+
+test('every champion in the data has its bundled portrait file', () => {
+  for (const champion of source.champions) {
+    const file = new URL('../public/c-' + champion.id + '.webp', import.meta.url)
+    const bytes = readFileSync(file)
+    assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF', champion.id)
+    assert.ok(bytes.length < 9000, champion.id + ' stays small')
+  }
 })

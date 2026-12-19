@@ -13,7 +13,7 @@ import { RIGHTS } from './domain/selection.js'
 import { boardView } from './ui/board.js'
 import type { PanelRoute } from './ui/drawer.js'
 import { panelView } from './ui/drawer.js'
-import { grade, h, itemId } from './ui/html.js'
+import { grade, h, itemId, setIcons } from './ui/html.js'
 import { historyView, setupView } from './ui/ledger.js'
 import { leagueView, opponentView } from './ui/league.js'
 import { handoutView } from './ui/sheet.js'
@@ -37,6 +37,23 @@ try {
   if (response.ok) league = parseLeague(await response.json())
 } catch {
   league = null
+}
+if (league) setIcons(league.champions.map(champion => champion.id))
+
+let counted = false
+function countUp(): void {
+  if (counted) return
+  counted = true
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const targets = [...main.querySelectorAll<HTMLElement>('[data-count]')]
+  const start = performance.now()
+  const tick = (now: number) => {
+    const k = Math.min(1, (now - start) / 900)
+    for (const el of targets) el.textContent = String(Math.round(Number(el.dataset.count) * (1 - (1 - k) ** 3)))
+    if (k < 1) requestAnimationFrame(tick)
+  }
+  for (const el of targets) el.textContent = '0'
+  requestAnimationFrame(tick)
 }
 
 interface PlanState {
@@ -180,6 +197,7 @@ function refresh(focusId?: string): void {
     if (value.decision && !mode) lastReviewed = value
   } else if (view === 'league') {
     main.innerHTML = league ? leagueView(league, model) : '<section class="workspace-panel"><h1 id="main-title">League data unavailable</h1></section>'
+    countUp()
   } else if (view === 'opponent') {
     main.innerHTML = league ? opponentView(league, model, opponentTeam) :
       '<section class="workspace-panel"><h1 id="main-title">League data unavailable</h1></section>'

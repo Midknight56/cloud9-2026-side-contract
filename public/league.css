@@ -1,15 +1,15 @@
 @layer league {
   :root {
     color-scheme: dark;
-    --bg: #172C22;
-    --paper: #21392B;
-    --deep: #102018;
-    --raised: #304C38;
-    --ink: #F1F8D0;
-    --quiet: #bdcba4;
-    --accent: #C3ED4C;
-    --accent-ink: #17210e;
-    --line: #4d6649;
+    --bg: #090e2a;
+    --paper: #101845;
+    --deep: #060a20;
+    --raised: #19246a;
+    --ink: #eef2ff;
+    --quiet: #aab5ea;
+    --accent: #ffc84a;
+    --accent-ink: #241900;
+    --line: #2a3a86;
     --display: Rockwell, "Roboto Slab", Georgia, serif;
   }
   body { background: var(--bg); color: var(--ink); }

@@ -2,7 +2,7 @@ import type { Assessment } from '../domain/contract.js'
 import { leftByRole, trackerSteps } from '../domain/league.js'
 import type { Contract, Team } from '../domain/model.js'
 import { championName } from '../domain/model.js'
-import { h } from './html.js'
+import { h, portraitById } from './html.js'
 
 export interface TrackerState {
   firstPick: Team
@@ -28,7 +28,7 @@ function trackerStepRows(model: Contract, value: Assessment, state: TrackerState
     return '<li class="tracker-step' + (done ? ' done' : '') + (step.legal ? '' : ' invalid') + '"><div class="tracker-step-head">' +
       '<span class="tracker-position">' + (step.position + 1) + ' of 20</span><strong>' + h(model[step.team]) +
       '</strong><span class="tracker-kind">' + (step.kind === 'ban' ? 'Ban' : 'Pick') + '</span></div>' +
-      (done ? '<p class="tracker-champion">' + h(championName(model, step.champion!)) + '</p>' + (lastDone
+      (done ? '<p class="tracker-champion"><span class="champ-line">' + portraitById(step.champion!, step.team === 'home' ? 'blue' : 'red', 36) + h(championName(model, step.champion!)) + '</span></p>' + (lastDone
         ? '<button class="outline" type="button" data-action="undo-tracker">Undo last</button>' : '') : '') +
       (isNext ? '<label>Choose a champion<select id="tracker-step-select-' + step.position + '" data-tracker-step="' +
         step.position + '">' + choices(model, value, state) + '</select></label>' : '') +

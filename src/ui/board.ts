@@ -5,7 +5,7 @@ import type { CellKey, Contract } from '../domain/model.js'
 import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
 import type { Choice, Right } from '../domain/selection.js'
 import { RIGHT_LABEL } from '../domain/selection.js'
-import { cellName, formMessage, grade, h } from './html.js'
+import { cellName, formMessage, grade, h, portraitById } from './html.js'
 
 export function outcomeTitle(assessment: Assessment): string {
   const { series, draft, decision, rulesReady } = assessment
@@ -136,6 +136,11 @@ function replyBar(model: Contract, assessment: Assessment, right: Right): string
     }).join('') + '</div></div>'
 }
 
+function openingIds(assessment: Assessment, key: CellKey): string[] {
+  const first = replyScenarios(assessment.cells[key])[0]
+  return first ? [...new Set(first.best.flatMap(({ card }) => card.picks.map(pick => pick.champion)))].slice(0, 3) : []
+}
+
 function card(model: Contract, assessment: Assessment, key: CellKey, right: Right): string {
   const cell = assessment.cells[key]
   const choice = inspectedChoice(assessment, right)
@@ -152,8 +157,9 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
     replyStatus + '</span></span>' +
     '<span class="panel-middle"><span>' + (order === 'first' ? 'First pick' : 'Second pick') +
     '</span><strong class="panel-grade">' + grade(cell.grade) + '<small>/9</small></strong></span>' +
-    '<span class="panel-bottom"><span>' + h(opening || (cell.grade === 0 ? 'No prepared response' : cell.scenarios.length + ' projected scenarios')) +
-    '</span><span class="arrow" aria-hidden="true">↗</span></span></button>'
+    '<span class="panel-bottom"><span class="opening-line">' + openingIds(assessment, key).map(id => portraitById(id, 'gold', 34)).join('') + '<span>' +
+    h(opening || (cell.grade === 0 ? 'No prepared response' : cell.scenarios.length + ' projected scenarios')) +
+    '</span></span><span class="arrow" aria-hidden="true">↗</span></span></button>'
 }
 
 export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, offerSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
@@ -164,7 +170,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
   const gameLabel = series.clinch ? 'Series complete' : 'Game ' + series.nextGame + ' / ' + model.bestOf
   return '<section class="hero"><div><div class="case-line"><span class="case-badge">' +
     (model.provenance === 'practice' ? 'Invented practice series' : 'Local coaching plan') + '</span><span>' + h(model.title || 'Untitled series') +
-    '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the strongest reply the opponent can leave you.</p></div><span class="hinge" aria-hidden="true"></span>' +
+    '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the strongest reply the opponent can leave you.</p></div>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
     '</span></span><span>' + series.eligible.length + ' eligible <i>·</i> ' + series.used.size + ' Fearless exclusions</span></div></section>' +

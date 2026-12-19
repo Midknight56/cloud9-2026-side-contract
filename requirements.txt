@@ -1,2 +1,4 @@
 orjson==3.13.0
 zstandard==0.26.0
+# Pillow is only for tools/bundle_icons.py (resizing the champion pictures)
+Pillow==12.3.0
