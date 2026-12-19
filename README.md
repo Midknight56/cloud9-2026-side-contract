@@ -26,7 +26,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:4173/. Stop the server with Ctrl+C. The Windows package is built with `npm run portable` and checked with `npm run test:portable`. Extract `side-contract-0.4.1-portable.zip` and run `run.cmd`. No network is needed.
+Open http://127.0.0.1:4173/. Stop the server with Ctrl+C. The Windows package is built with `npm run portable` and checked with `npm run test:portable`. Extract `side-contract-0.5.0-portable.zip` and run `run.cmd`. No network is needed.
 
 ## Data
 

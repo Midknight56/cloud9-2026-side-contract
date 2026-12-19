@@ -25,7 +25,7 @@ GUIDE = """Side Contract for Windows x64
 5. No network is needed. Stop the local server with Ctrl+C in the console.
 
 The server binds to loopback. Keep local plans out of the app folder.
-See LICENSE, THIRD_PARTY_NOTICES.md and runtime/LICENSE for distribution terms.
+See LICENSE, THIRD_PARTY_NOTICES.md, FONT-LICENSE.txt and runtime/LICENSE for distribution terms.
 """
 LAUNCHER = r"""@echo off
 setlocal
@@ -56,10 +56,10 @@ def files():
     for name in [*build["assets"], "build.json", "sw.js"]:
         path = (DIST / name).resolve()
         if (path.relative_to(DIST).as_posix() != name or path.suffix not in
-                {".js", ".json", ".css", ".html", ".svg", ".ico"}):
+                {".js", ".json", ".css", ".html", ".svg", ".ico", ".webp", ".woff2"}):
             raise SystemExit("Unexpected build asset")
         items["dist/" + name] = path.read_bytes()
-    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "scripts/serve.mjs"):
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "FONT-LICENSE.txt", "scripts/serve.mjs"):
         items[name] = (ROOT / name).read_bytes()
     items["runtime/node.exe"] = runtime.read_bytes()
     items["runtime/LICENSE"] = runtime.with_name("LICENSE").read_bytes()

@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
-const output = resolve('docs/evidence/0.4.1')
+const output = resolve('docs/evidence/0.5.0')
 const headline = 'In LCS 2026 the red side had first pick in 139 of 205 games. Blue won 59% of games.'
 await mkdir(output, { recursive: true })
 
@@ -44,7 +44,7 @@ try {
   verify(started[0].toString().includes(base), 'Static server starts on its reserved port')
 
   browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
-  context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
   const failures = []
   const outside = []
   context.on('request', request => {
@@ -60,7 +60,9 @@ try {
   verify((await page.locator('#main-title').textContent()).trim() === headline,
     'League shows the real data headline')
   verify(await page.locator('.league-tables h2').count() === 3, 'League shows its three facts tables')
-  await page.screenshot({ path: resolve(output, '01-league.png'), fullPage: true })
+  await page.waitForTimeout(1200)
+  await page.screenshot({ path: resolve(output, '01-league.png') })
+  await page.screenshot({ path: resolve(output, '01-league-full.png'), fullPage: true })
 
   await page.locator('#nav [data-view="opponent"]').click()
   await page.getByLabel('Opponent').selectOption({ label: 'LYON' })
@@ -68,7 +70,8 @@ try {
     'Opponent view selects LYON')
   verify((await page.locator('.opponent-summary').textContent()).includes('59'),
     'LYON panel shows 59 games')
-  await page.screenshot({ path: resolve(output, '02-opponent.png'), fullPage: true })
+  await page.screenshot({ path: resolve(output, '02-opponent.png') })
+  await page.screenshot({ path: resolve(output, '02-opponent-full.png'), fullPage: true })
 
   await page.locator('#nav [data-view="board"]').click()
   verify(await page.locator('.series-score').textContent().then(text => text.includes('Cloud9 Kia')),
@@ -80,7 +83,7 @@ try {
   await page.locator('#modal').getByRole('button', { name: 'Confirm all four panels' }).click()
   await page.locator('#modal').waitFor({ state: 'hidden' })
   verify(!(await page.locator('#main').textContent()).includes('Review the openings'), 'Board shows a decision after the review')
-  await page.screenshot({ path: resolve(output, '03-board.png'), fullPage: true })
+  await page.screenshot({ path: resolve(output, '03-board.png') })
 
   await page.locator('#nav [data-view="tracker"]').click()
   verify(await page.locator('.tracker-step').count() === 20, 'Tracker shows all 20 draft steps')
@@ -93,7 +96,13 @@ try {
   verify(await page.locator('.tracker-step.done').count() === 6, 'Tracker records the first six bans')
   verify((await page.locator('.tracker-kind').allTextContents()).slice(0, 6).every(kind => kind === 'Ban'),
     'The six selected tracker steps are bans')
-  await page.screenshot({ path: resolve(output, '04-tracker.png'), fullPage: true })
+  await page.screenshot({ path: resolve(output, '04-tracker.png') })
+  await page.locator('#nav [data-view="history"]').click()
+  await page.screenshot({ path: resolve(output, '05-ledger.png') })
+  await page.locator('#nav [data-view="setup"]').click()
+  await page.screenshot({ path: resolve(output, '06-setup.png') })
+  await page.locator('#nav [data-view="sheet"]').click()
+  await page.screenshot({ path: resolve(output, '07-handout.png') })
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator('#nav [data-view="league"]').click()
@@ -106,7 +115,7 @@ try {
   verify(failures.length === 0, 'No browser page errors')
   verify(outside.length === 0, 'No requests leave the local server')
   console.log('PASS', checks.length, 'browser assertions; 5 full page screenshots; Chromium', browser.version())
-  for (const name of ['01-league.png', '02-opponent.png', '03-board.png', '04-tracker.png', '01-league-390.png']) {
+  for (const name of ['01-league.png', '02-opponent.png', '03-board.png', '04-tracker.png', '05-ledger.png', '06-setup.png', '07-handout.png', '01-league-390.png']) {
     console.log(resolve(output, name))
   }
 } finally {

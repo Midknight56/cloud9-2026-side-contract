@@ -7,6 +7,20 @@ export function h(value: unknown): string {
   })
 }
 
+const bundledIcons = new Set<string>()
+
+/** The champion pictures bundled with the app are named c-<id>.webp. Call once with the ids of the league data. */
+export function setIcons(ids: Iterable<string>): void {
+  bundledIcons.clear()
+  for (const id of ids) bundledIcons.add(id)
+}
+
+export function portraitById(id: string, tone = '', size = 36): string {
+  if (!bundledIcons.has(id) || !/^[a-z0-9-]+$/u.test(id)) return ''
+  return '<img class="champ' + (tone ? ' is-' + tone : '') + '" src="./c-' + id + '.webp" alt="" width="' + size +
+    '" height="' + size + '" style="--size:' + size + 'px" loading="lazy">'
+}
+
 export function selected(value: string, current: string): string {
   return value === current ? ' selected' : ''
 }

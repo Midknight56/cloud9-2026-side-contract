@@ -4,15 +4,15 @@
   *, *::before, *::after { box-sizing: border-box; }
   :root {
     color-scheme: dark;
-    --bg: #172C22;
-    --paper: #21392B;
-    --deep: #102018;
-    --raised: #304C38;
-    --ink: #F1F8D0;
-    --quiet: #bdcba4;
-    --accent: #C3ED4C;
-    --accent-ink: #17210e;
-    --line: #4d6649;
+    --bg: #090e2a;
+    --paper: #101845;
+    --deep: #060a20;
+    --raised: #19246a;
+    --ink: #eef2ff;
+    --quiet: #aab5ea;
+    --accent: #ffc84a;
+    --accent-ink: #241900;
+    --line: #2a3a86;
     --issue: #ffcead;
     --body: "Segoe UI", Arial, sans-serif;
     --display: Rockwell, "Roboto Slab", Georgia, serif;
@@ -68,10 +68,6 @@
   }
   .startup { margin-block: 3rem; }
   .hero > div:first-child, .subhero > div:first-child { min-width: 0; }
-  .hinge {
-    width: clamp(196px, 19vw, 290px); aspect-ratio: 600 / 286; flex-shrink: 0; align-self: center;
-    background: url("./hinge.svg") center / contain no-repeat;
-  }
   .hero h1, .subhero h1 {
     font: 800 clamp(2.1rem, 4.05vw, 4rem)/1.08 var(--display); margin: .35rem 0 .25rem;
     letter-spacing: -.048em; text-wrap: balance;

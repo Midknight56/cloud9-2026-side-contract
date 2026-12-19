@@ -83,9 +83,6 @@
 }
 
 @layer adaptive {
-  @media print, (max-width: 1100px), (forced-colors: active) {
-    .hinge { display: none; }
-  }
   @media (forced-colors: active) {
     [aria-pressed="true"], [aria-current="page"], .fold-panel.decisive { border: 3px solid Highlight; }
   }

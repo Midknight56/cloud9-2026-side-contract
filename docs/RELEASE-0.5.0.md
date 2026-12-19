@@ -1,0 +1,29 @@
+# Side Contract 0.5.0
+
+## Changes from 0.4.1
+
+A new look for every screen: the Versus split. Deep navy, blue against red, one gold accent, Archivo type.
+
+League opens on a split: blue first picks on the left (66), red first picks on the right (139), a VS badge between them, and what each side won when it had first pick. The numbers count up. Under it the headline sentence, with its key numbers in gold, then two panels: win rate by side and pick order as bars (LCS bright, LEC faded), and where the team that lost the last game ended up, as one bar, with the opponent's most picked champions as portraits. The three tables of 0.4.1 stay below, under "The numbers as tables". The Opponent screen leads with portraits for first picks and first bans. The Tracker and the Board show a portrait next to every champion. Tracker, Ledger, Setup and Handout use the same navy look. The handout paper and the printed pages stay plain black on white.
+
+The champion pictures are Riot's Data Dragon square icons, bundled in the app (156 files, 292 KB) so the app works offline. Archivo is bundled too (SIL Open Font License 1.1, `FONT-LICENSE.txt`). A picture that cannot be fetched never blocks the offline install.
+
+The old hinge artwork of the Board header is removed (the look replaces it), with the tests that covered it.
+
+No number changed. Every count comes from the same `public-data` as 0.4.1.
+
+## Release package
+
+File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `npm run portable`).
+
+## Tests
+
+- `npm test`: 58 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
+- Python: `python -m unittest discover -s prepare/tests -t .` 18 passed (new: the bundled font, pictures, server types, license).
+- `npm run test:browser`: 14 groups passed, including 200% text at 390 px, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
+- `npm run test:portable`: passed (offline, interrupted update, a missing picture does not block the install).
+- Pictures of every screen: `docs/evidence/0.5.0/` (`npm run evidence`).
+
+## Known limits
+
+The public data contains counts and round references, not raw match files. A cell with fewer than 60 games is a lead, not a law.

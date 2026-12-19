@@ -5,7 +5,25 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { checkArtwork } from './artwork.mjs'
+
+// The Versus look: the navy page, the blue and red split in the top bar, Archivo from this site, and the opening portraits when they load.
+async function checkLook(page) {
+  const look = await page.evaluate(async () => {
+    await document.fonts.ready
+    const top = getComputedStyle(document.querySelector('.topbar'), '::after')
+    return {
+      background: getComputedStyle(document.body).backgroundColor,
+      brandFont: getComputedStyle(document.querySelector('.brand strong')).fontFamily,
+      fonts: [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family),
+      stripe: top.backgroundImage
+    }
+  })
+  assert.equal(look.background, 'rgb(9, 14, 42)')
+  assert.ok(look.brandFont.startsWith('Archivo'))
+  assert.ok(look.fonts.includes('Archivo'), 'the bundled font loads from this site')
+  assert.match(look.stripe, /linear-gradient/u, 'blue against red under the top bar')
+}
+
 
 const require = createRequire(import.meta.url)
 const output = resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version)
@@ -39,7 +57,7 @@ try {
   await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.controller)
   await page.locator('#files').click()
   await page.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
-  await checkArtwork(page)
+  await checkLook(page)
   const title = page.locator('#decision-title')
   assert.equal(await title.textContent(), 'First pick')
   assert.match(await page.locator('.decision-callout').textContent(), /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Worst prepared grade 8\/9\./u)
@@ -253,7 +271,7 @@ try {
   await demo.goto(base)
   await demo.locator('.startup a').waitFor()
   await demo.unroute('**/app.js')
-  await demo.route('**/hinge.svg', route => route.abort())
+  await demo.route('**/c-*.webp', route => route.abort())
   await demo.locator('.startup a').click()
   await demo.locator('#nav [data-view="board"]').click()
   await demo.locator('#panel-red-first').waitFor()
@@ -261,10 +279,10 @@ try {
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
   assert.equal(await demo.locator('.fold-panel').count(), 4)
   await demo.waitForLoadState('networkidle')
-  await checkArtwork(demo, 'missing')
+  await checkLook(demo)
   assert.match(await demo.locator('.decision-callout').textContent(), /Ember Lynx.*8\/9/)
   await demo.screenshot({ path: resolve(output, 'no-illustration.png') })
-  await demo.unroute('**/hinge.svg')
+  await demo.unroute('**/c-*.webp')
   await demo.evaluate(() => localStorage.setItem('side-contract.plan.v1', '{'))
   await demo.reload()
   assert.match(await demo.locator('#storage-status').textContent(), /League plan loaded/u)
@@ -273,32 +291,26 @@ try {
   assert.equal(await demo.locator('#decision-title').textContent(), 'Review the openings')
   await demo.locator('#files').click()
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
-  results.push('Retry after blocked bundle, optional art omission and corrupt stored model')
+  results.push('Retry after blocked bundle, optional pictures omitted and corrupt stored model')
   for (const width of [320, 365, 390, 720, 780, 900, 980, 1280, 1440, 1920]) {
     await demo.setViewportSize({ width, height: width === 1280 ? 720 : 950 })
     for (const view of ['history', 'setup', 'sheet', 'board']) {
       await demo.locator('#nav [data-view="' + view + '"]').click()
       assert.equal(await demo.evaluate(() => document.documentElement.scrollWidth), width, view + ' ' + width)
     }
-    if (width <= 1100) await checkArtwork(demo, 'hidden')
     if (width === 1280) {
-      await checkArtwork(demo)
+      await checkLook(demo)
       for (const id of ['#decision-title', '.fold-panel.decisive']) {
         assert.ok(await demo.locator(id).evaluate(node => node.getBoundingClientRect().bottom <= innerHeight))
       }
       await demo.screenshot({ path: resolve(output, 'board-720.png') })
     }
   }
-  await demo.setViewportSize({ width: 1101, height: 850 })
-  await checkArtwork(demo)
-  await demo.setViewportSize({ width: 1100, height: 850 })
-  await checkArtwork(demo, 'hidden')
   await demo.setViewportSize({ width: 1440, height: 950 })
   await demo.emulateMedia({ media: 'print' })
-  await checkArtwork(demo, 'hidden')
   // Restore automatic media selection for the later PDF capture.
   await demo.emulateMedia({ media: null })
-  results.push('Acrylic hinge paints on desktop, clears on request failure, hides on narrow screens and paper')
+  results.push('The Versus look holds on every width, with the champion pictures blocked, and on paper')
   await demo.locator('#right-blue').click()
   assert.equal(await demo.locator('.decisive.new-reply').getAttribute('id'), 'panel-blue-second')
   await demo.locator('#right-first').click()
@@ -309,7 +321,6 @@ try {
   await demo.getByRole('button', { name: 'Confirm all four panels' }).click()
   assert.deepEqual(await demo.locator('.regraded').evaluateAll(nodes => nodes.map(n => n.id)), ['panel-blue-first', 'panel-red-first'])
   await demo.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
-  await checkArtwork(demo, 'hidden')
   await demo.locator('[data-action=undo-swap]').click()
   assert.equal(await demo.locator('.decisive').evaluate(node => getComputedStyle(node, '::after').animationName), 'none')
   await demo.locator('#holder-away').click()

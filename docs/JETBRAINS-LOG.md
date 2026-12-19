@@ -24,3 +24,6 @@
 | 2026-12-18 | lane lead, by hand | 0.4.1: prepare adds wins after a loss and after a win (test first), holder table style, README and workflow story from the log, submission folder moved out | default branch | tests green | n/a |
 | 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | prepare folder, Contest profile, fresh index | default branch | findings in test helpers only (duplicated fixture code, setUp attributes) | 1 |
 | 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | see docs/INSPECTIONS.json | 1 |
+| 2026-12-19 11:24 | Junie task (Junie Lite) | sc-10-fonts-test | task/look-050 | finished | 1.5 |
+| 2026-12-19 12:10 | lane lead, by hand | Versus look 0.5.0: League split, bar chart, loser bar, portraits (tool tools/bundle_icons.py), Archivo, hinge artwork retired; League view tests written first | task/look-050 | done | - |
+| 2026-12-19 11:29 | Junie review (Junie Lite) | sc-look-review | task/look-050 | finished | 4 |

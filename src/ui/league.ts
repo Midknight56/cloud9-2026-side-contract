@@ -3,6 +3,7 @@ import {
   holderResults, panelFor, panelTeams, percent, scopes, seriesEntries, sideReading
 } from '../domain/league.js'
 import type { League, Scope } from '../domain/league.js'
+import { CELLS } from '../domain/model.js'
 import { h, selected } from './html.js'
 
 const CELL_LABEL: Record<CellKey, string> = {
@@ -74,15 +75,93 @@ function previousLoserTable(l: League, values: Scope[]): string {
     }).join('') + '</tbody></table></section>'
 }
 
+function portrait(l: League, champion: number, tone = '', size = 44): string {
+  const id = l.champions[champion]?.id
+  if (!id || !/^[a-z0-9-]+$/u.test(id)) return ''
+  return '<img class="champ' + (tone ? ' is-' + tone : '') + '" src="./c-' + id + '.webp" alt="" width="' + size +
+    '" height="' + size + '" style="--size:' + size + 'px" loading="lazy">'
+}
+
+function countCell(scope: Scope, cell: CellKey): { games: number; wins: number } {
+  return scope.cells.find(row => row.cell === cell) ?? { games: 0, wins: 0 }
+}
+
+function versusHero(scope: Scope): string {
+  const blue = countCell(scope, 'blue-first')
+  const red = countCell(scope, 'red-first')
+  const side = (name: 'Blue' | 'Red', count: number, cell: { games: number; wins: number }) =>
+    '<div class="versus-side ' + name.toLowerCase() + '"><div class="small-label">' + name + ' side had first pick</div>' +
+    '<div class="versus-count"><b data-count="' + count + '">' + count + '</b></div>' +
+    '<p class="versus-games">games of ' + scope.games + '</p>' +
+    '<p class="versus-won">Won ' + cell.wins + ' · ' + percent(cell.wins, cell.games) + '</p></div>'
+  return '<section class="versus" aria-label="First pick by side, ' + h(scope.league) + ' ' + scope.year + '">' +
+    side('Blue', scope.firstPickBlue, blue) + '<div class="versus-badge" aria-hidden="true"><b>VS</b><small>' + h(scope.league) + ' ' + scope.year +
+    '</small></div>' + side('Red', scope.firstPickRed, red) + '</section>'
+}
+
+function sideChart(values: Scope[]): string {
+  const groups = CELLS.map(cell => {
+    const bars = values.map((scope, index) => {
+      const row = countCell(scope, cell)
+      const share = row.games === 0 ? 0 : Math.round(row.wins / row.games * 100)
+      return '<div class="bar-col' + (index > 0 ? ' faded' : '') + '"><div class="bar-stack"><span class="bar-value">' + percent(row.wins, row.games) +
+        '</span><i style="height:' + Math.round(share * 2.6) + 'px"></i></div><small>' + h(scope.league) + '</small><small class="bar-n">' + row.wins + ' of ' + row.games + '</small></div>'
+    }).join('')
+    return '<div class="bar-group ' + cell.split('-')[0] + '"><h3>' + h(CELL_LABEL[cell].replace(', ', ' · ')) + '</h3><div class="bars">' + bars + '</div></div>'
+  }).join('')
+  return '<section class="workspace-panel chart-panel"><div class="panel-head"><h2>Win rate by side and pick order</h2><span class="small-label">' +
+    values.map((scope, index) => h(scope.league) + (index === 0 ? ' bright' : ' faded')).join(' · ') + '</span></div>' +
+    '<div class="side-chart" role="img" aria-label="Win rate by side and pick order, bars. The same numbers are in the table below.">' + groups + '</div></section>'
+}
+
+function lossPanel(l: League, model: Contract, scope: Scope): string {
+  const total = scope.afterLoss.reduce((sum, row) => sum + row.games, 0)
+  if (total === 0) return ''
+  const results = holderResults(l, scope.league, scope.year).loss
+  const top = scope.afterLoss.reduce((best, row) => row.games > best.games ? row : best, scope.afterLoss[0])
+  const topWins = results.cells.find(row => row.cell === top.cell)?.wins ?? 0
+  const [side, order] = top.cell.split('-')
+  const segments = scope.afterLoss.map(row => '<div class="seg ' + row.cell + '" style="flex:' + Math.max(row.games, 0.0001) + '" title="' + h(CELL_LABEL[row.cell]) + '"><span>' + row.games + '</span></div>').join('')
+  const legend = CELLS.map(cell => '<span class="key ' + cell + '">' + h(CELL_LABEL[cell]) + '</span>').join('')
+  return '<section class="workspace-panel loss-panel"><div class="panel-head"><h2>The team that lost, next game</h2><span class="small-label">' + h(scope.league) + ' · ' + total + ' games</span></div>' +
+    '<div class="loss-bar" role="img" aria-label="Where the team that lost the previous game ended up. The same numbers are in the table below.">' + segments + '</div><div class="loss-key">' + legend + '</div>' +
+    '<p class="loss-text">After a loss the team was ' + h(side) + ' with ' + h(order) + ' pick in ' + top.games + ' of ' + total + ' next games. It won ' + topWins + ' of them.</p>' +
+    opponentStrip(l, model) + '</section>'
+}
+
+function opponentStrip(l: League, model: Contract): string {
+  const panel = model.away ? panelFor(l, model.away) : null
+  if (!panel) return ''
+  const top = panel.record.slice().sort((a, b) => b.picks - a.picks || a.champion - b.champion).filter(row => row.picks > 0).slice(0, 5)
+  if (!top.length) return ''
+  return '<div class="opponent-strip"><div class="strip-head"><span class="small-label">Opponent: ' + h(model.away) + '</span><span class="small-label gold">Most picked</span></div><ul class="strip-picks">' +
+    top.map(row => '<li>' + portrait(l, row.champion, 'red', 60) + '<strong>' + h(l.champions[row.champion]?.name ?? 'Unknown champion') + '</strong><small>' + row.picks + ' picks</small></li>').join('') + '</ul></div>'
+}
+
+function otherLeagueNote(values: Scope[]): string {
+  const other = values[1]
+  if (!other) return ''
+  const first = [countCell(other, 'blue-first'), countCell(other, 'red-first')]
+  const games = first[0].games + first[1].games
+  const wins = first[0].wins + first[1].wins
+  return '<p class="league-note">In ' + h(other.league) + ' ' + other.year + ' blue had first pick in ' + other.firstPickBlue + ' of ' + other.games + ' games. First pick won ' + percent(wins, games) + ' of games from either side.</p>'
+}
+
+function emphasise(text: string): string {
+  return h(text).replace(/\b(\d+ of \d+|\d+%)/gu, '<em>$1</em>')
+}
+
 export function leagueView(l: League, model: Contract): string {
   const headlineScope = readingScope(l, model)
   const yearScopes = scopes(l).filter(scope => scope.year === 2026)
-  return '<section class="league-view"><header class="subhero"><div><div class="small-label">First Selection facts</div>' +
-    '<h1 id="main-title">' + h(sideReading(headlineScope)) + '</h1><p class="league-source">' + h(sourceLine(l, headlineScope)) +
-    '</p></div></header><div class="league-tables">' + firstPickTable(l) + winRateTable(yearScopes) +
-    previousLoserTable(l, yearScopes) + '</div><div class="league-actions"><button class="accent" data-action="view" data-view="board">' +
-    'Open the board for ' + h(model.home) + '</button><button class="outline" data-action="view" data-view="opponent">' +
-    'Look at an opponent</button></div><details class="table-details"><summary>How to read this</summary>' +
+  const chartScopes = [headlineScope, ...yearScopes.filter(scope => scope.league !== headlineScope.league)]
+  return '<section class="league-view">' + versusHero(headlineScope) + '<header class="subhero"><div><div class="small-label">First Selection facts</div>' +
+    '<h1 id="main-title">' + emphasise(sideReading(headlineScope)) + '</h1><p class="league-source">' + h(sourceLine(l, headlineScope)) +
+    '</p></div>' + otherLeagueNote(chartScopes) + '</header><div class="league-visuals">' + sideChart(chartScopes) + lossPanel(l, model, headlineScope) + '</div>' +
+    '<div class="league-actions"><button class="accent" data-action="view" data-view="board">' +
+    'Open the board for ' + h(model.home) + ' &rarr;</button><button class="outline" data-action="view" data-view="opponent">' +
+    'Look at an opponent</button></div><h2 class="tables-title">The numbers as tables</h2><div class="league-tables">' + firstPickTable(l) + winRateTable(yearScopes) +
+    previousLoserTable(l, yearScopes) + '</div><details class="table-details"><summary>How to read this</summary>' +
     '<p>Counts are of complete drafts in the data. A cell with fewer than 60 games is a lead, not a law.</p></details></section>'
 }
 
@@ -103,14 +182,14 @@ function afterTable(title: string, values: Record<CellKey, number>): string {
     '</tbody></table></section>'
 }
 
-function championList(title: string, rows: { champion: number; picks?: number; open?: number; times?: number }[], l: League): string {
+function championList(title: string, rows: { champion: number; picks?: number; open?: number; times?: number }[], l: League, tone: string): string {
   return '<section class="workspace-panel league-panel"><h2>' + h(title) + '</h2>' + (rows.length
     ? '<ol class="opponent-rankings">' + rows.slice(0, 8).map(row => {
       const champion = h(l.champions[row.champion]?.name ?? 'Unknown champion')
       const detail = row.picks !== undefined
         ? 'picked ' + row.picks + ' of ' + row.open + ' times it was open'
         : row.times + ' times'
-      return '<li><span>' + champion + '</span><span>' + detail + '</span></li>'
+      return '<li class="champ-row">' + portrait(l, row.champion, tone, 40) + '<span class="champ-name">' + champion + '</span><span class="champ-detail">' + detail + '</span></li>'
     }).join('') + '</ol>'
     : '<p class="muted">No recorded champions.</p>') + '</section>'
 }
@@ -123,8 +202,8 @@ export function opponentView(l: League, model: Contract, selectedTeam: string): 
   const panelContent = panel
     ? '<p class="opponent-summary">' + panel.games + ' games in ' + panel.year + '.</p><div class="league-tables">' +
       gamesByCell(panel) + afterTable('After a loss', panel.afterLoss) + afterTable('After a win', panel.afterWin) +
-      championList('First pick when open', panel.firstPicks.slice().sort((a, b) => b.picks - a.picks), l) +
-      championList('First three bans', panel.firstBans.slice().sort((a, b) => b.times - a.times), l) + '</div>'
+      championList('First pick when open', panel.firstPicks.slice().sort((a, b) => b.picks - a.picks), l, 'gold') +
+      championList('First three bans', panel.firstBans.slice().sort((a, b) => b.times - a.times), l, 'red') + '</div>'
     : '<p class="notice">No 2026 games for this team.</p>'
   return '<section class="opponent-view"><header class="subhero"><div><div class="small-label">Opponent panel</div>' +
     '<h1 id="main-title">' + h(team) + ', 2026</h1><label class="opponent-select">Opponent<select id="opponent-select" aria-label="Opponent" data-opponent-select>' +
