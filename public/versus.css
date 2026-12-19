@@ -244,4 +244,11 @@ html { background: #090e2a; }
 .opponent-view > .league-tables > :nth-child(4) { order: -2; }
 .opponent-view > .league-tables > :nth-child(5) { order: -1; }
 .opponent-view > .league-tables > :nth-child(1) { grid-column: 1 / -1; }
+
+.topbar-inner { flex-wrap: wrap; row-gap: 0; }
+nav button, .topbar nav button { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 1400px) {
+  nav { gap: .15rem; }
+  nav button, .topbar nav button { padding-inline: .6rem; font-size: .95rem; }
+}
 }

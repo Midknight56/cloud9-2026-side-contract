@@ -32,8 +32,8 @@ const overlay = () => `
   const css = document.createElement('style')
   css.textContent = \`
   html { scroll-behavior: auto !important }
-  #film-caption { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2147483000; max-width: 1000px; width: max-content;
-    padding: 12px 28px 14px; border-radius: 12px; background: ${STYLE.bg}; color: #fff; font: 600 25px/1.25 system-ui, 'Segoe UI', sans-serif;
+  #film-caption { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 2147483000; max-width: 1500px; width: max-content;
+    padding: 16px 38px 18px; border-radius: 14px; background: ${STYLE.bg}; color: #fff; font: 600 37px/1.25 system-ui, 'Segoe UI', sans-serif;
     text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.4); pointer-events: none; opacity: 0; transition: opacity .25s }
   #film-caption.on { opacity: 1 }
   #film-caption b { color: ${STYLE.key}; font-weight: 700 }

@@ -30,7 +30,7 @@ const server2 = await serve([REPO], PORT + 1)
 const base = `http://127.0.0.1:${PORT}`
 const viewer = (file, extra = '') => `http://127.0.0.1:${PORT + 1}/docs/film/viewer.html?file=${encodeURIComponent(file)}${extra}`
 const what = (text) => '&what=' + encodeURIComponent(text)
-const film = await openFilm({ outDir: OUT })
+const film = await openFilm({ outDir: OUT, viewport: { width: 1920, height: 1080 }, scale: 1 })
 const { page } = film
 page.setDefaultTimeout(8000)
 await film.start()
