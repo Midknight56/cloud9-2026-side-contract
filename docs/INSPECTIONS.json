@@ -188,5 +188,82 @@
         "count": 118
       }
     ]
+  },
+  {
+    "local_start": "2026-12-19T12:09:50-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "prepare",
+    "completed": true,
+    "log_sha256": "513dcdeb3986289cf9f82cd9680fd8c457141e804ca773a4a33e758da18ec22b",
+    "reports": [
+      {
+        "inspection": "DuplicatedCode",
+        "lines": [
+          79,
+          96
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "PyAttributeOutsideInitInspection",
+        "lines": [
+          15,
+          16,
+          17,
+          33,
+          35,
+          36
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "PyPep8NamingInspection",
+        "lines": [
+          12,
+          14,
+          38
+        ],
+        "count": 4
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-19T12:11:29-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "32504554e752d143df9d2c79d4897262ac439071d2fa3939ceb8107e842c1851",
+    "reports": [
+      {
+        "inspection": "DuplicatedCode",
+        "lines": [
+          49,
+          215
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          65,
+          67,
+          147
+        ],
+        "count": 19
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          58,
+          92,
+          104,
+          179,
+          181
+        ],
+        "count": 118
+      }
+    ]
   }
 ]
