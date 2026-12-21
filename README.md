@@ -1,5 +1,7 @@
 # Side Contract
 
+In November 2025, a coin toss gave KT Rolster the choice of side for Game 1 of the League of Legends world final. KT took the blue side, where it had won all six of its games at the event ([Sheep Esports](https://www.sheepesports.com/en/articles/lol-worlds-2025-kt-rolster-wins-the-coin-toss-and-will-start-the-final-on-the-blue-side/en)). KT lost Game 1 on blue. It lost Game 5 on blue too, and T1 won the title 3 to 2 ([Games of Legends match record](https://gol.gg/game/stats/72980/page-game/)). Riot had seen that win rates differ by side. For 2026 it split the choice in two: a team now chooses its side of the map or its turn to pick champions, and the opponent gets the other choice ([Riot's post](https://lolesports.com/en-US/news/season-start-2026-lol-esports)).
+
 In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of games. The team that lost the previous game holds First Selection, and it ended on red with first pick in 80 of 130 games. That team won 58 of its 130 games (45%). Side Contract shows these facts from the real match data, then helps a coach plan what to open with when the opponent takes the other choice.
 
 ![League facts screen](docs/evidence/0.5.0/01-league.png)
@@ -16,7 +18,7 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 **Presentation.** Open the app: the League screen is the first screen. Choose Board for Cloud9 Kia against LYON in Game 3, confirm the review, and read the decision. The [outside check](docs/OUTSIDE-CHECK.md) compares 10 drafts with the public Leaguepedia record: 10 of 10 match.
 
-## Run it
+## Try it
 
 You need Node.js 22.16 to 24 and Python 3.12.
 
