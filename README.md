@@ -2,13 +2,13 @@
 
 In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of games. The team that lost the previous game holds First Selection, and it ended on red with first pick in 80 of 130 games. That team won 58 of its 130 games (45%). Side Contract shows these facts from the real match data, then helps a coach plan what to open with when the opponent takes the other choice.
 
-![League facts screen](docs/evidence/0.4.1/01-league.png)
+![League facts screen](docs/evidence/0.5.0/01-league.png)
 
 ## Judging criteria at a glance
 
 **Technological Implementation.** Real match data is turned into one small file by a tested step: [prepare/run.py](prepare/run.py) reads 745 series and keeps 1,709 complete drafts. Its totals are checked against counts made by a separate research script ([prepare/tests/test_real_totals.py](prepare/tests/test_real_totals.py)). The reply solver is checked against all 10,000 four grade boards ([tests/decision.test.mjs](tests/decision.test.mjs)). Every one of the 741 real series loads into the board for both teams without a ledger error ([tests/league.test.mjs](tests/league.test.mjs)). The work used Junie, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks) and [the inspection results](docs/INSPECTIONS.json).
 
-**Design.** The first screen is the facts, then Opponent, Board, Tracker, Ledger, Setup and Handout. The board gives four panels, a recommended right and a printed one page handout. Pictures of each screen are in [docs/evidence/0.4.1](docs/evidence/0.4.1). The browser check covers keyboard use, a 390 pixel phone width, no outside requests and axe accessibility scans ([tests/browser-check.mjs](tests/browser-check.mjs)).
+**Design.** The first screen is the facts, then Opponent, Board, Tracker, Ledger, Setup and Handout. The board gives four panels, a recommended right and a printed one page handout. Pictures of each screen are in [docs/evidence/0.5.0](docs/evidence/0.5.0). The browser check covers keyboard use, a 390 pixel phone width, no outside requests and axe accessibility scans ([tests/browser-check.mjs](tests/browser-check.mjs)).
 
 **Potential Impact.** A coach picks an opponent and sees its games by side and pick order, what it plays after a win and after a loss, its first picks and its first three bans. A starter plan is built from those numbers, each opening card gets a suggested grade with its inputs shown, and the coach changes any of it. The handout shows both possible replies and flags a missing opening. [Starter plan code](src/domain/league.ts).
 
@@ -42,13 +42,13 @@ python prepare/run.py
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | build and all node tests (54) |
+| `npm test` | build and all node tests (58) |
 | `npm run test:league` | the league data layer on the real file |
 | `npm run test:starter` | starter plans for up to 80 real series |
 | `npm run test:views` | the League, Opponent and Tracker views |
 | `npm run test:browser` | the whole app in a headless browser |
 | `npm run test:portable` | the Windows package from a clean folder |
-| `python -m unittest discover -s prepare/tests -t .` | the prepare step (12 tests, 3 need the data) |
+| `python -m unittest discover -s prepare/tests -t .` | the prepare step (18 tests) |
 
 ## Tools
 

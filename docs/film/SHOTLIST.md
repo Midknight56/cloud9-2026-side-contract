@@ -27,6 +27,6 @@ Times come from `captions.srt`. Every shot is a real recording of the packaged b
 | 2:17 | 2:22 | Any of 741 real series loads into the board. |
 | 2:22 | 2:27 | Junie, the JetBrains agent, wrote each piece from a task file. |
 | 2:27 | 2:31 | One run: tests first, then the code. |
-| 2:31 | 2:37 | Every run is logged: 7 tasks, 5 reviews. Rules live in the repo. |
+| 2:31 | 2:37 | Every run is logged: 8 tasks, 6 reviews. Rules live in the repo. |
 | 2:37 | 2:41 | PyCharm and WebStorm checked the code. |
 | 2:41 | 2:48 | Side Contract turns a new rule into a plan a coach can use.  |

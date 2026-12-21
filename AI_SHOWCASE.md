@@ -1,4 +1,4 @@
-# How Side Contract 0.4.1 was built
+# How Side Contract was built
 
 An AI lane lead planned and reviewed the work. Junie, JetBrains' coding agent on the free Junie Lite tier, wrote the first version of each task. PyCharm and WebStorm inspected the code. This page says who did what, and where the proof is.
 
@@ -13,9 +13,9 @@ Junie's first version of the reader passed its own tests. On the real data it fo
 | Step | Done by | Proof |
 | --- | --- | --- |
 | Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
-| First version of the code for each task (7 tasks, about 62 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
-| Review of the changes (5 Junie reviews) | Junie review | the same log |
-| Faults fixed by hand (6 log rows) | AI lane lead | the same log, rows marked "by hand" |
+| First version of the code for each task (8 tasks, about 64 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
+| Review of the changes (6 Junie reviews) | Junie review | the same log |
+| Faults fixed by hand (7 log rows) | AI lane lead | the same log, rows marked "by hand" |
 | Code inspection of `prepare` and `src` | PyCharm 2026.3.1 and WebStorm 2026.3.1 | [docs/INSPECTIONS.json](docs/INSPECTIONS.json) |
 | Rules Junie follows in this repo | Written by the lane lead | [.junie/guidelines.md](.junie/guidelines.md) |
 
