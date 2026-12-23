@@ -32,3 +32,4 @@
 | 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/11-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a corrected game winner left the wrong First Selection holder on the board | air-hunt | finished | 2.7 |
 | 2026-12-23 10:40 | Junie task (Junie Lite) | sc-12-series-team | air-hunt | finished | 7.2 |
 | 2026-12-23 10:52 | lane lead, by hand | after task 12: one result line of the browser check put back; the check of a broken saved plan now waits for the page to load it | air-hunt | done | - |
+| 2026-12-23 10:57 | Junie review (Junie Lite) | sc-12-review | air-hunt | finished; it read only the loose fault report, and ran the 61 node tests: all pass | 4.1 |
