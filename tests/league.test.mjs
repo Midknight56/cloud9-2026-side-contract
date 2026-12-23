@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { championName, parseContract } from '../dist/domain/model.js'
+import { invalidateEditedReviews } from '../dist/domain/contract.js'
 import { replaySeries } from '../dist/domain/series.js'
 import {
   contractFromSeries,
@@ -101,6 +102,27 @@ test('a loaded series game preserves its picks, bans, and next-game holder', () 
   const last = row.g[contract.history.length - 1]
   const loser = last.w === last.b ? last.r : last.b
   assert.equal(contract.drafts[contract.history.length].holder, league.teams[loser] === home ? 'home' : 'away')
+})
+
+test('a corrected winner clears the next-game holder that came from the wrong result', () => {
+  const index = league.series.findIndex(row => row.g.length === 3)
+  const loaded = contractFromSeries(league, index, league.teams[league.series[index].t[0]], 2)
+  assert.notEqual(loaded.drafts[2].holder, null)
+
+  const corrected = structuredClone(loaded)
+  corrected.history[1].winner = loaded.history[1].winner === 'home' ? 'away' : 'home'
+  invalidateEditedReviews(loaded, corrected)
+  assert.equal(corrected.drafts[2].holder, null)
+
+  const removed = structuredClone(loaded)
+  removed.history.pop()
+  invalidateEditedReviews(loaded, removed)
+  assert.equal(removed.drafts[2].holder, null)
+
+  const samePicksOnly = structuredClone(loaded)
+  samePicksOnly.history[1].bans.pop()
+  invalidateEditedReviews(loaded, samePicksOnly)
+  assert.equal(samePicksOnly.drafts[2].holder, loaded.drafts[2].holder)
 })
 
 test('grade suggestions are repeatable, bounded, and recognize used champions and missing panels', () => {

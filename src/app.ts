@@ -230,6 +230,7 @@ function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, 
   const draft = structuredClone(model)
   change(draft)
   const updated = parseContract(draft)
+  invalidateEditedReviews(model, updated)
   const historyChanged = JSON.stringify(model.history) !== JSON.stringify(updated.history)
   if (historyChanged || !trackerState.chosen.length) {
     const updatedAssessment = assess(updated)
@@ -239,7 +240,6 @@ function edit(change: (draft: Contract) => void, options: { snapshot?: boolean, 
     }
     trackerNotice = ''
   }
-  invalidateEditedReviews(model, updated)
   if (options.snapshot !== false) rememberUndo()
   if (options.captureSwap) {
     baseline = model
