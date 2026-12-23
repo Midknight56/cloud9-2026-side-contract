@@ -41,6 +41,36 @@ function tightControls() {
   return tight
 }
 
+// Runs in the page. Tables that need a sideways scroll inside their card.
+function wideTables() {
+  const folds = [...document.querySelectorAll('main details:not([open])')]
+  for (const fold of folds) fold.open = true
+  const wide = [...document.querySelectorAll('.league-panel, .table-scroll')].filter(box => box.scrollWidth > box.clientWidth + 1)
+    .map(box => (box.querySelector('h2')?.textContent ?? 'series') + ' ' + (box.scrollWidth - box.clientWidth))
+  for (const fold of folds) fold.open = false
+  return wide
+}
+
+// Runs in the page. Opens every fold of the screen, lists the words and dates that a narrow column cuts in two, then closes the folds again.
+function cutWords() {
+  const folds = [...document.querySelectorAll('main details:not([open])')]
+  for (const fold of folds) fold.open = true
+  const cut = new Set()
+  const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT)
+  for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+    if (text.parentElement.closest('select, svg') || !text.parentElement.checkVisibility()) continue
+    for (const word of text.data.matchAll(/\d{4}-\d\d-\d\d|[^\s/-]{2,}/gu)) {
+      const range = document.createRange()
+      range.setStart(text, word.index)
+      range.setEnd(text, word.index + word[0].length)
+      const tops = [...range.getClientRects()].map(box => box.top)
+      if (Math.max(...tops) - Math.min(...tops) > 5) cut.add(word[0])
+    }
+  }
+  for (const fold of folds) fold.open = false
+  return [...cut]
+}
+
 const require = createRequire(import.meta.url)
 const output = resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version)
 const leagueData = JSON.parse(await readFile('public-data/league.json', 'utf8'))
@@ -313,6 +343,21 @@ try {
   await demo.locator('#nav [data-view="board"]').click()
   assert.match(await demo.locator('.series-score').textContent(), /Cloud9 Kia/u)
   assert.equal(await demo.locator('#decision-title').textContent(), 'Review the openings')
+  const cut = []
+  for (const width of [320, 365, 390, 720, 980, 1280, 1366, 1440, 1920]) {
+    await demo.setViewportSize({ width, height: 900 })
+    for (const view of ['league', 'opponent', 'tracker', 'history', 'setup', 'sheet', 'board']) {
+      await demo.locator('#nav [data-view="' + view + '"]').click()
+      assert.equal(await demo.evaluate(() => document.documentElement.scrollWidth), width, view + ' ' + width)
+      const words = await demo.evaluate(cutWords)
+      if (words.length) cut.push(view + ' ' + width + ': ' + words.join(' '))
+      const wide = await demo.evaluate(wideTables)
+      if (wide.length && width > 360) cut.push(view + ' ' + width + ': table wider than its card: ' + wide.join(', '))
+    }
+  }
+  assert.deepEqual(cut, [], 'no word is cut in two, and every table fits its card')
+  await demo.setViewportSize({ width: 1440, height: 950 })
+  results.push('No word is cut in two and every table fits its card, in seven screens and nine widths')
   await demo.locator('#files').click()
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
   results.push('Retry after blocked bundle, optional pictures omitted and corrupt stored model')

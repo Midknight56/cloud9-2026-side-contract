@@ -35,6 +35,11 @@ function sourceLine(l: League, scope: Scope): string {
   return 'Source: GRID match data, ' + series.length + ' series, ' + dateRange + '.'
 }
 
+/** A line must not break inside a date. */
+function wholeDates(html: string): string {
+  return html.replace(/\d{4}-\d\d-\d\d/gu, '<span class="date">$&</span>')
+}
+
 function firstPickTable(l: League): string {
   return '<section class="workspace-panel league-panel"><h2>First pick by side</h2><table><thead><tr>' +
     '<th scope="col">League</th><th scope="col">Year</th><th scope="col">Blue side first pick</th>' +
@@ -156,7 +161,7 @@ export function leagueView(l: League, model: Contract): string {
   const yearScopes = scopes(l).filter(scope => scope.year === 2026)
   const chartScopes = [headlineScope, ...yearScopes.filter(scope => scope.league !== headlineScope.league)]
   return '<section class="league-view">' + versusHero(headlineScope) + '<header class="subhero"><div><div class="small-label">First Selection facts</div>' +
-    '<h1 id="main-title">' + emphasise(sideReading(headlineScope)) + '</h1><p class="league-source">' + h(sourceLine(l, headlineScope)) +
+    '<h1 id="main-title">' + emphasise(sideReading(headlineScope)) + '</h1><p class="league-source">' + wholeDates(h(sourceLine(l, headlineScope))) +
     '</p></div>' + otherLeagueNote(chartScopes) + '</header><div class="league-visuals">' + sideChart(chartScopes) + lossPanel(l, model, headlineScope) + '</div>' +
     '<div class="league-actions"><button class="accent" data-action="view" data-view="board">' +
     'Open the board for ' + h(model.home) + ' &rarr;</button><button class="outline" data-action="view" data-view="opponent">' +
@@ -212,7 +217,7 @@ export function opponentView(l: League, model: Contract, selectedTeam: string): 
     h(model.home) + ' and ' + h(team) + '</h2>' + (series.length
       ? '<div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th>' +
         '<th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
-        series.map(entry => '<tr><td>' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) +
+        series.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) +
           '</td><td>' + h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games +
           '</td><td><button class="outline" type="button" data-action="load-series" data-index="' + entry.index +
           '" data-team="' + h(model.home) + '" data-up-to="2" aria-label="Load series from ' + h(entry.date) + '">Load</button></td></tr>').join('') +

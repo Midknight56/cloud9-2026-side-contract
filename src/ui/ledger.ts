@@ -45,11 +45,11 @@ export function historyView(
     teams.map(team => '<option value="' + h(team) + '"' + selected(team, opponent) + '>' + h(team) + '</option>').join('') +
     '</select></label><label>Games already played<input id="series-up-to" name="upTo" type="number" min="0" max="4" step="1" value="' +
     Math.min(4, Math.max(0, loader.upTo)) + '"></label></div></form>' +
-    (entries.length ? '<table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th><th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
-      entries.map(entry => '<tr><td>' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) + '</td><td>' +
+    (entries.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th><th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
+      entries.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) + '</td><td>' +
         h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games + '</td><td><button class="outline" type="button" data-action="load-series" data-index="' +
         entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
-      '</tbody></table>' : '<p class="muted">No matching series.</p>')
+      '</tbody></table></div>' : '<p class="muted">No matching series.</p>')
   return '<section class="subhero"><div><div class="small-label">Full Fearless</div><h1 id="main-title">Series ledger</h1>' +
     '<p>Every final pick leaves the pool for both teams. Previous bans expire after that game.</p></div>' +
     (model.provenance === 'practice' ? '<div class="preset-game"><span class="small-label">Replay the practice series</span>' +

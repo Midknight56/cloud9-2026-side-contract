@@ -237,6 +237,21 @@ html { background: #090e2a; }
 }
 
 .league-panel { overflow-x: auto; }
+/* A word or a date in a table stays whole. A table that is wider than its card scrolls sideways inside the card. */
+.league-panel th, .league-panel td, .table-scroll th, .table-scroll td { overflow-wrap: normal; }
+.table-scroll table { table-layout: auto; }
+.table-scroll button, .date { white-space: nowrap; }
+@media (max-width: 640px) {
+  .league-panel thead th, .table-scroll thead th { font-size: .66rem; letter-spacing: .02em; }
+  .league-panel .holder-table thead th, .table-scroll thead th { font-size: .6rem; }
+  .league-panel tbody th { font-size: .8rem; }
+  .series-panel { padding-inline: .65rem; }
+  .table-scroll table { font-size: .78rem; }
+  .table-scroll th, .table-scroll td { padding-inline: .2rem; }
+  .league-panel .holder-table th, .league-panel .holder-table td { padding-inline: .12rem; }
+  .league-panel .holder-table tbody th { font-size: .74rem; }
+}
+@media (max-width: 350px) { .versus-count b { font-size: 3.4rem; } }
 
 .paper th, .paper td, .paper tbody th { color: inherit; font-size: inherit; letter-spacing: 0; text-transform: none; font-weight: 700; border-bottom-color: var(--sheet-line); }
 .paper h2, .paper h3, .paper h4 { text-transform: none; letter-spacing: 0; font-weight: 800; }
