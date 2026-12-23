@@ -23,6 +23,10 @@ const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').sp
 const hunt = fs.readFileSync(path.join(REPO, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed')) + 1   // the fault and the failing test, not the wide table above them
 const tasks = log.filter((l) => l.includes('| Junie task (')).length
 const reviews = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
+// The real draft of the game that the board prepares: Game 3 of Cloud9 against LYON on 3 October 2026, step by step.
+const league = JSON.parse(fs.readFileSync(path.join(REPO, 'public-data/league.json'), 'utf8'))
+const series = league.series.find((s) => s.d === '2026-10-03' && s.t.map((t) => league.teams[t]).sort().join() === 'Cloud9 Kia,LYON')
+const draft = series.g.find((g) => g.n === 3).a.map(([, , champion]) => league.champions[champion].id)
 const pace = (html) => words(html) / 2.4 + 0.9   // seconds for one caption: spoken at a calm pace with a short pause
 
 const server = await serve([path.join(BUILD, 'dist'), REPO], PORT)
@@ -63,7 +67,7 @@ await beat('A team picks a side or a pick order. The coach must plan for what th
 await beat('The rulebooks say who chooses: the team that <b>lost the last game</b>.', async () => {
   await moveTo(film, '.league-panel caption, h2:has-text("The previous loser")', 1200).catch(() => {})
 })
-await beat('So the loser chooses. In LCS it took red with first pick in <b>80 of 130</b> games.', async () => {
+await beat('So the loser chooses. In LCS it played red with first pick in <b>80 of 130</b> games.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#main-title')
   await show(film, 'h2:has-text("The previous loser")', 1000, 90); await moveTo(film, 'td:has-text("80 of 130")', 1300)
 })
@@ -73,11 +77,11 @@ await beat('Blue won 59 percent. But the last winner is often stronger, and ofte
 await beat('So here is the loser\'s own record: <b>58 wins in 130 games, 45 percent</b>.', async () => {
   await show(film, '.holder-table', 1200, 220); await moveTo(film, '.holder-table tr:has-text("Lost the previous game") >> nth=0', 1200, 300, 0)
 })
-await beat('Now an opponent. LYON, by side and pick order, after a win and after a loss.', async () => {
+await beat('Now an opponent: LYON. Its first picks when open, and the bans it opens with.', async () => {
   await top(film, 500); await view('opponent'); await choose(film, '#opponent-select', 'LYON')
 })
-await beat('Its first picks when open, and the bans it opens with. All from real games.', async () => {
-  await show(film, 'text=First pick when open', 1200, 100)
+await beat('Its games by side and pick order, after a loss and after a win. All real.', async () => {
+  await show(film, 'h2:has-text("Games by side and pick order")', 1200, 130)
 })
 await beat('Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.', async () => {
   await top(film, 500); await choose(film, '#opponent-select', 'Team Liquid Alienware'); await sleep(0.6)
@@ -89,7 +93,7 @@ await beat('The board: Cloud9 against LYON, one game each. Keep the side or the 
 await beat('Each panel holds opening cards, built from the real numbers.', async () => {
   await click(film, '#panel-red-first', { ms: 1000 })
 })
-await beat('Grades run from 0 to 9. Nine is the opening you prepared most.', async () => {
+await beat('Grades run from 0 to 9. Nine is your preferred opening. Zero means no answer.', async () => {
   await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 1100 }); await sleep(0.9)
   await click(film, '#grade-why summary', { ms: 900 })
 })
@@ -102,22 +106,14 @@ await beat('The coach can change any grade, then confirms the review.', async ()
 await beat('The answer: keep <b>first pick</b>. Both of its replies grade 7 of 9. Second pick only 5.', async () => {
   await moveTo(film, '#decision-title', 1200, 120, 10)
 })
-await beat('On the day, the tracker follows the draft. Earlier picks leave the pool.', async () => {
+await beat('On the day, the tracker follows the draft. Here: the real bans of <b>Game 3</b>.', async () => {
   await view('tracker')
-  for (let p = 0; p < 6; p++) {
-    const picker = page.locator('#tracker-step-select-' + p)
-    const champion = await picker.locator('option').nth(2 + p).getAttribute('value')
-    await picker.selectOption(champion); await sleep(0.5)
-  }
+  for (let p = 0; p < 6; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); await sleep(0.5) }
 })
-await beat('Six bans, then the picks. Twenty steps in all, and each one is checked.', async () => {
-  for (let p = 6; p < 12; p++) {
-    const picker = page.locator('#tracker-step-select-' + p)
-    const champion = await picker.locator('option').nth(3 + p).getAttribute('value')
-    await picker.selectOption(champion); await sleep(0.7)
-  }
+await beat('Six bans, six picks, four bans, four picks. Each step is checked.', async () => {
+  for (let p = 6; p < 12; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); await sleep(0.7) }
 })
-await beat('It counts what is left in each role.', async () => {
+await beat('It counts what is left in each role, without the earlier picks.', async () => {
   await moveTo(film, '.role-card', 1100)
 })
 await beat('One page for the booth shows both possible replies.', async () => {
@@ -132,7 +128,7 @@ await beat('Any of <b>741 real series</b> loads into the board.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#main-title'); await view('history')
   await click(film, '#loader summary', { ms: 1000 }); await sleep(0.8)
 })
-await beat('<b>Junie</b>, the JetBrains agent, wrote each piece from a task file.', async () => {
+await beat('<b>Junie</b>, the JetBrains agent, wrote the first version of each task.', async () => {
   await page.goto(viewer('docs/tasks/05-views.md', '&from=1&to=13' + what('one task file')))
 })
 await beat('One run: tests first, then the code.', async () => {

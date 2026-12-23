@@ -10,6 +10,10 @@ const { chromium } = require('playwright-core')
 
 const OUT = process.argv[2]
 fs.mkdirSync(path.join(OUT, 'gallery'), { recursive: true })
+// The real draft of Game 3 of Cloud9 against LYON on 3 October 2026: the game that the board prepares.
+const league = JSON.parse(fs.readFileSync('public-data/league.json', 'utf8'))
+const series = league.series.find((s) => s.d === '2026-10-03' && s.t.map((t) => league.teams[t]).sort().join() === 'Cloud9 Kia,LYON')
+const draft = series.g.find((g) => g.n === 3).a.map(([, , champion]) => league.champions[champion].id)
 const port = 19851
 const server = spawn(process.execPath, ['scripts/serve.mjs', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 await once(server.stdout, 'data')
@@ -42,7 +46,7 @@ try {
   await go('tracker')
   for (let position = 0; position < 6; position++) {
     const picker = page.locator('#tracker-step-select-' + position)
-    await picker.selectOption(await picker.locator('option').nth(1).getAttribute('value'))
+    await picker.selectOption(draft[position])
   }
   await page.waitForTimeout(300); await shot('08.png')              // the draft tracker
   await go('sheet'); await shot('09.png')                           // the handout

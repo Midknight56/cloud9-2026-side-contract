@@ -32,6 +32,7 @@ const overlay = () => `
   const css = document.createElement('style')
   css.textContent = \`
   html { scroll-behavior: auto !important }
+  #film-caption, #film-cursor, .film-ring { inset: auto; margin: 0; border: 0; padding: 0; background: none; overflow: visible }
   #film-caption { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 2147483000; max-width: 1500px; width: max-content;
     padding: 16px 38px 18px; border-radius: 14px; background: ${STYLE.bg}; color: #fff; font: 600 37px/1.25 system-ui, 'Segoe UI', sans-serif;
     text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.4); pointer-events: none; opacity: 0; transition: opacity .25s }
@@ -41,21 +42,26 @@ const overlay = () => `
   .film-ring { position: fixed; z-index: 2147483001; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid ${STYLE.ring}; pointer-events: none; animation: film-ring .55s ease-out forwards }
   @keyframes film-ring { from { transform: scale(.4); opacity: 1 } to { transform: scale(3.4); opacity: 0 } }
   \`
-  const cap = document.createElement('div'); cap.id = 'film-caption'; cap.setAttribute('aria-hidden', 'true')
-  const cur = document.createElement('div'); cur.id = 'film-cursor'; cur.setAttribute('aria-hidden', 'true')
+  const cap = document.createElement('div'); cap.id = 'film-caption'; cap.setAttribute('aria-hidden', 'true'); cap.popover = 'manual'
+  const cur = document.createElement('div'); cur.id = 'film-cursor'; cur.setAttribute('aria-hidden', 'true'); cur.popover = 'manual'
   cur.innerHTML = '<svg viewBox="0 0 30 30" width="30" height="30"><path d="M4 2 L4 24 L10 18.5 L14.5 28 L18.5 26 L14 17 L22 17 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>'
-  const mount = () => { document.documentElement.append(css, cap, cur) }
+  // An open dialog lies over the page and dims it. Caption and pointer go on top of it again each time one opens.
+  const up = () => { for (const e of [cap, cur]) { try { e.hidePopover() } catch {} try { e.showPopover() } catch {} } }
+  const modal = HTMLDialogElement.prototype.showModal
+  HTMLDialogElement.prototype.showModal = function () { modal.call(this); up() }
+  document.addEventListener('DOMContentLoaded', up)
+  const mount = () => { document.documentElement.append(css, cap, cur); up() }
   if (document.documentElement) mount(); else new MutationObserver((_, o) => { if (document.documentElement) { o.disconnect(); mount() } }).observe(document, { childList: true })
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
   let pos = JSON.parse(sessionStorage.getItem('film-pos') || '{"x":960,"y":520}')
   cur.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)'
   window.__film = {
-    caption(html) { cap.innerHTML = html || ''; cap.classList.toggle('on', !!html) },
+    caption(html) { cap.innerHTML = html || ''; cap.classList.toggle('on', !!html); up() },
     cursor(x, y, ms) { return new Promise((done) => { const a = { ...pos }, t0 = performance.now()
       const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = ease(k); pos = { x: a.x + (x - a.x) * e, y: a.y + (y - a.y) * e }
         cur.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)'; sessionStorage.setItem('film-pos', JSON.stringify(pos)); if (k < 1) requestAnimationFrame(step); else done() }
       requestAnimationFrame(step) }) },
-    ring(x, y) { const r = document.createElement('div'); r.className = 'film-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.documentElement.append(r); setTimeout(() => r.remove(), 700) },
+    ring(x, y) { const r = document.createElement('div'); r.className = 'film-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.popover = 'manual'; document.documentElement.append(r); try { r.showPopover() } catch {} setTimeout(() => r.remove(), 700) },
     scrollTo(y, ms) { return new Promise((done) => { const a = scrollY, t0 = performance.now()
       const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo(0, a + (y - a) * ease(k)); if (k < 1) requestAnimationFrame(step); else done() }
       requestAnimationFrame(step) }) },
@@ -72,6 +78,8 @@ export async function openFilm({ outDir, viewport = { width: 1200, height: 675 }
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // A new page load wipes the overlay: put the current caption back at once, so every shot carries its caption.
+  page.on('domcontentloaded', () => { page.evaluate((h) => window.__film && window.__film.caption(h), film.captionHtml).catch(() => {}) })
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   const cdp = await context.newCDPSession(page)
   const frames = []
@@ -82,7 +90,7 @@ export async function openFilm({ outDir, viewport = { width: 1200, height: 675 }
     frames.push({ file, ts: metadata.timestamp })
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
   })
-  const film = { browser, context, page, cdp, frames, errors, cues: [], caption: null, viewport, scale }
+  const film = { captionHtml: '', browser, context, page, cdp, frames, errors, cues: [], caption: null, viewport, scale }
   film.start = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(viewport.width * scale), maxHeight: Math.round(viewport.height * scale), everyNthFrame: 1 })
   return film
 }
@@ -97,6 +105,7 @@ export async function say(film, html) {
   if (film.caption) film.caption.end = at
   film.caption = { start: at, text: html.replace(/<[^>]+>/g, ''), end: null }
   film.cues.push(film.caption)
+  film.captionHtml = html
   await film.page.evaluate((h) => window.__film.caption(h), html)
 }
 
@@ -140,7 +149,8 @@ export async function finishFilm(film, outDir, name = 'take') {
   await sleep(0.4)
   await film.cdp.send('Page.stopScreencast')
   await sleep(0.3)
-  const fr = film.frames
+  // On a busy PC Chrome can send a picture before an older one. Each picture keeps its own time, so sort by that time.
+  const fr = [...film.frames].sort((a, b) => a.ts - b.ts).filter((f, i, all) => i + 1 === all.length || all[i + 1].ts > f.ts)
   if (fr.length < 10) throw new Error('too few frames: ' + fr.length)
   const t0 = fr[0].ts
   const list = fr.map((f, i) => `file '${f.file.replace(/\\/g, '/')}'` + (fr[i + 1] ? `\nduration ${(fr[i + 1].ts - f.ts).toFixed(5)}` : ''))

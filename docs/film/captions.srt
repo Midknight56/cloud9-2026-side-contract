@@ -1,103 +1,107 @@
 1
-00:00:00,514 --> 00:00:08,869
+00:00:00,747 --> 00:00:09,276
 Side Contract is for League coaches. In LCS 2026, red had first pick in 139 of 205 games.
 
 2
-00:00:08,919 --> 00:00:16,028
+00:00:09,326 --> 00:00:16,491
 Why? Riot added First Selection in 2026, after finding big gaps in side win rates.
 
 3
-00:00:16,078 --> 00:00:24,852
+00:00:16,541 --> 00:00:25,326
 A team picks a side or a pick order. The coach must plan for what the other team leaves.
 
 4
-00:00:24,902 --> 00:00:30,755
+00:00:25,376 --> 00:00:31,237
 The rulebooks say who chooses: the team that lost the last game.
 
 5
-00:00:30,805 --> 00:00:38,752
-So the loser chooses. In LCS it took red with first pick in 80 of 130 games.
+00:00:31,287 --> 00:00:39,235
+So the loser chooses. In LCS it played red with first pick in 80 of 130 games.
 
 6
-00:00:38,802 --> 00:00:46,321
+00:00:39,285 --> 00:00:46,847
 Blue won 59 percent. But the last winner is often stronger, and often lands on blue.
 
 7
-00:00:46,371 --> 00:00:53,056
+00:00:46,897 --> 00:00:53,590
 So here is the loser's own record: 58 wins in 130 games, 45 percent.
 
 8
-00:00:53,106 --> 00:01:00,626
-Now an opponent. LYON, by side and pick order, after a win and after a loss.
+00:00:53,640 --> 00:01:00,745
+Now an opponent: LYON. Its first picks when open, and the bans it opens with.
 
 9
-00:01:00,676 --> 00:01:07,778
-Its first picks when open, and the bans it opens with. All from real games.
+00:01:00,795 --> 00:01:08,325
+Its games by side and pick order, after a loss and after a win. All real.
 
 10
-00:01:07,828 --> 00:01:14,942
+00:01:08,375 --> 00:01:15,491
 Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.
 
 11
-00:01:14,992 --> 00:01:22,102
+00:01:15,541 --> 00:01:22,651
 The board: Cloud9 against LYON, one game each. Keep the side or the pick order?
 
 12
-00:01:22,152 --> 00:01:27,171
+00:01:22,701 --> 00:01:27,725
 Each panel holds opening cards, built from the real numbers.
 
 13
-00:01:27,221 --> 00:01:33,495
-Grades run from 0 to 9. Nine is the opening you prepared most.
+00:01:27,775 --> 00:01:34,889
+Grades run from 0 to 9. Nine is your preferred opening. Zero means no answer.
 
 14
-00:01:33,545 --> 00:01:38,576
+00:01:34,939 --> 00:01:39,962
 The coach can change any grade, then confirms the review.
 
 15
-00:01:38,626 --> 00:01:46,569
+00:01:40,012 --> 00:01:47,958
 The answer: keep first pick. Both of its replies grade 7 of 9. Second pick only 5.
 
 16
-00:01:46,619 --> 00:01:52,894
-On the day, the tracker follows the draft. Earlier picks leave the pool.
+00:01:48,008 --> 00:01:55,111
+On the day, the tracker follows the draft. Here: the real bans of Game 3.
 
 17
-00:01:52,944 --> 00:01:59,628
-Six bans, then the picks. Twenty steps in all, and each one is checked.
+00:01:55,161 --> 00:02:01,024
+Six bans, six picks, four bans, four picks. Each step is checked.
 
 18
-00:01:59,678 --> 00:02:03,875
-It counts what is left in each role.
+00:02:01,074 --> 00:02:06,940
+It counts what is left in each role, without the earlier picks.
 
 19
-00:02:03,925 --> 00:02:11,478
+00:02:06,990 --> 00:02:14,544
 One page for the booth shows both possible replies.
 
 20
-00:02:11,528 --> 00:02:17,385
+00:02:14,594 --> 00:02:20,446
 We checked 10 drafts against the public Leaguepedia record. All 10 match.
 
 21
-00:02:17,435 --> 00:02:22,042
+00:02:20,496 --> 00:02:25,103
 Any of 741 real series loads into the board.
 
 22
-00:02:22,092 --> 00:02:27,533
-Junie, the JetBrains agent, wrote each piece from a task file.
+00:02:25,153 --> 00:02:30,591
+Junie, the JetBrains agent, wrote the first version of each task.
 
 23
-00:02:27,583 --> 00:02:31,353
+00:02:30,641 --> 00:02:34,423
 One run: tests first, then the code.
 
 24
-00:02:31,403 --> 00:02:37,679
-Every run is logged: 8 tasks, 6 reviews. Rules live in the repo.
+00:02:34,473 --> 00:02:40,746
+Every run is logged: 9 tasks, 7 reviews. Rules live in the repo.
 
 25
-00:02:37,729 --> 00:02:41,089
-PyCharm and WebStorm checked the code.
+00:02:40,796 --> 00:02:47,350
+JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
 
 26
-00:02:41,139 --> 00:02:48,626
+00:02:47,400 --> 00:02:50,758
+PyCharm and WebStorm checked the code.
+
+27
+00:02:50,808 --> 00:02:58,303
 Side Contract turns a new rule into a plan a coach can use.

@@ -12,15 +12,17 @@ The old hinge artwork of the Board header is removed (the look replaces it), wit
 
 No number changed. Every count comes from the same `public-data` as 0.4.1.
 
+Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
+
 ## Release package
 
 File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `npm run portable`).
 
 ## Tests
 
-- `npm test`: 58 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
+- `npm test`: 61 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
 - Python: `python -m unittest discover -s prepare/tests -t .` 18 passed (new: the bundled font, pictures, server types, license).
-- `npm run test:browser`: 14 groups passed, including 200% text at 390 px, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
+- `npm run test:browser`: 19 groups passed, including 200% text at 390 px, no word cut in two and no empty place in seven screens and nine widths, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
 - `npm run test:portable`: passed (offline, interrupted update, a missing picture does not block the install).
 - Pictures of every screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 
