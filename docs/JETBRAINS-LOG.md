@@ -34,3 +34,5 @@
 | 2026-12-23 10:52 | lane lead, by hand | after task 12: one result line of the browser check put back; the check of a broken saved plan now waits for the page to load it | air-hunt | done | - |
 | 2026-12-23 10:57 | Junie review (Junie Lite) | sc-12-review | air-hunt | finished; it read only the loose fault report, and ran the 61 node tests: all pass | 4.1 |
 | 2026-12-23 11:05 | Junie review (Junie Lite) | sc-12b-review | air-hunt | finished; it read the whole branch: no defect found | 3.4 |
+| 2026-12-23 12:17 | PyCharm 2026.3.1 inspect (prepare) | Contest profile, fresh index, code after the fault hunt | air-hunt | 12 findings: test helper style only (unittest names, two duplicated fixture blocks); no product code finding | 0.6 |
+| 2026-12-23 12:18 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code after the fault hunt | air-hunt | 139 findings: template string noise (118 attribute values built by concatenation, 19 grammar notes on joined text, 2 duplicated lines); no defect | 0.8 |
