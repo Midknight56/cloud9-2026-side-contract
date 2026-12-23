@@ -20,8 +20,9 @@ const unzip = spawnSync('unzip', ['-o', '-q', ZIP, '-d', BUILD], { encoding: 'ut
 if (unzip.status !== 0) throw new Error('unzip failed: ' + unzip.stderr)
 
 const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').split('\n').filter((l) => l.startsWith('| 2026'))
-const tasks = log.filter((l) => l.includes('Junie task')).length
-const reviews = log.filter((l) => l.includes('Junie review')).length
+const hunt = fs.readFileSync(path.join(REPO, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed')) + 1   // the fault and the failing test, not the wide table above them
+const tasks = log.filter((l) => l.includes('| Junie task (')).length
+const reviews = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
 const pace = (html) => words(html) / 2.4 + 0.9   // seconds for one caption: spoken at a calm pace with a short pause
 
 const server = await serve([path.join(BUILD, 'dist'), REPO], PORT)
@@ -141,6 +142,9 @@ await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. Rule
   await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(2.6)
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=14' + what('rules for the agent')))
 })
+await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
+  await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + what('the fault hunt')))
+}, 6.6)
 await beat('PyCharm and WebStorm checked the code.', async () => {
   await page.goto(viewer('docs/film/inspections.txt', what('JetBrains code checks')))
 })
