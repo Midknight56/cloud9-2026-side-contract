@@ -8,7 +8,7 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** Real match data is turned into one small file by a tested step: [prepare/run.py](prepare/run.py) reads 745 series and keeps 1,709 complete drafts. Its totals are checked against counts made by a separate research script ([prepare/tests/test_real_totals.py](prepare/tests/test_real_totals.py)). The reply solver is checked against all 10,000 four grade boards ([tests/decision.test.mjs](tests/decision.test.mjs)). Every one of the 741 real series loads into the board for both teams without a ledger error ([tests/league.test.mjs](tests/league.test.mjs)). The work used Junie, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks) and [the inspection results](docs/INSPECTIONS.json).
+**Technological Implementation.** Real match data is turned into one small file by a tested step: [prepare/run.py](prepare/run.py) reads 745 series and keeps 1,709 complete drafts. Its totals are checked against counts made by a separate research script ([prepare/tests/test_real_totals.py](prepare/tests/test_real_totals.py)). The reply solver is checked against all 10,000 four grade boards ([tests/decision.test.mjs](tests/decision.test.mjs)). Every one of the 741 real series loads into the board for both teams without a ledger error ([tests/league.test.mjs](tests/league.test.mjs)). The work used Junie, JetBrains Air, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks), [the fault hunt in Air](docs/AIR-FAULT-HUNT.md) and [the inspection results](docs/INSPECTIONS.json).
 
 **Design.** The first screen is the facts, then Opponent, Board, Tracker, Ledger, Setup and Handout. The board gives four panels, a recommended right and a printed one page handout. Pictures of each screen are in [docs/evidence/0.5.0](docs/evidence/0.5.0). The browser check covers keyboard use, a 390 pixel phone width, no outside requests and axe accessibility scans ([tests/browser-check.mjs](tests/browser-check.mjs)).
 
@@ -44,7 +44,7 @@ python prepare/run.py
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | build and all node tests (58) |
+| `npm test` | build and all node tests (61) |
 | `npm run test:league` | the league data layer on the real file |
 | `npm run test:starter` | starter plans for up to 80 real series |
 | `npm run test:views` | the League, Opponent and Tracker views |
@@ -54,7 +54,7 @@ python prepare/run.py
 
 ## Tools
 
-Built with TypeScript and Node. JetBrains tools: Junie wrote the first version of each task, PyCharm and WebStorm inspected the code with the [Contest profile](.idea/inspectionProfiles/Contest.xml), and the [guidelines Junie follows](.junie/guidelines.md) are in the repo. How the work was done, with the proof: [AI_SHOWCASE.md](AI_SHOWCASE.md).
+Built with TypeScript and Node. JetBrains tools: Junie wrote the first version of each task, a coding agent in JetBrains Air ran [a fault hunt](docs/AIR-FAULT-HUNT.md), PyCharm and WebStorm inspected the code with the [Contest profile](.idea/inspectionProfiles/Contest.xml), and the [guidelines Junie follows](.junie/guidelines.md) are in the repo. How the work was done, with the proof: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 Side Contract is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
