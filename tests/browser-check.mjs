@@ -51,6 +51,22 @@ function wideTables() {
   return wide
 }
 
+// Runs in the page. Cards that stand in two columns must fill each row: a hole beside a card pushes the next card down.
+function emptyPlaces() {
+  const holes = []
+  for (const grid of document.querySelectorAll('.league-tables')) {
+    const area = grid.getBoundingClientRect()
+    const rows = new Map()
+    for (const card of grid.children) {
+      const box = card.getBoundingClientRect()
+      const row = rows.get(Math.round(box.top)) ?? { right: 0, title: '' }
+      rows.set(Math.round(box.top), { right: Math.max(row.right, box.right), title: card.querySelector('h2')?.textContent ?? '' })
+    }
+    for (const row of rows.values()) if (area.right - row.right > 2) holes.push(row.title)
+  }
+  return holes
+}
+
 // Runs in the page. Opens every fold of the screen, lists the words and dates that a narrow column cuts in two, then closes the folds again.
 function cutWords() {
   const folds = [...document.querySelectorAll('main details:not([open])')]
@@ -349,15 +365,18 @@ try {
     for (const view of ['league', 'opponent', 'tracker', 'history', 'setup', 'sheet', 'board']) {
       await demo.locator('#nav [data-view="' + view + '"]').click()
       assert.equal(await demo.evaluate(() => document.documentElement.scrollWidth), width, view + ' ' + width)
+      await demo.evaluate(() => document.fonts.ready)
       const words = await demo.evaluate(cutWords)
       if (words.length) cut.push(view + ' ' + width + ': ' + words.join(' '))
       const wide = await demo.evaluate(wideTables)
       if (wide.length && width > 360) cut.push(view + ' ' + width + ': table wider than its card: ' + wide.join(', '))
+      const holes = await demo.evaluate(emptyPlaces)
+      if (holes.length) cut.push(view + ' ' + width + ': empty place beside ' + holes.join(', '))
     }
   }
-  assert.deepEqual(cut, [], 'no word is cut in two, and every table fits its card')
+  assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, and no card has an empty place beside it')
   await demo.setViewportSize({ width: 1440, height: 950 })
-  results.push('No word is cut in two and every table fits its card, in seven screens and nine widths')
+  results.push('No word is cut in two, every table fits its card and no card has an empty place beside it, in seven screens and nine widths')
   await demo.locator('#files').click()
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
   results.push('Retry after blocked bundle, optional pictures omitted and corrupt stored model')
