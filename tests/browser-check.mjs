@@ -25,6 +25,22 @@ async function checkLook(page) {
 }
 
 
+// Runs in the page. Controls of the brand, the menu and the plan buttons that stand closer than 12 px, and the two buttons of the last recorded game.
+function tightControls() {
+  const groups = ['.brand', '#nav button', '.top-actions button'].map(selector => [...document.querySelectorAll(selector)])
+  const last = document.querySelector('[data-action="remove-game"]')
+  if (last) groups.push([last], [last.previousElementSibling])
+  const tight = []
+  groups.forEach((group, index) => {
+    for (const a of group) for (const b of groups.slice(index + 1).flat()) {
+      const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]
+      const gap = Math.max(q.left - p.right, p.left - q.right, q.top - p.bottom, p.top - q.bottom)
+      if (gap < 11.5) tight.push(a.textContent.trim().slice(0, 14) + ' | ' + b.textContent.trim().slice(0, 14) + ' ' + gap.toFixed(1))
+    }
+  })
+  return tight
+}
+
 const require = createRequire(import.meta.url)
 const output = resolve('test-results', JSON.parse(await readFile('package.json', 'utf8')).version)
 const leagueData = JSON.parse(await readFile('public-data/league.json', 'utf8'))
@@ -305,6 +321,7 @@ try {
     for (const view of ['history', 'setup', 'sheet', 'board']) {
       await demo.locator('#nav [data-view="' + view + '"]').click()
       assert.equal(await demo.evaluate(() => document.documentElement.scrollWidth), width, view + ' ' + width)
+      assert.deepEqual(await demo.evaluate(tightControls), [], view + ' ' + width + ': controls stand at least 12 px apart')
     }
     if (width === 1280) {
       await checkLook(demo)
