@@ -14,6 +14,8 @@ import {
   rosterFor,
   scopes,
   seriesEntries,
+  seriesTeam,
+  starterPlan,
   sideReading,
   suggestGrade,
   trackerSteps
@@ -63,6 +65,32 @@ test('team panels expose the expected Team Liquid Alienware totals', () => {
   assert.equal(lossesAfterPreviousGame, 15)
   assert.ok(panelTeams(league).some(row => row.team === 'Team Liquid Alienware' && row.league === panel.league))
   assert.equal(panelFor(league, 'No such team'), null)
+})
+
+test('series team resolution keeps teams without 2026 panels in their real series', () => {
+  const index = league.series.findIndex(series => series.t.some(team => panelFor(league, league.teams[team]) === null))
+  assert.notEqual(index, -1)
+  const series = league.series[index]
+  const teams = series.t.map(team => league.teams[team])
+  const withoutPanel = teams.find(team => panelFor(league, team) === null)
+  assert.ok(withoutPanel)
+  assert.equal(seriesTeam(league, index, withoutPanel, 'nobody'), withoutPanel)
+  assert.equal(seriesTeam(league, index, 'nobody', withoutPanel), withoutPanel)
+  assert.equal(seriesTeam(league, index, 'nobody', 'nobody'), teams[0])
+  assert.equal(seriesTeam(league, league.series.length, 'nobody', 'nobody'), '')
+})
+
+test('every real series resolves either participant to a valid starter plan', () => {
+  for (const [index, series] of league.series.entries()) {
+    for (const teamIndex of series.t) {
+      const team = league.teams[teamIndex]
+      let plan
+      assert.doesNotThrow(() => {
+        plan = starterPlan(league, contractFromSeries(league, index, seriesTeam(league, index, team, 'nobody'), 2))
+      }, `${series.i}: ${team}`)
+      assert.equal(plan.home, team, `${series.i}: ${team}`)
+    }
+  }
 })
 
 test('roster contains unique champions and valid lane roles', () => {

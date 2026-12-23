@@ -29,3 +29,6 @@
 | 2026-12-19 11:29 | Junie review (Junie Lite) | sc-look-review | task/look-050 | finished | 4 |
 | 2026-12-19 12:09 | PyCharm 2026.3.1 inspect (prepare) | Contest profile, fresh index, final 0.5.0 code | main | 13 findings: test helper style only (unittest setUp names, two duplicated fixture lines); no product code finding | 1 |
 | 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 140 findings: template string noise (118 attribute values built by concatenation, 19 grammar notes on joined text, 2 duplicated lines); no defect | 1 |
+| 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/11-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a corrected game winner left the wrong First Selection holder on the board | air-hunt | finished | 2.7 |
+| 2026-12-23 10:40 | Junie task (Junie Lite) | sc-12-series-team | air-hunt | finished | 7.2 |
+| 2026-12-23 10:52 | lane lead, by hand | after task 12: one result line of the browser check put back; the check of a broken saved plan now waits for the page to load it | air-hunt | done | - |

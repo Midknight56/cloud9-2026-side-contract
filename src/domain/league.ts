@@ -368,6 +368,15 @@ export function panelFor(l: League, team: string): Panel | null {
   return l.panels.find(panel => l.teams[panel.team] === team) ?? null
 }
 
+export function seriesTeam(l: League, seriesIndex: number, asked: string, ours: string): string {
+  const series = l.series[seriesIndex]
+  if (!series) return ''
+  const teams = series.t.map(index => l.teams[index])
+  if (teams.includes(asked)) return asked
+  if (teams.includes(ours)) return ours
+  return teams[0] ?? ''
+}
+
 export function rosterFor(l: League): Champion[] {
   return l.champions.map(champion => ({ id: champion.id, name: champion.name, roles: [...champion.roles], disabled: false }))
     .sort((a, b) => a.name.localeCompare(b.name))

@@ -4,7 +4,7 @@ import { assess, editableDraft, invalidateEditedReviews } from './domain/contrac
 import type { Assessment } from './domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from './domain/fixtures.js'
 import {
-  contractFromSeries, defaultContract, panelFor, panelTeams, parseLeague, starterPlan, suggestGrade, trackerSteps
+  contractFromSeries, defaultContract, panelFor, panelTeams, parseLeague, seriesTeam, starterPlan, suggestGrade, trackerSteps
 } from './domain/league.js'
 import type { League } from './domain/league.js'
 import { reviewCell } from './domain/openers.js'
@@ -629,8 +629,7 @@ function takeAction(button: HTMLElement): void {
         const seriesIndex = Number(index)
         const series = league.series[seriesIndex]
         if (!series) throw new Error('That series is no longer available.')
-        const teams = [...new Set(panelTeams(league).map(row => row.team))]
-        if (!teams.includes(loaderTeam)) loaderTeam = teams.includes(model.home) ? model.home : teams[0] ?? ''
+        loaderTeam = seriesTeam(league, seriesIndex, loaderTeam, model.home)
         const upTo = Math.min(4, Math.max(0, Math.floor(loaderUpTo)), Math.max(0, series.g.length - 1))
         replace(starterPlan(league, contractFromSeries(league, seriesIndex, loaderTeam, upTo)),
           'Series loaded. Review the openings and confirm them.')
