@@ -264,6 +264,9 @@ html { background: #090e2a; }
 /* The space between rows shows only when the bar wraps (up to about 1,100 px wide). */
 .topbar-inner { flex-wrap: wrap; row-gap: 12px; }
 .game-record-head > :last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.game-record-head { margin-bottom: 12px; }
+form + .small-note { margin-top: 12px; }
+@media (min-width: 720px) { #roster-text { font: 500 .9rem/1.5 ui-monospace, Consolas, monospace; tab-size: 15; } }
 nav button, .topbar nav button { white-space: nowrap; overflow-wrap: normal; }
 @media (max-width: 1400px) {
   nav { gap: .15rem; }

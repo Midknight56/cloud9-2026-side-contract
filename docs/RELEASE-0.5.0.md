@@ -12,7 +12,7 @@ The old hinge artwork of the Board header is removed (the look replaces it), wit
 
 The new look changes no number.
 
-Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. The sentences on League and the Board are plainer, and a series with no plan for Game 1 says so. The number above each bar stands clear of the 50 percent line. One LTA South game stood under a placeholder name in the feed. Its five players are the five of LEVIATÁN, so it counts for LEVIATÁN now. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
+Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. The sentences on League and the Board are plainer, and a series with no plan for Game 1 says so. The number above each bar stands clear of the 50 percent line. On Setup, the rules reference fits its box, the roster columns line up, and the note stands clear of its button. One LTA South game stood under a placeholder name in the feed. Its five players are the five of LEVIATÁN, so it counts for LEVIATÁN now. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
@@ -22,7 +22,7 @@ File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `np
 
 - `npm test`: 65 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
 - Python: `python -m unittest discover -s prepare/tests -t .` 19 passed (new: the bundled font, pictures, server types, license).
-- `npm run test:browser`: 19 groups passed, including 200% text at 390 px, no word cut in two and no empty place in seven screens and nine widths, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
+- `npm run test:browser`: 19 groups passed, including 200% text at 390 px, no word cut in two, no empty place and no cut or crowded text in seven screens and nine widths, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
 - `npm run test:portable`: passed (offline, interrupted update, a missing picture does not block the install).
 - Pictures of every screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 

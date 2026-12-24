@@ -451,7 +451,7 @@ export function contractFromSeries(l: League, seriesIndex: number, ourTeam: stri
     format: RULES,
     provenance: 'league',
     patch: series.g[Math.max(0, historyCount - 1)]?.p ?? series.g[0]?.p ?? '',
-    formatSource: 'League rulebooks 2026: LCS section 2.6.5 and LEC section 6.8.5 (loser of the previous game holds First Selection)',
+    formatSource: 'LCS 2.6.5 and LEC 6.8.5 rulebooks',
     rulesConfirmed: true,
     roster: rosterFor(l),
     history,

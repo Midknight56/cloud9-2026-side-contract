@@ -67,6 +67,21 @@ function emptyPlaces() {
   return holes
 }
 
+// Runs in the page. Text boxes that cut their text, text that stands closer than 12 px under a button, and roster columns that do not line up.
+function crowdedText() {
+  const found = [...document.querySelectorAll('main input')].filter(box => innerWidth > 360 && box.type === 'text' && box.scrollWidth > box.clientWidth + 1)
+    .map(box => box.name + ' cuts its text')
+  for (const text of document.querySelectorAll('main form + .small-note, main .game-calls')) {
+    const button = [...text.previousElementSibling.querySelectorAll('button')].at(-1)
+    const gap = button ? text.getBoundingClientRect().top - button.getBoundingClientRect().bottom : 12
+    if (gap < 11.5) found.push(text.textContent.trim().slice(0, 20) + ' ' + gap.toFixed(1) + ' px under a button')
+  }
+  const roster = document.querySelector('#roster-text')
+  const longest = Math.max(...(roster?.value.split(/[\t\n]/u) ?? []).map(part => part.length))
+  if (roster && innerWidth >= 720 && Number(getComputedStyle(roster).tabSize) <= longest) found.push('the roster columns do not line up')
+  return found
+}
+
 // Runs in the page. Opens every fold of the screen, lists the words and dates that a narrow column cuts in two, then closes the folds again.
 function cutWords() {
   const folds = [...document.querySelectorAll('main details:not([open])')]
@@ -372,9 +387,11 @@ try {
       if (wide.length && width > 360) cut.push(view + ' ' + width + ': table wider than its card: ' + wide.join(', '))
       const holes = await demo.evaluate(emptyPlaces)
       if (holes.length) cut.push(view + ' ' + width + ': empty place beside ' + holes.join(', '))
+      const crowded = await demo.evaluate(crowdedText)
+      if (crowded.length) cut.push(view + ' ' + width + ': ' + crowded.join(', '))
     }
   }
-  assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, and no card has an empty place beside it')
+  assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, no card has an empty place beside it, and no text is cut or crowded')
   await demo.setViewportSize({ width: 1440, height: 950 })
   results.push('No word is cut in two, every table fits its card and no card has an empty place beside it, in seven screens and nine widths')
   await demo.locator('#files').click()
