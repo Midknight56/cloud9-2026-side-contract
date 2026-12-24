@@ -35,12 +35,20 @@ Open http://127.0.0.1:4173/. Stop the server with Ctrl+C. The Windows package is
 `public-data/league.json` holds counts and ordered picks and bans made from the Cloud9 x JetBrains hackathon GRID starter data. It holds no raw feed files, event ids, timings or player names. [Data notice](public-data/DATA-NOTICE.md). To rebuild it from the starter data:
 
 ```powershell
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 $env:STL_DATA_DIR = "path\to\the\starter\data"
 python prepare/run.py
 ```
 
 ## Tests
+
+Install the parts once:
+
+```powershell
+python -m pip install -r requirements.txt
+npm ci
+npx playwright-core install chromium
+```
 
 | Command | What it checks |
 | --- | --- |
@@ -49,7 +57,7 @@ python prepare/run.py
 | `npm run test:starter` | starter plans for up to 80 real series |
 | `npm run test:views` | the League, Opponent and Tracker views |
 | `npm run test:browser` | the whole app in a headless browser |
-| `npm run test:portable` | the Windows package from a clean folder |
+| `npm run portable`, then `npm run test:portable` | the Windows package from a clean folder |
 | `python -m unittest discover -s prepare/tests -t .` | the prepare step (18 tests) |
 
 ## Tools
