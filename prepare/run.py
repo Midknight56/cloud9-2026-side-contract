@@ -91,6 +91,29 @@ def _roster_team_games(data_dir, series):
     return [pairs for _, pairs in sorted(grouped.items()) if len(pairs) == 5]
 
 
+# The feed holds one LTA South game of 2 February 2025 under a placeholder name. Its five players
+# are the five of LEVIATÁN, and the public result of that day is Isurus 1, LEVIATÁN 0.
+PLACEHOLDER_TEAMS = {"TBD-1": "LEVIATÁN"}
+
+
+def _use_real_teams(series):
+    """Give a game that stands under a placeholder name to its real team."""
+    games = [game for item in series for game in item["games"]]
+    ids = {team["name"]: team["id"] for game in games for team in game["teams"]}
+    for game in games:
+        for team in game["teams"]:
+            real = PLACEHOLDER_TEAMS.get(team["name"])
+            if real not in ids:
+                continue
+            old, team["id"], team["name"] = team["id"], ids[real], real
+            game["actions"] = [
+                (team["id"] if owner == old else owner, kind, champion)
+                for owner, kind, champion in game["actions"]
+            ]
+            if game["winner"] == old:
+                game["winner"] = team["id"]
+
+
 def _team_names(series):
     """One name per team id: the latest name seen. Rewrites the game records to use it."""
     id_to_name = {}
@@ -113,6 +136,7 @@ def _team_names(series):
 def _assemble(series, data_dir):
     series = [item for item in series if item["games"]]
     series.sort(key=lambda item: (item["date"], item["id"]))
+    _use_real_teams(series)
     team_id_to_name, teams = _team_names(series)
     team_index = {name: index for index, name in enumerate(teams)}
 

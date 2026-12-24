@@ -10,9 +10,9 @@ The champion pictures are Riot's Data Dragon square icons, bundled in the app (1
 
 The old hinge artwork of the Board header is removed (the look replaces it), with the tests that covered it.
 
-No number changed. Every count comes from the same `public-data` as 0.4.1.
+The new look changes no number.
 
-Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. The sentences on League and the Board are plainer, and a series with no plan for Game 1 says so. The number above each bar stands clear of the 50 percent line. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
+Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. The sentences on League and the Board are plainer, and a series with no plan for Game 1 says so. The number above each bar stands clear of the 50 percent line. One LTA South game stood under a placeholder name in the feed. Its five players are the five of LEVIATÁN, so it counts for LEVIATÁN now. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
@@ -21,7 +21,7 @@ File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `np
 ## Tests
 
 - `npm test`: 64 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
-- Python: `python -m unittest discover -s prepare/tests -t .` 18 passed (new: the bundled font, pictures, server types, license).
+- Python: `python -m unittest discover -s prepare/tests -t .` 19 passed (new: the bundled font, pictures, server types, license).
 - `npm run test:browser`: 19 groups passed, including 200% text at 390 px, no word cut in two and no empty place in seven screens and nine widths, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
 - `npm run test:portable`: passed (offline, interrupted update, a missing picture does not block the install).
 - Pictures of every screen: `docs/evidence/0.5.0/` (`npm run evidence`).

@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import tempfile
@@ -76,6 +77,24 @@ class RunTests(unittest.TestCase):
         with patch.dict(os.environ, {"STL_DATA_DIR": str(Path(run.ROOT) / "src")}):
             with self.assertRaisesRegex(ValueError, "inside this repository"):
                 run.main()
+
+    def test_a_game_under_a_placeholder_name_goes_to_its_real_team(self):
+        series, _ = load_series(self.data, workers=1)
+        second = copy.deepcopy(series[0])
+        second["id"], second["games"][0]["id"] = "s2", "g2"
+        names = {"blue-id": "TBD-1", "red-id": "Red Team"}
+        for team_info in series[0]["games"][0]["teams"]:
+            team_info["name"] = names[team_info["id"]]
+        real = next(item for item in second["games"][0]["teams"] if item["id"] == "blue-id")
+        real["id"], real["name"] = "lev-id", "LEVIATÁN"
+        actions = second["games"][0]["actions"]
+        second["games"][0]["actions"] = [("lev-id" if tid == "blue-id" else tid, kind, name) for tid, kind, name in actions]
+        second["games"][0]["winner"] = "lev-id"
+
+        league = run._assemble([*series, second], self.data)
+
+        self.assertEqual(league["teams"], ["LEVIATÁN", "Red Team"])
+        self.assertEqual([game["w"] for item in league["series"] for game in item["g"]], [0, 0])
 
     def test_rejects_colliding_champion_ids(self):
         series, _ = load_series(self.data, workers=1)

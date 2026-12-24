@@ -58,7 +58,7 @@ npx playwright-core install chromium
 | `npm run test:views` | the League, Opponent and Tracker views |
 | `npm run test:browser` | the whole app in a headless browser |
 | `npm run portable`, then `npm run test:portable` | the Windows package from a clean folder |
-| `python -m unittest discover -s prepare/tests -t .` | the prepare step (18 tests) |
+| `python -m unittest discover -s prepare/tests -t .` | the prepare step (19 tests) |
 
 ## Tools
 
