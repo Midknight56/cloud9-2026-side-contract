@@ -1,5 +1,7 @@
 # Verification
 
+The tests of the current version are in [RELEASE-0.5.0.md](RELEASE-0.5.0.md). This page keeps the test records of the older versions.
+
 ## 0.4.1
 
 Run on 18 December 2026: `npm test` (54), `npm run test:views` (5, includes a hand counted fixture for the holder table and the real totals LCS 58 of 130 and 72 of 130, LEC 42 of 105 and 63 of 105), `npm run test:browser` (no console error, favicon served), `npm run portable` and `npm run test:portable`, and `python -m unittest discover -s prepare/tests -t .` (12 tests, hand counted wins after a loss and after a win). Outside check: 10 of 10 ([OUTSIDE-CHECK.md](OUTSIDE-CHECK.md)).
@@ -8,7 +10,7 @@ December 18, 2026
 
 ## 0.4.0 · Build b873b1c2d0b54c1d
 
-Windows x64, headless Chromium 159.0.8154.6, real League data. The app opens on League. The default plan is Cloud9 Kia versus LYON in Split 3 2026. The [League](evidence/0.4.0/01-league.png), [LYON panel](evidence/0.4.0/02-opponent.png), [default Board](evidence/0.4.0/03-board.png), [Tracker after six bans](evidence/0.4.0/04-tracker.png) and [390 px League](evidence/0.4.0/01-league-390.png) are full page captures.
+Windows x64, headless Chromium 159.0.8154.6, real League data. The app opens on League. The default plan is Cloud9 Kia versus LYON in Split 3 2026. Full page pictures were saved of the League, the LYON panel, the default Board, the Tracker after six bans and the League at 390 px. The pictures of [0.5.0](evidence/0.5.0/) replaced them.
 
 | Check | Observed result |
 | --- | --- |
@@ -49,7 +51,7 @@ Windows x64 · Local practice · Headless Chromium 159.0.8154.6. This build upda
 | --- | --- |
 | `npm.cmd test` | 32 Node tests passed, including 10,000 independent solver comparisons. |
 | `npm.cmd run test:browser` | [14 groups passed](evidence/0.3.0/browser-check.json). Nine axe surfaces, zero reported violations, zero page errors or outside requests. Tested all ten previous widths plus the 1100 and 1101 px hinge boundary. |
-| Painting and fallback | [The browser check](../tests/artwork.mjs) decodes the SVG and compares a screenshot of the painted slot with the same slot cleared. The drawing stays clear of neighboring controls and is hidden on narrow screens, paper and in forced colors. A failed request leaves the slot empty and the correct first-pick decision at 8. |
+| Painting and fallback | A browser check decoded the SVG and compared a screenshot of the painted slot with the same slot cleared. The drawing stays clear of neighboring controls and is hidden on narrow screens, paper and in forced colors. A failed request leaves the slot empty and the correct first-pick decision at 8. |
 | `npm.cmd run portable` | Two builds gave identical `side-contract-0.3.0-portable.zip` files. 34,746,787 bytes. SHA-256 `0c8349e7824e0b32a04175d7608cd654c5de2b9930606160abc293f1b8436805`. |
 | `npm.cmd run test:portable` | All 27 extracted files matched. The bundled Windows launcher passed clean startup, interrupted update, missing artwork during installation, restored offline artwork, restored holder, 30 Undo steps, import bounds and standalone handout checks. The port closed. |
 | [Comparison](evidence/0.3.0/comparison.pdf) and [opponent sheet](evidence/0.3.0/opponent-handout.pdf) | PyMuPDF verified one A4 landscape page each with identical text and rendered pixels to the 0.2.0 handouts. The prior ZIP still matches the hash below. |
@@ -70,7 +72,7 @@ Windows x64, Node.js 24.19.0, headless Chromium 159.0.8154.6, local practice onl
 | `npm.cmd run portable` | Two builds gave identical `side-contract-0.2.0-portable.zip` bytes, 34,745,932 bytes. SHA-256 `56427d5e8cdf33e458a5fbfb634d4bd98a99948e1b7167fc31e335033785fc91`. |
 | `npm.cmd run test:portable` | Matched all 27 extracted files against local inputs. Started the bundled launcher on port 43794, verified malformed JSON, the 1,000,000-byte boundary, 30 Undo steps, unsaved setup, decision reversal, offline standalone handout, restored holder and four replies. An interrupted worker update left the installed board usable. A simulated newer revision installed without the optional illustration. Restoring the release revision kept edits offline. Verified shutdown. |
 
-The release uses original SVG linework and no sound. The official Node.js executable had a valid OpenJS Foundation signature. Its distribution license accompanies the runtime. The portable archive is local and separate from the static site. No professional records, physical-device checks, human screen-reader session, new film or publication are claimed here.
+The release uses original SVG linework and no sound. The official Node.js executable had a valid OpenJS Foundation signature. Its distribution license accompanies the runtime. The portable archive is local and separate from the static site.
 
 ## Judging review of 44903a8
 

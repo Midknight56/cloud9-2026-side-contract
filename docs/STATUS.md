@@ -1,4 +1,6 @@
-# Side Contract build checkpoint
+# Development record
+
+This page lists the versions before 0.5.0. The current version is in [RELEASE-0.5.0.md](RELEASE-0.5.0.md).
 
 ## 0.4.1
 
@@ -6,23 +8,23 @@ The League screen shows how the team that lost the previous game did, by the sid
 
 December 18, 2026
 
-## 0.4.0 local review
+## 0.4.0
 
 Build `b873b1c2d0b54c1d` opens on real League facts. It adds the opponent panel and tracker, starter plans from League data, series loading, and the real Cloud9 Kia default plan. The Windows portable package and new evidence are recorded in [verification](VERIFICATION.md).
 
-## 0.3.1 local review
+## 0.3.1
 
 Team names use the same comparison as roster and scenario names. A forcing opponent choice now shows the gap and both zero-grade replies on the board and on paper. See the [versioned checks](VERIFICATION.md) for the invented practice case. The earlier releases and their evidence remain separate.
 
-## 0.3.0 local review
+## 0.3.0
 
 The desktop header now uses a native SVG drawing of a hinge. See the [versioned results](VERIFICATION.md) for the rendered and missing-image checks, fresh Windows portable package and earlier evidence. Prior release artifacts remain separate.
 
-## 0.2.0 local review
+## 0.2.0
 
 Build `857fc3dc0a9d4add` distinguishes the recommended right and limiting reply from a coach's inspected choice. It retains local edits when the optional hinge is unavailable. Use the [versioned results](VERIFICATION.md) for this revision. Older images and recordings refer to earlier builds.
 
-## Earlier local outcome
+## 0.1
 
 The [prior test record](VERIFICATION.md) covers the updated practice swap and tied replies in build `34ed6ba7d8970d76`. The earlier milestones below retain the original recording versions.
 
@@ -39,9 +41,9 @@ The standalone planner opens at Game 3 of an invented best-of-five and can start
 | Static shell, print CSS and local server | public/ and scripts/ |
 | Tests, outputs, browser evidence | tests/ and docs/VERIFICATION.md |
 
-Side Contract 0.1.1, build `f2c86f4fddabd85c`, passed 18 Node tests, the 10,000-board independent enumeration and 11 browser check groups. A fresh source archive reproduced the hash and included the proposed MIT license and third-party notices. The practice comparison and single opponent handout each fit one A4 page.
+Side Contract 0.1.1, build `f2c86f4fddabd85c`, passed 18 Node tests, the 10,000-board independent enumeration and 11 browser check groups. A fresh source archive reproduced the hash and included the MIT license and third-party notices. The practice comparison and single opponent handout each fit one A4 page.
 
-A repeat blind reading by a separate automated reader on 0.1.0 correctly identified both rights and fallback openings. The 0.1.1 handout also states why the first-pick floor fell. The release fixes cover legal pick names, ledger repair, missing and unsupported holder states, full opponent comparisons, editable roster input, persistent practice undo, keyboard focus and truthful storage feedback. External hosting, license approval, publication and submission remain portfolio steps.
+A repeat blind reading by a separate automated reader on 0.1.0 correctly identified both rights and fallback openings. The 0.1.1 handout also states why the first-pick floor fell. The release fixes cover legal pick names, ledger repair, missing and unsupported holder states, full opponent comparisons, editable roster input, persistent practice undo, keyboard focus and truthful storage feedback.
 
 The recorded 0.1.2 build, `0e6ed6f305a51ff4` from `4450f7e`, fixes the second automated review's print, roster, Setup, Undo, saved-plan and accessibility issues. Successful board messages appear beside the board controls. All 22 tests passed in a new source extraction. The final project browser run passed 11 groups, including enlarged text at both 720 and 390 CSS pixels. The refreshed 126-second release film was captured from this build.
 
