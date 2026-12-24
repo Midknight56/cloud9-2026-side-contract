@@ -389,6 +389,9 @@ try {
       if (holes.length) cut.push(view + ' ' + width + ': empty place beside ' + holes.join(', '))
       const crowded = await demo.evaluate(crowdedText)
       if (crowded.length) cut.push(view + ' ' + width + ': ' + crowded.join(', '))
+      // Safari counts the hidden end of a long choice as page width, unless the list paints only inside its own box
+      const open = await demo.evaluate(() => [...document.querySelectorAll('select')].filter(list => !/paint|strict|content/u.test(getComputedStyle(list).contain)).length)
+      if (open) cut.push(view + ' ' + width + ': ' + open + ' lists can make the page wider in Safari')
     }
   }
   assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, no card has an empty place beside it, and no text is cut or crowded')
