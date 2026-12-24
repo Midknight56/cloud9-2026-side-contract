@@ -56,14 +56,14 @@ export function replaySeries(model: Contract): SeriesState {
     for (const pick of picks) {
       const label = championName(model, pick)
       const reason = availabilityReason(model, used, pick)
-      if (reason) rowErrors.push(label + ' (pick) — ' + reason + '.')
+      if (reason) rowErrors.push(label + ' cannot be picked. ' + reason + '.')
       if (pick && seenPicks.has(pick)) rowErrors.push(label + ' was picked twice in the same game.')
       if (pick) seenPicks.add(pick)
     }
     for (const ban of game.bans.filter(Boolean)) {
       const label = championName(model, ban)
       const reason = availabilityReason(model, used, ban)
-      if (reason) rowErrors.push(label + ' (ban) — ' + reason + '.')
+      if (reason) rowErrors.push(label + ' cannot be banned. ' + reason + '.')
       if (seenPicks.has(ban)) rowErrors.push(label + ' was both banned and picked.')
       if (seenBans.has(ban)) rowErrors.push(label + ' was banned twice.')
       seenBans.add(ban)
@@ -73,7 +73,7 @@ export function replaySeries(model: Contract): SeriesState {
     }
     if (!clinch && game.winner && ++wins[game.winner] === neededToWin) clinch = game.winner
     entries.push({ game: expected, enteringPool, errors: rowErrors })
-    errors.push(...rowErrors.map(error => 'Game ' + expected + ' — ' + error))
+    errors.push(...rowErrors.map(error => 'Game ' + expected + ': ' + error))
   })
 
   const nextGame = model.history.length + 1

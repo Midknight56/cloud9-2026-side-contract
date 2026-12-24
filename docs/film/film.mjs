@@ -65,11 +65,11 @@ await beat('A team picks a side or a pick order. The coach must plan for what th
   await moveTo(film, 'td:has-text("40 of 66")', 1200)
 })
 await beat('The rulebooks say who chooses: the team that <b>lost the last game</b>.', async () => {
-  await moveTo(film, '.league-panel caption, h2:has-text("The previous loser")', 1200).catch(() => {})
+  await moveTo(film, '.league-panel caption, h2:has-text("Next game for the previous loser")', 1200).catch(() => {})
 })
 await beat('So the loser chooses. In LCS it played red with first pick in <b>80 of 130</b> games.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#main-title')
-  await show(film, 'h2:has-text("The previous loser")', 1000, 90); await moveTo(film, 'td:has-text("80 of 130")', 1300)
+  await show(film, 'h2:has-text("Next game for the previous loser")', 1000, 90); await moveTo(film, 'td:has-text("80 of 130")', 1300)
 })
 await beat('Blue won 59 percent. But the last winner is often stronger, and often lands on blue.', async () => {
   await top(film, 700); await moveTo(film, '.caution', 1400)

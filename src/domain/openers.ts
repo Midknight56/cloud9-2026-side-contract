@@ -70,14 +70,14 @@ function scenarioIssues(model: Contract, series: SeriesState, key: CellKey, scen
   scenario.bans.forEach((ban, index) => {
     if (!ban) return
     const reason = availabilityReason(model, series.used, ban)
-    if (reason) issues.push('Projected ban ' + (index + 1) + ', ' + championName(model, ban) + ' — ' + reason + '.')
+    if (reason) issues.push('Projected ban ' + (index + 1) + ', ' + championName(model, ban) + ': ' + reason + '.')
   })
   if (key.endsWith('second')) {
     const opener = scenario.opponentOpener
     if (!opener) issues.push('Set the projected opponent opener.')
     if (opener) {
       const reason = availabilityReason(model, series.used, opener)
-      if (reason) issues.push(championName(model, opener) + ' (opponent opener) — ' + reason + '.')
+      if (reason) issues.push(championName(model, opener) + ' (opponent opener): ' + reason + '.')
       if (scenario.bans.includes(opener)) issues.push('The projected opener is already banned.')
     }
   } else if (scenario.opponentOpener) {
@@ -94,7 +94,7 @@ function judgeCard(model: Contract, series: SeriesState, scenario: Scenario, car
     const prevention = availabilityReason(model, series.used, pick.champion)
       || (banIndex !== -1 ? 'Projected ban ' + (banIndex + 1) : '')
       || (scenario.opponentOpener === pick.champion ? 'Projected opponent opener' : '')
-    if (prevention) reasons.push(championName(model, pick.champion) + ' — ' + prevention + '.')
+    if (prevention) reasons.push(championName(model, pick.champion) + ': ' + prevention + '.')
   }
   return { card, reasons, ready: reasons.length === 0 }
 }
@@ -138,7 +138,7 @@ function reviewStamp(model: Contract, key: CellKey, plan: CellPlan): string {
 export function evaluateCell(model: Contract, series: SeriesState, key: CellKey, plan: CellPlan): CellResult {
   const stamp = reviewStamp(model, key, plan)
   const structural = plan.cards.map(card => cardIssues(model, key, card))
-  const issues = plan.cards.flatMap((card, index) => structural[index].map(issue => (card.name || 'Response card') + ' — ' + issue))
+  const issues = plan.cards.flatMap((card, index) => structural[index].map(issue => (card.name || 'Response card') + ': ' + issue))
   if (!plan.scenarios.length) issues.push('Add at least one projected scenario.')
   const labels = plan.scenarios.map(row => nameKey(row.name))
   const scenarios = plan.scenarios.map(scenario => {

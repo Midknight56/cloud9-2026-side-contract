@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick, practiceContract, practicePickConflict } from '../dist/domain/fixtures.js'
@@ -16,6 +17,40 @@ function reviewed(model) {
   }
   return { model, value: assess(model) }
 }
+
+test('the board says what Game 1 preparation it has', () => {
+  const board = model => boardView(model, assess(model), 'blue', false, false, false)
+  const planned = practiceContract()
+  assert.match(board(planned), /\d+ of \d+ Game 1 prepared champions<\/strong> were used in earlier games\./u)
+  const later = practiceContract()
+  later.drafts = later.drafts.filter(draft => draft.game !== 1)
+  assert.match(board(later), /<p>This series has no plan for Game 1, so there is no earlier preparation to follow\.<\/p>/u)
+  assert.match(historyView(later, assess(later)), /<p>This series has no plan for Game 1\.<\/p>/u)
+  const start = practiceContract()
+  start.drafts = []
+  start.history = []
+  assert.match(board(start), /<p>Your Game 1 preparation shows here after you add response cards\.<\/p>/u)
+  assert.match(board(start), /Plan for the opponent’s best answer to each choice\./u)
+})
+
+test('no long dash stands between the words of an app text', () => {
+  const folder = new URL('../src/', import.meta.url)
+  const files = readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.ts'))
+  assert.ok(files.length > 10)
+  const found = files.flatMap(name => readFileSync(new URL(name.replaceAll('\\', '/'), folder), 'utf8').split('\n')
+    .flatMap((line, index) => / [—–] /u.test(line) ? [name + ':' + (index + 1)] : []))
+  assert.deepEqual(found, [])
+})
+
+test('a champion that is not available is named with its reason', () => {
+  const model = practiceContract()
+  const taken = model.history[0].home[0]
+  model.history[1].home[0] = taken
+  model.history[1].bans[0] = taken
+  const errors = assess(model).series.errors
+  assert.ok(errors.some(error => /^Game 2: .+ cannot be picked\. Already picked in Game 1\.$/u.test(error)), errors.join(' | '))
+  assert.ok(errors.some(error => /^Game 2: .+ cannot be banned\. Already picked in Game 1\.$/u.test(error)), errors.join(' | '))
+})
 
 test('both sides need distinct names after normalization, including in imported contracts', () => {
   for (const name of ['  Harbor  Club ', 'HARBOR\u2003Club', 'Ｈarbor\u00a0Club']) {

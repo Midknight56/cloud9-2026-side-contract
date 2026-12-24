@@ -129,7 +129,7 @@ try {
   await checkLook(page)
   const title = page.locator('#decision-title')
   assert.equal(await title.textContent(), 'First pick')
-  assert.match(await page.locator('.decision-callout').textContent(), /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Worst prepared grade 8\/9\./u)
+  assert.match(await page.locator('.decision-callout').textContent(), /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Lowest prepared grade: 8\/9\./u)
   assert.equal(await page.locator('#panel-red-first .panel-grade').textContent(), '8/9')
   await page.screenshot({ path: resolve(output, '01-board-desktop.png'), fullPage: true })
   await page.locator('#right-first').focus()
@@ -138,7 +138,7 @@ try {
   await page.keyboard.press('Enter')
   const modal = page.getByRole('dialog')
   await modal.getByRole('heading', { name: 'Red side, first pick', exact: true }).waitFor()
-  assert.match(await modal.textContent(), /Rift Stag — Projected ban 6/)
+  assert.match(await modal.textContent(), /Rift Stag: Projected ban 6\./)
   assert.match(await modal.textContent(), /Ember Lynx/)
   await page.screenshot({ path: resolve(output, '02-reply.png') })
   await page.keyboard.press('Escape')
@@ -160,8 +160,8 @@ try {
   assert.match(await page.locator('.paper-note').textContent(), /Tarn Lark → Ember Lynx/)
   assert.match(await page.locator('.paper-note').textContent(), /floor for keeping first pick drops from 8\/9 to 1\/9/u)
   const [before, after] = await page.locator('.paper-takeaway p').allTextContents()
-  assert.match(before, /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Worst prepared grade 8\/9\./u)
-  assert.match(after, /Keep second pick\. If Harbor Club takes red side, Cloud9 opens with Thistle Cat \+ Kettle Drake from blue side\. Worst prepared grade 4\/9\./u)
+  assert.match(before, /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Lowest prepared grade: 8\/9\./u)
+  assert.match(after, /Keep second pick\. If Harbor Club takes red side, Cloud9 opens with Thistle Cat \+ Kettle Drake from blue side\. Lowest prepared grade: 4\/9\./u)
   const comparison = await page.pdf({ path: resolve(output, 'comparison.pdf'), preferCSSPageSize: true, printBackground: false })
   assert.equal((comparison.toString('latin1').match(/\/Type\s*\/Page\b/gu) ?? []).length, 1)
   const handoutStart = page.waitForEvent('download')
@@ -514,8 +514,8 @@ try {
   verifyView((await viewsPage.locator('#main-title').textContent()).trim() === headline, 'League title matches its data headline')
   const caution = viewsPage.locator('.caution')
   verifyView(await caution.isVisible(), 'League caution is visible')
-  verifyView((await caution.textContent()).trim() === 'Blue\'s rate mixes the side with the team. The team that won the last game is often the stronger one, and it gets the choice that is left, which is usually blue. The next table is a fairer comparison. It shows no cause.', 'League caution text is exact')
-  const holderTable = viewsPage.locator('.league-tables table').filter({ hasText: 'How each team did, by what it ended up with' })
+  verifyView((await caution.textContent()).trim() === 'These rates mix two things: the side, and how strong the team on it is. The team that won the last game is often the stronger one, and it usually ends up on blue. The results by previous game below are a fairer comparison. They do not prove a cause.', 'League caution text is exact')
+  const holderTable = viewsPage.locator('.league-tables table').filter({ hasText: 'Results by side and pick order, after a loss and after a win' })
   const holderRows = await holderTable.locator('tbody tr').evaluateAll(rows => rows.map(row => ({
     league: row.querySelector('th')?.textContent?.trim(),
     result: row.querySelectorAll('th')[1]?.textContent?.trim()
@@ -533,6 +533,20 @@ try {
   })
   verifyView(styled.rules > 50, 'Stylesheets parsed with ' + styled.rules + ' rules')
   verifyView(styled.size >= 28 && styled.color !== 'rgb(0, 0, 0)', 'League title has its own style')
+  // The 50 percent line stays behind the number of each bar: the number looks the same with and without the line.
+  const barNumbers = viewsPage.locator('.bar-value')
+  const pictures = async () => {
+    const list = []
+    for (let index = 0; index < await barNumbers.count(); index++) list.push(await barNumbers.nth(index).screenshot())
+    return list
+  }
+  const withLine = await pictures()
+  const noLine = await viewsPage.addStyleTag({ content: '.bars::before { border-color: transparent !important; }' })
+  const withoutLine = await pictures()
+  await noLine.evaluate(style => style.remove())
+  verifyView(withLine.length >= 8, 'The chart shows a number on each bar')
+  const crossed = withLine.flatMap((picture, index) => picture.equals(withoutLine[index]) ? [] : [index + 1])
+  verifyView(crossed.length === 0, 'The 50 percent line runs through no bar number, crossed: ' + crossed.join(', '))
   await viewsPage.screenshot({ path: resolve(output, 'league-view.png'), fullPage: true })
 
   await viewsPage.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
@@ -586,6 +600,18 @@ try {
     const shortest = await viewsPage.evaluate(() => Math.min(...Array.from(document.querySelectorAll('button'))
       .filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().height)))
     verifyView(shortest >= 44, viewName + ' buttons are at least 44 pixels high')
+    if (viewName === 'league') for (const width of [320, 360, 390, 430]) {
+      await viewsPage.setViewportSize({ width, height: 844 })
+      const [blue, red] = await viewsPage.locator('.versus-side .small-label').evaluateAll(labels => labels.map(label => {
+        const words = document.createRange()
+        words.selectNodeContents(label)
+        const { left, right, height } = words.getBoundingClientRect()
+        return { left, right, height: Math.round(height) }
+      }))
+      verifyView(blue.height === red.height, 'Both side labels have the same number of lines at ' + width + ' pixels: ' + blue.height + ' and ' + red.height)
+      verifyView(blue.right <= width / 2 && red.left >= width / 2 + 16, 'Both side labels stay clear of the middle line at ' + width + ' pixels: ' + blue.right + ' and ' + red.left)
+    }
+    await viewsPage.setViewportSize({ width: 390, height: 844 })
   }
 
   await viewsPage.locator('#nav [data-view="board"]').click()

@@ -30,7 +30,7 @@ try {
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(600)
   await shot('01.png')                                              // the Versus split and the headline
-  await scrollTo('.league-tables > :nth-child(3)', 100); await shot('02.png')   // the previous loser, as tables
+  await scrollTo('.league-tables > :nth-child(3)', 100); await shot('02.png')   // the next game after a loss, as tables
   await go('opponent'); await page.getByLabel('Opponent').selectOption({ label: 'LYON' }); await page.waitForTimeout(400); await shot('03.png')   // opponent panel
   await scrollTo('.series-panel', 120); await shot('04.png')       // series between the teams
   await go('board')

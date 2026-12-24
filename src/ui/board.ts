@@ -55,7 +55,7 @@ export function takeaway(model: Contract, assessment: Assessment): string {
     const held = RIGHT_LABEL[choice.right].toLowerCase()
     const cards = openingNames(model, assessment, key)
     const reply = cards ? ' opens with <strong>' + h(cards) + '</strong>' : ' has no prepared opening'
-    const score = ' <strong>Worst prepared grade ' + choice.grade + '/9.</strong>' +
+    const score = ' <strong>Lowest prepared grade: ' + choice.grade + '/9.</strong>' +
       (choice.decisive.length > 1 ? ' Both replies tie.' : '')
     if (assessment.draft.holder === 'away') {
       const order = key.endsWith('first') ? 'first' : 'second'
@@ -170,7 +170,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
   const gameLabel = series.clinch ? 'Series complete' : 'Game ' + series.nextGame + ' / ' + model.bestOf
   return '<section class="hero"><div><div class="case-line"><span class="case-badge">' +
     (model.provenance === 'practice' ? 'Invented practice series' : 'Local coaching plan') + '</span><span>' + h(model.title || 'Untitled series') +
-    '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the strongest reply the opponent can leave you.</p></div>' +
+    '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the opponent’s best answer to each choice.</p></div>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
     '</span></span><span>' + series.eligible.length + ' eligible <i>·</i> ' + series.used.size + ' Fearless exclusions</span></div></section>' +
@@ -206,14 +206,17 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     (swapped && canUndoSwap ? '<button class="outline" data-action="undo-swap">Undo swap</button>' : '') + '</div></section>' : '') +
     '<div class="depth-summary">' + (assessment.retained.total
       ? '<p><strong>' + assessment.retained.lost.length + ' of ' + assessment.retained.total +
-      ' Game 1 prepared champions</strong> were used in earlier games.</p>' : '<p>Game 1 preparation will appear here once you add response cards.</p>') +
+      ' Game 1 prepared champions</strong> were used in earlier games.</p>' : series.nextGame > 1
+        ? '<p>This series has no plan for Game 1, so there is no earlier preparation to follow.</p>'
+        : '<p>Your Game 1 preparation shows here after you add response cards.</p>') +
     '<button class="text-button" data-action="view" data-view="history">Trace the series →</button></div>' +
     (series.errors.length > 0 ? '<section class="repair" aria-labelledby="repair-title"><h2 id="repair-title">Resolve ledger errors</h2>' +
       formMessage(series.errors) + '</section>' : '')
 }
 
 export function preparedList(model: Contract, assessment: Assessment): string {
-  if (!assessment.retained.lost.length) return '<p>No champions from the Game 1 preparation were carried out of the pool yet.</p>'
+  if (!assessment.retained.total) return '<p>This series has no plan for Game 1.</p>'
+  if (!assessment.retained.lost.length) return '<p>No champion from the Game 1 preparation has left the pool yet.</p>'
   return '<ul class="token-list">' + assessment.retained.lost.map(row =>
     '<li>' + h(championName(model, row.id)) + ' <small>Game ' + row.game + '</small></li>').join('') + '</ul>'
 }
