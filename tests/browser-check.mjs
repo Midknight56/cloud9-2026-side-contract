@@ -564,6 +564,20 @@ try {
   verifyView(withLine.length >= 8, 'The chart shows a number on each bar')
   const crossed = withLine.flatMap((picture, index) => picture.equals(withoutLine[index]) ? [] : [index + 1])
   verifyView(crossed.length === 0, 'The 50 percent line runs through no bar number, crossed: ' + crossed.join(', '))
+  // Bars that stand beside each other share one base line, also where a long heading breaks into two lines.
+  const chartSize = viewsPage.viewportSize(), uneven = []
+  for (const width of [320, 390, 768, 1024, 1280, 1366, 1440, 1500, 1536, 1600, 1920]) {
+    await viewsPage.setViewportSize({ width, height: 900 })
+    const groups = await viewsPage.locator('.side-chart .bar-group').evaluateAll(list => list.map(group => ({ left: Math.round(group.getBoundingClientRect().left), base: Math.round(group.querySelector('.bar-stack').getBoundingClientRect().bottom) })))
+    let row = []
+    for (const group of [...groups, null]) {
+      if (group && (row.length === 0 || group.left > row.at(-1).left)) { row.push(group); continue }
+      if (new Set(row.map(item => item.base)).size > 1) uneven.push(width + ': ' + row.map(item => item.base).join(' '))
+      row = [group]
+    }
+  }
+  await viewsPage.setViewportSize(chartSize)
+  verifyView(uneven.length === 0, 'The bars of a row share one base line, uneven at ' + uneven.join(' | '))
   await viewsPage.screenshot({ path: resolve(output, 'league-view.png'), fullPage: true })
 
   await viewsPage.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
@@ -599,6 +613,14 @@ try {
     await picker.selectOption(champion)
   }
   verifyView((await viewsPage.locator('.role-card').textContent()) !== roleBefore, 'Role counts change as bans are chosen')
+  const trackerSize = viewsPage.viewportSize(), tight = []
+  for (const width of [320, 390, 768, 1366, 1920]) {
+    await viewsPage.setViewportSize({ width, height: 900 })
+    const space = await viewsPage.locator('.tracker-controls').evaluate(row => row.nextElementSibling.getBoundingClientRect().top - row.getBoundingClientRect().bottom)
+    if (space < 12) tight.push(width + ': ' + space + ' px')
+  }
+  await viewsPage.setViewportSize(trackerSize)
+  verifyView(tight.length === 0, 'The first pick box stands clear of the draft order below it, too close at ' + tight.join(', '))
   await viewsPage.screenshot({ path: resolve(output, 'tracker-view.png'), fullPage: true })
   await viewsPage.locator('#tracker-step-select-6').evaluate((select, champion) => {
     select.add(new Option('Banned choice', champion))

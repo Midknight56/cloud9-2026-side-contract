@@ -135,8 +135,10 @@ tbody th { color: var(--ink); font-size: .95rem; letter-spacing: 0; text-transfo
 .panel-head h2 { margin: 0; }
 .panel-head .small-label { color: var(--accent); }
 
-.side-chart { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 6px; }
-.bar-group h3 { margin: 0 0 10px; font-size: .92rem; letter-spacing: .1em; text-transform: uppercase; text-align: center; }
+.side-chart { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 12px; padding-top: 6px; }
+/* All headings share one row and all bars share the next, so a heading of two lines moves no bar. */
+.bar-group { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); grid-row: span 2; row-gap: 0; }
+.bar-group h3 { align-self: end; margin: 0 0 10px; font-size: .92rem; letter-spacing: .1em; text-transform: uppercase; text-align: center; }
 .bar-group.blue h3 { color: var(--blue-soft); }
 .bar-group.red h3 { color: #ff8b9b; }
 .bars { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 8px; }

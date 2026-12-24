@@ -36,7 +36,7 @@
   .opponent-rankings li span:last-child { color: var(--quiet); margin-left: .35rem; }
   .series-panel { margin-top: 14px; }
   .table-scroll { width: 100%; overflow-x: auto; }
-  .tracker-controls { align-items: center; justify-content: space-between; }
+  .tracker-controls { align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .first-pick { display: flex; flex-wrap: wrap; gap: .35rem .8rem; align-items: center; }
   .first-pick legend { float: left; margin-right: .55rem; }
   .first-pick label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }

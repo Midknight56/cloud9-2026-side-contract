@@ -14,6 +14,8 @@ The new look changes no number.
 
 Fixes of December 23: a corrected game winner gives First Selection to the right team. A real series loads also when our team has no 2026 panel. On the Opponent screen, After a loss and After a win stand side by side. Every table keeps its words and dates whole, on laptops and on phones. The rows of buttons on a phone have 12 px between them. The sentences on League and the Board are plainer, and a series with no plan for Game 1 says so. The number above each bar stands clear of the 50 percent line. On Setup, the rules reference fits its box, the roster columns line up, and the note stands clear of its button. One LTA South game stood under a placeholder name in the feed. Its five players are the five of LEVIATÁN, so it counts for LEVIATÁN now. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
+Fixes of December 24: all bars of the win rate chart stand on one base line. A heading of two lines pushed some of them 16 pixels down before. On the Tracker, 14 pixels stand between the first pick box and the draft order.
+
 ## Release package
 
 File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `npm run portable`).
