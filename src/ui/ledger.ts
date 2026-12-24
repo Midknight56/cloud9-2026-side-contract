@@ -102,7 +102,7 @@ export function setupView(model: Contract): string {
     '>I verified the event rules, patch, disables and pick/ban order.</label><button class="accent" type="submit">Save event settings</button></form></section>' +
     '<section class="workspace-panel"><h2>Champion pool</h2><p>One champion per row. Enter four tab-separated fields as shown. ' +
     'Use Top, Jungle, Mid, Bot and Support. Separate flexible roles with a vertical bar.</p>' +
-    '<pre class="format-example">ember-lynx\tEmber Lynx\tTop|Jungle\teligible\nnight-ram\tNight Ram\tTop\tdisabled</pre>' +
+    '<pre class="format-example">aurora\tAurora\tMid|Top\teligible\nvi\tVi\tJungle\tdisabled</pre>' +
     '<form data-form="roster"><label>Import a roster text file<input id="roster-upload" type="file" accept=".tsv,.txt,text/plain,text/tab-separated-values"></label>' +
     '<label>Roster text<textarea name="roster" id="roster-text" spellcheck="false" rows="10">' + h(rosterText(model.roster)) +
     '</textarea></label><button class="accent" type="submit">Save champion pool</button></form>' +

@@ -166,8 +166,10 @@ test('repair an out-of-sequence imported game in place without targeting another
 
 test('the roster example can be pasted directly into the roster field', () => {
   const sample = setupView(practiceContract()).match(/<pre class="format-example">([^<]+)<\/pre>/u)[1]
+  const real = new Set(JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8')).champions.map(champion => champion.name))
+  for (const row of sample.split('\n')) assert.ok(real.has(row.split('\t')[1]), 'the example names a real champion: ' + row)
   const rows = parseRoster(sample)
-  assert.deepEqual(rows.map(row => [row.id, row.disabled]), [['ember-lynx', false], ['night-ram', true]])
+  assert.deepEqual(rows.map(row => [row.id, row.disabled]), [['aurora', false], ['vi', true]])
 })
 
 test('equal grades with mutually blocked picks explain the opening under each projection', () => {
