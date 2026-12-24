@@ -1,107 +1,107 @@
 1
-00:00:00,747 --> 00:00:09,276
+00:00:00,403 --> 00:00:08,768
 Side Contract is for League coaches. In LCS 2026, red had first pick in 139 of 205 games.
 
 2
-00:00:09,326 --> 00:00:16,491
+00:00:08,818 --> 00:00:15,919
 Why? Riot added First Selection in 2026, after finding big gaps in side win rates.
 
 3
-00:00:16,541 --> 00:00:25,326
+00:00:15,969 --> 00:00:24,747
 A team picks a side or a pick order. The coach must plan for what the other team leaves.
 
 4
-00:00:25,376 --> 00:00:31,237
+00:00:24,797 --> 00:00:30,651
 The rulebooks say who chooses: the team that lost the last game.
 
 5
-00:00:31,287 --> 00:00:39,235
+00:00:30,701 --> 00:00:38,640
 So the loser chooses. In LCS it played red with first pick in 80 of 130 games.
 
 6
-00:00:39,285 --> 00:00:46,847
+00:00:38,690 --> 00:00:46,209
 Blue won 59 percent. But the last winner is often stronger, and often lands on blue.
 
 7
-00:00:46,897 --> 00:00:53,590
+00:00:46,259 --> 00:00:52,957
 So here is the loser's own record: 58 wins in 130 games, 45 percent.
 
 8
-00:00:53,640 --> 00:01:00,745
+00:00:53,007 --> 00:01:00,114
 Now an opponent: LYON. Its first picks when open, and the bans it opens with.
 
 9
-00:01:00,795 --> 00:01:08,325
+00:01:00,164 --> 00:01:07,692
 Its games by side and pick order, after a loss and after a win. All real.
 
 10
-00:01:08,375 --> 00:01:15,491
+00:01:07,742 --> 00:01:14,855
 Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.
 
 11
-00:01:15,541 --> 00:01:22,651
+00:01:14,905 --> 00:01:22,005
 The board: Cloud9 against LYON, one game each. Keep the side or the pick order?
 
 12
-00:01:22,701 --> 00:01:27,725
+00:01:22,055 --> 00:01:27,079
 Each panel holds opening cards, built from the real numbers.
 
 13
-00:01:27,775 --> 00:01:34,889
+00:01:27,129 --> 00:01:34,245
 Grades run from 0 to 9. Nine is your preferred opening. Zero means no answer.
 
 14
-00:01:34,939 --> 00:01:39,962
+00:01:34,295 --> 00:01:39,317
 The coach can change any grade, then confirms the review.
 
 15
-00:01:40,012 --> 00:01:47,958
+00:01:39,367 --> 00:01:47,310
 The answer: keep first pick. Both of its replies grade 7 of 9. Second pick only 5.
 
 16
-00:01:48,008 --> 00:01:55,111
+00:01:47,360 --> 00:01:54,472
 On the day, the tracker follows the draft. Here: the real bans of Game 3.
 
 17
-00:01:55,161 --> 00:02:01,024
+00:01:54,522 --> 00:02:00,381
 Six bans, six picks, four bans, four picks. Each step is checked.
 
 18
-00:02:01,074 --> 00:02:06,940
+00:02:00,431 --> 00:02:06,291
 It counts what is left in each role, without the earlier picks.
 
 19
-00:02:06,990 --> 00:02:14,544
+00:02:06,341 --> 00:02:13,895
 One page for the booth shows both possible replies.
 
 20
-00:02:14,594 --> 00:02:20,446
+00:02:13,945 --> 00:02:19,800
 We checked 10 drafts against the public Leaguepedia record. All 10 match.
 
 21
-00:02:20,496 --> 00:02:25,103
+00:02:19,850 --> 00:02:24,461
 Any of 741 real series loads into the board.
 
 22
-00:02:25,153 --> 00:02:30,591
+00:02:24,511 --> 00:02:29,951
 Junie, the JetBrains agent, wrote the first version of each task.
 
 23
-00:02:30,641 --> 00:02:34,423
+00:02:30,001 --> 00:02:33,776
 One run: tests first, then the code.
 
 24
-00:02:34,473 --> 00:02:40,746
+00:02:33,826 --> 00:02:40,107
 Every run is logged: 9 tasks, 7 reviews. Rules live in the repo.
 
 25
-00:02:40,796 --> 00:02:47,350
+00:02:40,157 --> 00:02:46,717
 JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
 
 26
-00:02:47,400 --> 00:02:50,758
+00:02:46,767 --> 00:02:50,124
 PyCharm and WebStorm checked the code.
 
 27
-00:02:50,808 --> 00:02:58,303
+00:02:50,174 --> 00:02:57,653
 Side Contract turns a new rule into a plan a coach can use.
