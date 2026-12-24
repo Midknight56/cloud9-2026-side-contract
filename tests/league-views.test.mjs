@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
-import { defaultContract, holderResults, parseLeague, trackerSteps } from '../dist/domain/league.js'
+import { defaultContract, eventLabel, holderResults, panelTeams, parseLeague, seriesEntries, trackerSteps } from '../dist/domain/league.js'
 import { leagueView, opponentView } from '../dist/ui/league.js'
 import { trackerView } from '../dist/ui/tracker.js'
 
@@ -85,6 +85,12 @@ test('opponent view shows Team Liquid Alienware panel facts and champion names',
   assert.match(view, /Orianna/u)
 })
 
+test('an event names its league once', () => {
+  assert.equal(eventLabel({ league: 'LCS', split: 'Split 1', year: 2026 }), 'LCS Split 1 2026')
+  assert.equal(eventLabel({ league: 'LEC', split: 'LEC Versus', year: 2026 }), 'LEC Versus 2026')
+  for (const entry of seriesEntries(league, {})) assert.doesNotMatch(eventLabel(entry), /\b(\w+) \1\b/u)
+})
+
 test('tracker view renders twenty steps, first pick controls, and invalid duplicate choices', () => {
   const empty = trackerSteps(model, 'home', [], new Set())
   const view = trackerView(model, assess(model), { firstPick: 'home', chosen: [] })
@@ -124,6 +130,7 @@ test('the League view still works when the facts are small', () => {
 })
 
 test('opponent lists carry a champion portrait on every row', () => {
+  for (const { team } of panelTeams(league)) assert.doesNotMatch(opponentView(league, model, team), /\b1 times/u, team)
   const view = opponentView(league, model, 'Team Liquid Alienware')
   const rows = view.match(/<li class="champ-row">/gu) ?? []
   assert.ok(rows.length >= 8, 'first picks and bans show portraits')

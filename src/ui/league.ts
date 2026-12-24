@@ -1,6 +1,6 @@
 import type { Contract, CellKey } from '../domain/model.js'
 import {
-  holderResults, panelFor, panelTeams, percent, scopes, seriesEntries, sideReading
+  eventLabel, holderResults, panelFor, panelTeams, percent, scopes, seriesEntries, sideReading
 } from '../domain/league.js'
 import type { League, Scope } from '../domain/league.js'
 import { CELLS } from '../domain/model.js'
@@ -192,8 +192,8 @@ function championList(title: string, rows: { champion: number; picks?: number; o
     ? '<ol class="opponent-rankings">' + rows.slice(0, 8).map(row => {
       const champion = h(l.champions[row.champion]?.name ?? 'Unknown champion')
       const detail = row.picks !== undefined
-        ? 'picked ' + row.picks + ' of ' + row.open + ' times it was open'
-        : row.times + ' times'
+        ? row.open === 1 ? 'picked the 1 time it was open' : 'picked ' + row.picks + ' of ' + row.open + ' times it was open'
+        : row.times + (row.times === 1 ? ' time' : ' times')
       return '<li class="champ-row">' + portrait(l, row.champion, tone, 40) + '<span class="champ-name">' + champion + '</span><span class="champ-detail">' + detail + '</span></li>'
     }).join('') + '</ol>'
     : '<p class="muted">No recorded champions.</p>') + '</section>'
@@ -217,7 +217,7 @@ export function opponentView(l: League, model: Contract, selectedTeam: string): 
     h(model.home) + ' and ' + h(team) + '</h2>' + (series.length
       ? '<div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th>' +
         '<th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
-        series.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) +
+        series.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(eventLabel(entry)) +
           '</td><td>' + h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games +
           '</td><td><button class="outline" type="button" data-action="load-series" data-index="' + entry.index +
           '" data-team="' + h(model.home) + '" data-up-to="2" aria-label="Load series from ' + h(entry.date) + '">Load</button></td></tr>').join('') +

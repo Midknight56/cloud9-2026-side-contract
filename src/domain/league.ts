@@ -400,6 +400,11 @@ function entryFor(l: League, series: LeagueSeries, index: number): SeriesEntry {
   return { index, date: series.d, league: event.league, split: event.split, year: event.year, teams, bestOf: seriesBestOf(series), games: series.g.length, score: wins[0] + '-' + wins[1], winner }
 }
 
+/** "LEC Versus" and "LCK Cup" hold the name of their league already. */
+export function eventLabel(entry: { league: string; split: string; year: number }): string {
+  return (entry.split.startsWith(entry.league + ' ') ? '' : entry.league + ' ') + entry.split + ' ' + entry.year
+}
+
 export function seriesEntries(l: League, filter: { team?: string; opponent?: string; league?: string; year?: number } = {}): SeriesEntry[] {
   return l.series.map((series, index) => entryFor(l, series, index)).filter(entry => {
     if (filter.team && !entry.teams.includes(filter.team)) return false

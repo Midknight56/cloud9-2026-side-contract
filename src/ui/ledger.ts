@@ -2,7 +2,7 @@ import type { Assessment } from '../domain/contract.js'
 import type { Contract, PlayedGame } from '../domain/model.js'
 import type { League } from '../domain/league.js'
 import { RULES, championName, rosterText } from '../domain/model.js'
-import { panelTeams, seriesEntries } from '../domain/league.js'
+import { eventLabel, panelTeams, seriesEntries } from '../domain/league.js'
 import { championOptions, checked, formMessage, h, selected } from './html.js'
 import { preparedList } from './board.js'
 
@@ -46,7 +46,7 @@ export function historyView(
     '</select></label><label>Games already played<input id="series-up-to" name="upTo" type="number" min="0" max="4" step="1" value="' +
     Math.min(4, Math.max(0, loader.upTo)) + '"></label></div></form>' +
     (entries.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th><th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
-      entries.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(entry.league + ' ' + entry.split + ' ' + entry.year) + '</td><td>' +
+      entries.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(eventLabel(entry)) + '</td><td>' +
         h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games + '</td><td><button class="outline" type="button" data-action="load-series" data-index="' +
         entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
       '</tbody></table></div>' : '<p class="muted">No matching series.</p>')

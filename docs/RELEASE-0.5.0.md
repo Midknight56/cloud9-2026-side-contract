@@ -20,7 +20,7 @@ File: `dist/side-contract-0.5.0-portable.zip` (the hash prints at the end of `np
 
 ## Tests
 
-- `npm test`: 64 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
+- `npm test`: 65 passed (new: the Versus League view with its real numbers, the small-data case, portraits on every opponent row, every champion has a bundled picture).
 - Python: `python -m unittest discover -s prepare/tests -t .` 19 passed (new: the bundled font, pictures, server types, license).
 - `npm run test:browser`: 19 groups passed, including 200% text at 390 px, no word cut in two and no empty place in seven screens and nine widths, axe on every view (no violations), 44 px controls, the Versus look at ten widths and on paper.
 - `npm run test:portable`: passed (offline, interrupted update, a missing picture does not block the install).
