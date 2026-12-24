@@ -18,6 +18,8 @@
     --display: Rockwell, "Roboto Slab", Georgia, serif;
     font-family: var(--body);
   }
+  /* A phone on its side can make letters bigger by itself. Our sizes fit both ways, so it leaves them alone */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; overflow-wrap: anywhere; color: var(--ink); background: var(--bg); }
   button, input, textarea, select { font: inherit; }
   /* A list paints only inside its own box. Safari counts the hidden end of a long choice as page width without this */

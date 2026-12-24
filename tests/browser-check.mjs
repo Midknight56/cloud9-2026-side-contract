@@ -397,6 +397,17 @@ try {
   assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, no card has an empty place beside it, and no text is cut or crowded')
   await demo.setViewportSize({ width: 1440, height: 950 })
   results.push('No word is cut in two, every table fits its card and no card has an empty place beside it, in seven screens and nine widths')
+  // An iPhone zooms in on a box with small letters and stays zoomed. The page stops that there, and only there. The letters keep their size when a phone lies on its side.
+  for (const [name, userAgent] of [['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'], ['other', undefined]]) {
+    const pocket = await browser.newContext({ viewport: { width: 390, height: 664 }, serviceWorkers: 'block', ...(userAgent ? { userAgent } : {}) })
+    const hand = await pocket.newPage()
+    await hand.goto(base, { waitUntil: 'networkidle' })
+    const seen = await hand.evaluate(() => ({ view: document.querySelector('meta[name="viewport"]').content, letters: getComputedStyle(document.documentElement).textSizeAdjust }))
+    assert.equal(seen.view.includes('maximum-scale=1'), name === 'iPhone', name + ': ' + seen.view)
+    assert.equal(seen.letters, '100%', name + ': the browser may change the size of the letters')
+    await pocket.close()
+  }
+  results.push('The page asks Safari on an iPhone, and no other browser, not to zoom in on a box, and asks every phone to leave the letters at their size')
   await demo.locator('#files').click()
   await demo.getByRole('button', { name: 'Load Game 3 practice', exact: true }).click()
   results.push('Retry after blocked bundle, optional pictures omitted and corrupt stored model')

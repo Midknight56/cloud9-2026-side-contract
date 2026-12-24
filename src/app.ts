@@ -24,6 +24,8 @@ type View = 'league' | 'opponent' | 'board' | 'tracker' | 'history' | 'setup' | 
 type DialogMode = 'cell' | 'files' | 'clear' | 'review'
 const STORAGE_KEY = 'side-contract.plan.v1'
 const VIEWS: View[] = ['league', 'opponent', 'board', 'tracker', 'history', 'setup', 'sheet']
+// Safari on an iPhone zooms in when a finger opens a box with small letters, and the page stays zoomed. This stops it there. Two fingers still zoom.
+if (/iPhone.+Version\//.test(navigator.userAgent)) document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content += ', maximum-scale=1'
 const main = document.querySelector<HTMLElement>('#main')!
 const modal = document.querySelector<HTMLDialogElement>('#modal')!
 const modalTitle = document.querySelector<HTMLElement>('#modal-title')!
