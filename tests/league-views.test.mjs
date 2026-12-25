@@ -116,7 +116,7 @@ test('League opens as a Versus split: first picks by side, win rates, the loser 
   for (const value of ['>80<', '>34<', '>9<', '>7<']) assert.ok(view.includes(value), value)
   assert.match(view, /After a loss, teams played red with first pick in 80 of 130 next games\. They won 31 of those 80\./u)
   assert.match(view, /<h2>Next game for the team that lost<\/h2>/u)
-  assert.match(view, /<h2>Next game for the previous loser<\/h2>/u)
+  assert.match(view, /<h2>After a loss and after a win<\/h2>/u)
   assert.match(view, /<caption>Results by side and pick order, after a loss and after a win<\/caption>/u)
   assert.match(view, /<img class="champ[^"]*" src="\.\/c-[a-z0-9-]+\.webp"/u)
   assert.doesNotMatch(view, /invented|practice|sample|demo|simulated/iu)

@@ -513,7 +513,7 @@ try {
   }
   assert.equal(await demo.locator('#decision-title').textContent(), 'No safe reply')
   assert.match(await demo.locator('.decision-callout').textContent(), /Harbor Club can force a gap by taking blue side/)
-  assert.deepEqual(await demo.locator('.reply-option small').allTextContents(), ['Tied gaps', 'Tied gaps'])
+  assert.deepEqual(await demo.locator('.reply-option small').allTextContents(), ['Gap either way', 'Gap either way'])
   assert.doesNotMatch(await demo.locator('.board-layout').textContent(), /Better reply|Cloud9 chooses/)
   await demo.screenshot({ path: resolve(output, 'forced-gap.png'), fullPage: true })
   await demo.locator('#nav [data-view="sheet"]').click()
@@ -756,6 +756,8 @@ try {
   await gradeHint.getByRole('button', { name: /^Use [1-9]$/u }).click()
   verifyView(await editor.getByLabel('Coach grade').inputValue() === suggestedGrade, 'Use applies the suggested grade')
   verifyView(await editor.locator('#grade-inputs li').count() > 0, 'Grade explanation lists its input facts')
+  verifyView(/^Every champion starts at 5\. /u.test(await editor.locator('#grade-inputs li').first().textContent()), 'Grade explanation says where the grade starts')
+  verifyView((await editor.locator('#grade-inputs li').allTextContents()).slice(1).every(line => / · (0|[+-]\d)$/u.test(line)), 'Each fact says how many points it gives')
   await editor.getByRole('button', { name: 'Save opening card' }).click()
   verifyView((await editor.textContent()).includes('League grade check'), 'Suggested grade card saves')
   await viewsPage.keyboard.press('Escape')

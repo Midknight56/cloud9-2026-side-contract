@@ -102,7 +102,7 @@ export interface SeriesEntry {
 
 export interface GradeSuggestion {
   grade: number
-  inputs: { label: string; value: string }[]
+  inputs: { label: string; value: string; points: number }[]
   note: string
 }
 
@@ -469,7 +469,7 @@ function percentageValue(count: number, total: number): string {
 }
 
 export function suggestGrade(l: League, opts: { us: string; them: string; champion: string; used: ReadonlySet<string> }): GradeSuggestion {
-  if (opts.used.has(opts.champion)) return { grade: 1, inputs: [{ label: 'Already used', value: 'Already picked earlier in this series' }], note: 'Already picked earlier in this series' }
+  if (opts.used.has(opts.champion)) return { grade: 1, inputs: [{ label: 'Already used', value: 'Already picked earlier in this series', points: -4 }], note: 'Already picked earlier in this series' }
   const us = panelFor(l, opts.us)
   if (!us) return { grade: 5, inputs: [], note: 'No 2026 games for this team' }
   const them = panelFor(l, opts.them)
@@ -479,22 +479,19 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
   const ourWins = our?.wins ?? 0
   const opponentPicks = opponent?.picks ?? 0
   const bans = opponent?.firstThreeBans ?? 0
+  const winRate = ourPicks >= 3 ? ourWins / ourPicks : null
+  const banShare = them ? bans / them.games : 0
   const inputs = [
-    { label: 'Our record', value: our ? our.wins + ' wins in ' + our.picks + ' games' : '0 wins in 0 games' },
-    { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')' },
-    { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')' },
-    { label: 'Opponent plays it', value: opponentPicks + ' picks in ' + (them?.games ?? 0) + ' games (' + percentageValue(opponentPicks, them?.games ?? 0) + ')' }
+    { label: 'Our record', value: our ? our.wins + ' wins in ' + our.picks + ' games' : '0 wins in 0 games',
+      points: winRate === null ? 0 : winRate >= 0.6 ? 2 : winRate >= 0.5 ? 1 : winRate < 0.4 ? -1 : 0 },
+    { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')',
+      points: us.games > 0 && ourPicks / us.games >= 0.2 ? 1 : 0 },
+    { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')',
+      points: banShare >= 0.3 ? -2 : banShare >= 0.15 ? -1 : 0 },
+    { label: 'Opponent plays it', value: opponentPicks + ' picks in ' + (them?.games ?? 0) + ' games (' + percentageValue(opponentPicks, them?.games ?? 0) + ')',
+      points: them && them.games > 0 && opponentPicks / them.games >= 0.25 ? -1 : 0 }
   ]
-  let grade = 5
-  if (ourPicks >= 3) {
-    if (ourWins / ourPicks >= 0.6) grade += 2
-    else if (ourWins / ourPicks >= 0.5) grade++
-    else if (ourWins / ourPicks < 0.4) grade--
-  }
-  if (us.games > 0 && ourPicks / us.games >= 0.2) grade++
-  if (them && bans / them.games >= 0.3) grade -= 2
-  else if (them && bans / them.games >= 0.15) grade--
-  if (them && them.games > 0 && opponentPicks / them.games >= 0.25) grade--
+  const grade = inputs.reduce((sum, input) => sum + input.points, 5)
   return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ 2026 pick and ban results.' }
 }
 
@@ -524,10 +521,14 @@ export function starterPlan(l: League, contract: Contract): Contract {
   const ownRecords = (ourPanel?.record ?? []).slice().sort((a, b) =>
     b.picks - a.picks || b.wins - a.wins || panelChampion(a.champion).name.localeCompare(panelChampion(b.champion).name))
   const squeezeBans = [...usualBans]
+  let squeezeName = 'A second set of bans'
   if (ourPanel) {
     const ownBan = ownRecords.map(row => panelChampion(row.champion).id)
       .find(champion => eligible.has(champion) && !squeezeBans.includes(champion))
-    if (ownBan && squeezeBans.length === 6) squeezeBans[5] = ownBan
+    if (ownBan && squeezeBans.length === 6) {
+      squeezeBans[5] = ownBan
+      squeezeName = 'Usual bans and our most played'
+    }
   } else {
     const fallbackBan = result.roster.find(champion => eligible.has(champion.id) && !squeezeBans.includes(champion.id))
     if (fallbackBan && squeezeBans.length === 6) squeezeBans[5] = fallbackBan.id
@@ -572,7 +573,7 @@ export function starterPlan(l: League, contract: Contract): Contract {
     const second = key.endsWith('second')
     const scenarios: Scenario[] = [
       { id: 'usual', name: 'Their usual bans', bans: [...usualBans], opponentOpener: '' },
-      { id: 'squeeze', name: 'Squeeze on our best', bans: [...squeezeBans], opponentOpener: '' }
+      { id: 'squeeze', name: squeezeName, bans: [...squeezeBans], opponentOpener: '' }
     ]
     if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
 

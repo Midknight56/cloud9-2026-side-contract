@@ -104,7 +104,7 @@ export function panelView(model: Contract, assessment: Assessment, route: PanelR
       (scenario ? sorted.map(result => response(model, result, scenario.best.includes(result))).join('') :
         draft.cards.map(card => response(model, { card, reasons: ['Add a projection to check legality.'], ready: false }, false)).join('')) +
       '<form class="review-panel" data-form="review-panel"><h3>Coach review</h3>' +
-      (cell.reviewed ? '<p>Reviewed for the current ledger and assumptions. Editing a projection or card reopens review.</p>' :
+      (cell.reviewed ? '<p>You reviewed this panel. A change of the series, a projection or a card asks for a new review.</p>' :
         '<p>Confirm that you reviewed every scenario for this panel under the current ledger.</p>') +
       formMessage(cell.issues) + (!cell.canReview && assessment.series.errors.length ? '<p>Resolve the ledger errors before review.</p>' : '') +
       cell.gaps.map(row => '<label class="checkbox"><input name="gap" type="checkbox" value="' + h(row.scenario.id) +

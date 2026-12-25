@@ -51,7 +51,7 @@ export function historyView(
         entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
       '</tbody></table></div>' : '<p class="muted">No matching series.</p>')
   return '<section class="subhero"><div><div class="small-label">Full Fearless</div><h1 id="main-title">Series ledger</h1>' +
-    '<p>Every final pick leaves the pool for both teams. Previous bans expire after that game.</p></div>' +
+    '<p>A picked champion is gone for both teams for the rest of the series. A ban counts for one game only.</p></div>' +
     (model.provenance === 'practice' ? '<div class="preset-game"><span class="small-label">Replay the practice series</span>' +
       '<div aria-label="Practice game" class="preset-buttons">' + [1, 2, 3, 4, 5, 6].map(game =>
         '<button class="outline" data-action="practice-game" data-game="' + game + '" aria-pressed="' +
@@ -77,7 +77,7 @@ export function historyView(
     '</section><aside class="workspace-panel availability"><h2>Pool accounting</h2><dl><div><dt>Eligible at Game 1</dt><dd>' +
     series.rosterAtStart + '</dd></div><div><dt>Fearless exclusions</dt><dd>' + series.used.size +
     '</dd></div><div><dt>' + (series.clinch ? 'Unpicked at close' : 'Eligible before current bans') + '</dt><dd>' + series.eligible.length +
-    '</dd></div></dl><h3>Lost Game 1 preparation</h3>' + preparedList(model, assessment) +
+    '</dd></div></dl><h3>Prepared for Game 1, already used</h3>' + preparedList(model, assessment) +
     '<h3>Exclusions by game</h3><table><thead><tr><th scope="col">Before game</th><th scope="col">Excluded</th><th scope="col">Eligible</th></tr></thead><tbody>' +
     series.entries.map(entry => '<tr><th scope="row">' + entry.game + '</th><td>' + (series.rosterAtStart - entry.enteringPool) +
       '</td><td>' + entry.enteringPool + '</td></tr>').join('') + (series.clinch ? '' : '<tr><th scope="row">' + series.nextGame +

@@ -115,8 +115,8 @@ function inspectedChoice(assessment: Assessment, right: Right): Choice | undefin
 
 function replyLabel(assessment: Assessment, choice?: Choice): string {
   if (!choice) return 'Reply pending'
-  if (choice.grade === 0) return choice.decisive.length > 1 ? 'Tied gaps' : 'Reviewed gap'
-  if (choice.decisive.length > 1) return 'Tied replies'
+  if (choice.grade === 0) return choice.decisive.length > 1 ? 'Gap either way' : 'Reviewed gap'
+  if (choice.decisive.length > 1) return 'Same either way'
   return assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply'
 }
 
@@ -186,7 +186,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Floor') + '</span></div>' + choiceList(assessment, right) +
     replyBar(model, assessment, right) + '</aside>' +
     '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
-    '<p>Side and order for ' + h(model.home || 'your team') + (draft.holder ? ' · Inspecting ' + h(model[draft.holder]) + ' taking ' + RIGHT_LABEL[right].toLowerCase() : '') + '.</p></div><div class="board-legend">' +
+    '<p>Side and pick order for ' + h(model.home || 'your team') + '.' + (draft.holder ? ' Shown: ' + h(model[draft.holder]) + ' takes ' + RIGHT_LABEL[right].toLowerCase() + '.' : '') + '</p></div><div class="board-legend">' +
     '<span class="legend-line" aria-hidden="true"></span>' + replyLabel(assessment, inspectedChoice(assessment, right)) + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +

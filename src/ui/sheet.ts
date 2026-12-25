@@ -106,7 +106,7 @@ function sheet(input: SheetInput, caption: string, comparison = false): string {
       shared.map(row => (row.slot + 1) + ' ' + h(championName(model, row.champion))).join(' · ') + '</p>' : '') +
     '<div class="paper-openers' + (trimmed ? ' paper-limiting' : '') + '">' + detailKeys.map(key => detail(input, key, shared)).join('') + '</div>' +
     '<footer class="paper-footer">Grades compare the prepared initial turn. 9 preferred, 5 practiced, 1 emergency, ' +
-    '0 reviewed gap. Bans and opposing openers are assumptions. The board does not estimate win rates or cover later turns.' +
+    '0 reviewed gap. Bans and opposing openers are assumptions. The starter plan takes them from the opponent’s 2026 games. The board does not estimate win rates or cover later turns.' +
     (model.provenance === 'practice' ? ' This exercise uses invented champions, grades and results.' : '') + '</footer></article>'
 }
 
@@ -140,7 +140,7 @@ export function paperBody(current: SheetInput, baseline: SheetInput | null): str
 
 export function handoutView(current: SheetInput, baseline: SheetInput | null): string {
   return '<section class="subhero"><div><div class="small-label">Coaching handout</div><h1 id="main-title">Take the reply with you.</h1>' +
-    '<p>Each branch leaves two openings. The sheet records the grade, card and assumptions that decide the reply.</p></div></section>' +
+    '<p>Each choice leaves the other team one answer: a side or a pick order. The sheet shows the grade and the card for both.</p></div></section>' +
     '<div class="sheet-actions"><button class="accent" data-action="print">Print / PDF</button>' +
     '<button class="outline" data-action="save-handout">Download handout</button><button class="outline" data-action="save-plan">Save plan JSON</button>' +
     '<button class="text-button" data-action="' + (baseline ? 'clear-baseline' : 'keep-baseline') + '">' +

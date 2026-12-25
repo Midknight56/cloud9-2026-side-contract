@@ -58,7 +58,7 @@ function winRateTable(values: Scope[]): string {
 }
 
 function previousLoserTable(l: League, values: Scope[]): string {
-  return '<section class="workspace-panel league-panel"><h2>Next game for the previous loser</h2><table><caption>' +
+  return '<section class="workspace-panel league-panel"><h2>After a loss and after a win</h2><table><caption>' +
     'In Game 2 and later the team that lost the previous game holds First Selection (LCS rulebook 2.6.5, LEC rulebook 6.8.5). It takes a side or a pick order, and the other team takes what is left.</caption><thead><tr>' +
     '<th scope="col">League</th>' + Object.values(CELL_LABEL).map(label => '<th scope="col">' + h(label) + '</th>').join('') +
     '</tr></thead><tbody>' + values.map(scope => {

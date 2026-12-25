@@ -456,10 +456,14 @@ function updateGradeHint(): void {
   use.dataset.grade = String(suggested)
   use.textContent = 'Use ' + suggested
   hint.append(use)
+  const start = document.createElement('li')
+  start.textContent = 'Every champion starts at 5. Each fact adds or takes points.' + (suggestions.length > 1 ? ' The lower champion gives the grade.' : '')
+  inputs.append(start)
   for (const { champion, suggestion } of suggestions) {
     for (const input of suggestion.inputs) {
       const item = document.createElement('li')
-      item.textContent = (suggestions.length > 1 ? championName(model, champion) + ' · ' : '') + input.label + ': ' + input.value
+      item.textContent = (suggestions.length > 1 ? championName(model, champion) + ' · ' : '') + input.label + ': ' + input.value +
+        ' · ' + (input.points > 0 ? '+' : '') + input.points
       inputs.append(item)
     }
   }

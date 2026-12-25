@@ -83,7 +83,6 @@
     "said": "We checked 10 drafts against the public Leaguepedia record. All 10 match.",
     "proof": "docs/OUTSIDE-CHECK.md"
   },
-  "status": "draft",
   "kind": "public source",
   "rule_text": "docs/RULES-SOURCE.md: in Game 2 and later the team that lost the previous game holds First Selection (LCS rulebook 2.6.5, LEC rulebook 6.8.5)."
 }

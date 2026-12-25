@@ -61,7 +61,7 @@ test('versioned plans preserve legal sizes and reject each exceeded array limit'
 test('an inspected weaker right does not replace the recommended right', () => {
   const model = practiceContract()
   const board = boardView(model, assess(model), 'blue', false, true, false)
-  assert.match(board, /Inspecting Cloud9 taking blue side/)
+  assert.match(board, /Shown: Cloud9 takes blue side\./)
   assert.match(board, /First pick<small>Recommended/)
   assert.match(board, /id="right-blue"[^>]+aria-pressed="true"/)
 })

@@ -166,6 +166,8 @@ test('grade suggestions are repeatable, bounded, and recognize used champions an
     const grade = suggestGrade(league, options)
     assert.ok(Number.isInteger(grade.grade) && grade.grade >= 1 && grade.grade <= 9)
     assert.deepEqual(suggestGrade(league, options), grade)
+    const points = grade.inputs.reduce((sum, input) => sum + input.points, 5)
+    assert.equal(grade.grade, Math.min(9, Math.max(1, points)), 'the listed points add up to the suggested grade')
   }
   const used = suggestGrade(league, { us: teams[0], them: teams[1], champion: champion.id, used: new Set([champion.id]) })
   assert.equal(used.grade, 1)

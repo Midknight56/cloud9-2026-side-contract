@@ -85,7 +85,7 @@ test('a limiting opponent right with two reviewed gaps never recommends either o
     assert.doesNotMatch(copy, /Play the reply|Better reply|Cloud9 chooses|Consider /)
   }
   assert.match(board, /Forces a gap/)
-  assert.match(board, /Tied gaps/)
+  assert.match(board, /Gap either way/)
   assert.match(print, /<strong>0<\/strong> \(gap\) \(tie\)/)
   // Another inspected right still has a real reply. Keep the limiting verdict visible.
   const other = boardView(model, gap.value, 'red', false, false, false)
@@ -101,7 +101,7 @@ test('equal positive replies remain alternatives with the same grade', () => {
   const plan = reviewed(model)
   const board = boardView(model, plan.value, 'blue', false, false, false)
   assert.match(board, /Play the reply/)
-  assert.match(board, /Tied replies/)
+  assert.match(board, /Same either way/)
   assert.doesNotMatch(board, /Better reply|Forces a gap/)
   assert.match(paperBody(plan, null), /<strong>6<\/strong> \(tie\)/)
 })
