@@ -90,10 +90,10 @@ await beat('One page goes to the booth. It shows the plan <b>for both answers</b
 await beat('Any of <b>741 real series</b> from 2025 and 2026 loads into the board. Here is Team Liquid.', async () => {
   await view('history'); await sleep(0.6); await click(film, '#loader summary', { ms: 500 }); await show(film, '#loader', 500, 90); await click(film, '#loader button:has-text("Load") >> nth=1', { ms: 800 }); await sleep(0.6); await view('board'); await moveTo(film, '.series-score', 600, 0, 50); await sleep(0.5); await moveTo(film, '#panel-blue-first', 700, 100, 0)
 }, 9.5)
-await beat('We checked 10 drafts against the public <b>Leaguepedia</b> record. Bans, picks and winner: <b>all 10 match</b>.', async () => { await openScene(film, scene('outside')) }, 8.6)
-await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> hunted for faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
-await beat('Air found one that our tests had missed. After a corrected result, the board let <b>the wrong team</b> choose.', async () => { await openScene(film, scene('fault')) })
-await beat('A new test failed. After the fix it passes. Now <b>the team that lost</b> the corrected game chooses.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8)
+await beat('The public <b>Leaguepedia</b> record holds these drafts too. We compared 10, with bans, picks and winner: <b>all 10 match</b>.', async () => { await openScene(film, scene('outside')) }, 8)
+await beat('The <b>Junie</b> agent worked from 9 task files. <b>PyCharm</b> and <b>WebStorm</b> left style notes, no defect. <b>JetBrains Air</b> found two real faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
+await beat('One of the two: after a corrected result, the board let <b>the wrong team</b> choose. Every test was green.', async () => { await openScene(film, scene('fault')) }, 8.8)
+await beat('We wrote the missing test and fixed the board. Now <b>the team that lost</b> the corrected game chooses.', async () => { await openScene(film, scene('fault&fixed=1')) }, 7.4)
 await beat('Side Contract turns a new rule into <b>a plan a coach can use</b>.', async () => {
   await openApp(film, base + '/', '#main-title'); await moveTo(film, '#main-title', 1200, -160, 30)
 })
