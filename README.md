@@ -52,7 +52,7 @@ npx playwright-core install chromium
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | build and all node tests (61) |
+| `npm test` | build and all node tests (65) |
 | `npm run test:league` | the league data layer on the real file |
 | `npm run test:starter` | starter plans for up to 80 real series |
 | `npm run test:views` | the League, Opponent and Tracker views |
