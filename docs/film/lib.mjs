@@ -39,18 +39,22 @@ const overlay = (key) => `
   #film-caption.on { opacity: 1 }
   #film-caption b { color: var(--film-key, #64e5e3); font-weight: 700 }
   #film-cursor { position: fixed; left: 0; top: 0; z-index: 2147483001; width: 30px; height: 30px; pointer-events: none; visibility: visible !important; transform: translate(-100px,-100px) }
+  #film-dot { position: fixed; left: 0; top: 0; width: 2px; height: 2px; background: #000; opacity: .01; pointer-events: none; visibility: visible !important; z-index: 2147483001 }
   .film-ring { position: fixed; z-index: 2147483001; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid #ffd45c; pointer-events: none; visibility: visible !important; animation: film-ring .55s ease-out forwards }
   @keyframes film-ring { from { transform: scale(.4); opacity: 1 } to { transform: scale(3.4); opacity: 0 } }
   \`
   const cap = document.createElement('div'); cap.id = 'film-caption'; cap.setAttribute('aria-hidden', 'true'); cap.popover = 'manual'
   const cur = document.createElement('div'); cur.id = 'film-cursor'; cur.setAttribute('aria-hidden', 'true'); cur.popover = 'manual'
+  // A dot that nobody sees changes ten times a second. So the recorder always gets a new picture, also when the page rests.
+  const dot = document.createElement('div'); dot.id = 'film-dot'; dot.setAttribute('aria-hidden', 'true')
+  setInterval(() => { dot.style.opacity = dot.style.opacity === '0.02' ? '0.01' : '0.02' }, 100)
   cur.innerHTML = '<svg viewBox="0 0 30 30" width="30" height="30"><path d="M4 2 L4 24 L10 18.5 L14.5 28 L18.5 26 L14 17 L22 17 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>'
   // An open side window lies over the page. Caption and pointer go on top of it again each time one opens.
   const up = () => { for (const e of [cap, cur]) { try { e.hidePopover() } catch {} try { e.showPopover() } catch {} } }
   const modal = HTMLDialogElement.prototype.showModal
   HTMLDialogElement.prototype.showModal = function () { modal.call(this); up() }
   document.addEventListener('DOMContentLoaded', up)
-  const mount = () => { document.documentElement.style.setProperty('--film-key', '${key}'); if (!location.pathname.endsWith('/scene.html')) document.documentElement.classList.add('film-wait'); document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur); up() }
+  const mount = () => { document.documentElement.style.setProperty('--film-key', '${key}'); if (!location.pathname.endsWith('/scene.html')) document.documentElement.classList.add('film-wait'); document.documentElement.appendChild(css); document.documentElement.appendChild(cap); document.documentElement.appendChild(cur); document.documentElement.appendChild(dot); up() }
   if (document.documentElement) mount(); else new MutationObserver((_, o) => { if (document.documentElement) { o.disconnect(); mount() } }).observe(document, { childList: true })
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
   let pos = { x: 960, y: 560 }
@@ -93,15 +97,19 @@ export async function openFilm({ outDir, viewport = { width: 1440, height: 810 }
   page.on('domcontentloaded', () => { page.evaluate((h) => window.__film && window.__film.caption(h), film.captionHtml).catch(() => {}) })
   const cdp = await context.newCDPSession(page)
   const frames = []
-  let n = 0
+  let n = 0, last = 0
   cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
+    last = Date.now()
     const file = path.join(outDir, 'frames', String(n++).padStart(6, '0') + '.jpg')
     fs.writeFileSync(file, Buffer.from(data, 'base64'))
     frames.push({ file, ts: metadata.timestamp })
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
   })
-  film = { captionHtml: '', browser, context, page, cdp, frames, errors, cues: [], t0: null, caption: null, viewport, scale }
-  film.start = async () => { await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(viewport.width * scale), maxHeight: Math.round(viewport.height * scale), everyNthFrame: 1 }) }
+  film = { captionHtml: '', browser, context, page, cdp, frames, errors, cues: [], restarts: 0, t0: null, caption: null, viewport, scale }
+  // No picture for 0.7 seconds means that the recorder stands still. Then it starts again.
+  const cast = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(viewport.width * scale), maxHeight: Math.round(viewport.height * scale), everyNthFrame: 1 })
+  const watch = async () => { if (Date.now() - last < 700) return; last = Date.now(); film.restarts++; await cdp.send('Page.stopScreencast').catch(() => {}); await cast().catch(() => {}) }
+  film.start = async () => { await cast(); last = Date.now(); film.watch = setInterval(watch, 200) }
   return film
 }
 
@@ -179,6 +187,7 @@ export async function finishFilm(film, outDir, name = 'take') {
   film.caption && (film.caption.end = now())
   const endAt = now()
   await sleep(0.4)
+  clearInterval(film.watch)
   await film.cdp.send('Page.stopScreencast')
   await sleep(0.3)
   // On a busy PC Chrome can send a picture before an older one. Each picture keeps its own time, so sort by that time.
