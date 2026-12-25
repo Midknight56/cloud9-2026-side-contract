@@ -114,7 +114,7 @@ The recorded release was Side Contract 0.1.2, source `4450f7e` and build `0e6ed6
 
 ## Tool inspection
 
-The first WebStorm 2026.3.1 inspection found 115 zero-length `HtmlWrongAttributeValue` warnings at TypeScript interpolation sites. Ten `GrazieInspection` reports flagged the same “first bans first” wording. The editor now says “The team with first pick opens the ban phase.” The second CLI run on 0.1.0 still reported the interpolation warnings and returned no grammar warnings. The release browser checks exercise the controls and axe checks the resulting DOM. The raw WebStorm reports stay in the portfolio’s internal evidence location.
+The first WebStorm 2026.3.1 inspection found 115 zero-length `HtmlWrongAttributeValue` warnings at TypeScript interpolation sites. Ten `GrazieInspection` reports flagged the same “first bans first” wording. The editor now says “The team with first pick opens the ban phase.” The second CLI run on 0.1.0 still reported the interpolation warnings and returned no grammar warnings. The release browser checks exercise the controls and axe checks the resulting DOM. The raw WebStorm reports are not in this repository.
 
 ## Comparison review
 

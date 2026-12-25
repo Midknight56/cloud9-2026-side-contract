@@ -4,7 +4,7 @@ This page lists the versions before 0.5.0. The current version is in [RELEASE-0.
 
 ## 0.4.1
 
-The League screen shows how the team that lost the previous game did, by the side and pick order it ended up with, and a caution that blue's win rate mixes the side with the team. The app has a favicon. The `submission` folder moved out of the repo. The README and the workflow story are rewritten from the log.
+The League screen shows how the team that lost the previous game did, by the side and pick order it ended up with, and a caution that blue's win rate mixes the side with the team. The app has a favicon. The README and the workflow story are rewritten from the log.
 
 December 18, 2026
 
