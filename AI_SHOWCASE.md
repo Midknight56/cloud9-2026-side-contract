@@ -22,7 +22,7 @@ Junie's first version of the reader passed its own tests. On the real data it fo
 
 ## One mistake a Junie review caught
 
-The starter plan builds two projected ban sets for each panel and three opening cards. Junie's first version made the second pick cards by pairing the top champions in order, so every pair shared one champion. In the set called "Squeeze on our best" one ban removed all three cards, and the panel had no legal opening. A Junie review of the change reported exactly this. The fix makes the pairs share no champion. A new test checks that every projection of the default plan keeps at least one legal card. [Test](tests/starter.test.mjs)
+The starter plan builds two projected ban sets for each panel and three opening cards. Junie's first version made the second pick cards by pairing the top champions in order, so every pair shared one champion. In the set called "Squeeze on our best" one ban removed all three cards, and the panel had no opening left. A Junie review of the change reported exactly this. The fix makes the pairs share no champion. A new test checks that every projection of the default plan keeps at least one card that can be picked. [Test](tests/starter.test.mjs)
 
 ## A fault hunt with JetBrains Air
 

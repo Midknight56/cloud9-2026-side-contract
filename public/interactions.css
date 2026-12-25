@@ -47,7 +47,7 @@
   #dialog-status:not(:empty) { padding: .5rem .65rem; color: var(--accent); border-bottom: 1px solid var(--line); }
   .file-actions { display: grid; align-items: start; gap: .65rem; max-width: 26rem; }
   .drawer-lead { display: flex; gap: 1rem; justify-content: space-between; }
-  .drawer-lead strong { color: var(--accent); font: 700 2.25rem/1 var(--display); }
+  .drawer-lead strong { flex: none; color: var(--accent); font: 700 2.25rem/1 var(--display); white-space: nowrap; }
   .drawer-lead small, .response-tools small { color: var(--quiet); font: 650 .75rem/1 var(--body); margin-left: .25rem; }
   .scenario-pills { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .scenario-pills button { flex-wrap: wrap; }
@@ -61,6 +61,7 @@
   .ban-tape li { display: grid; border: 1px solid #718ea2; border-radius: 4px; background: var(--deep); padding: .42rem; overflow-wrap: anywhere; }
   .ban-tape small, .opener-strip { color: var(--quiet); }
   .opener-strip { margin: .38rem 0; }
+  .ban-source { margin: .5rem 0 .2rem; color: var(--quiet); }
   .opener-strip strong { color: var(--ink); margin-left: .35rem; }
   .responses-heading { margin: .55rem 0 .43rem; }
   .response-card {

@@ -91,7 +91,7 @@ try {
   await page.locator('#nav button[data-view="board"]').click()
   assert.equal(await title.textContent(), 'First pick')
   await page.locator('#holder-away').click()
-  assert.equal(await title.textContent(), 'Play the reply')
+  assert.equal(await title.textContent(), 'Answer their choice')
   // Exercise the release's data guards in a fresh profile, preserving the edited upgrade case.
   const guard = await browser.newPage({ reducedMotion: 'reduce' })
   guard.setDefaultTimeout(5000)
@@ -137,7 +137,7 @@ try {
   await guard.locator('#files').click()
   await inject(allowed)
   await guard.getByRole('dialog').waitFor({ state: 'hidden' })
-  assert.equal(await guard.locator('#decision-title').textContent(), 'Play the reply')
+  assert.equal(await guard.locator('#decision-title').textContent(), 'Answer their choice')
   await guard.close()
 
   const update = () => page.evaluate(async () => {
@@ -159,7 +159,7 @@ try {
   assert.equal(await update(), 'redundant')
   await context.setOffline(true)
   await page.reload()
-  assert.equal(await title.textContent(), 'Play the reply')
+  assert.equal(await title.textContent(), 'Answer their choice')
   await context.setOffline(false)
   // A new revision with a missing optional champion picture can still replace the old cache.
   await rename(resolve(root, 'dist/c-ahri.webp'), resolve(root, 'spare.webp'))
@@ -167,7 +167,7 @@ try {
   assert.equal(await update(), 'activated')
   await context.setOffline(true)
   await page.reload()
-  assert.equal(await title.textContent(), 'Play the reply')
+  assert.equal(await title.textContent(), 'Answer their choice')
   assert.equal(await page.evaluate(async () => Boolean(await caches.match('./c-ahri.webp'))), false, 'the missing picture is not cached')
   assert.equal(await page.evaluate(async () => Boolean(await caches.match('./c-aatrox.webp'))), true, 'the other pictures are cached')
   const keys = await page.evaluate(() => caches.keys())

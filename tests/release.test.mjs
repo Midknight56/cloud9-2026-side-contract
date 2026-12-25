@@ -4,8 +4,10 @@ import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from '../dist/domain/fixtures.js'
 import { CELLS, parseContract, parseRoster } from '../dist/domain/model.js'
+import { defaultContract, parseLeague } from '../dist/domain/league.js'
 import { reviewCell } from '../dist/domain/openers.js'
 import { boardView, takeaway } from '../dist/ui/board.js'
+import { panelView } from '../dist/ui/drawer.js'
 import { historyView, setupView } from '../dist/ui/ledger.js'
 import { paperBody } from '../dist/ui/sheet.js'
 
@@ -17,6 +19,32 @@ function reviewed(model) {
   }
   return { model, value: assess(model) }
 }
+
+test('the screens use one plain word for one thing', () => {
+  const league = parseLeague(JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8')))
+  for (const model of [practiceContract(), defaultContract(league)]) {
+    for (const holder of ['home', 'away']) {
+      const draft = assess(model).draft
+      draft.holder = holder
+      const input = reviewed(model)
+      const board = boardView(model, input.value, 'first', false, false, false)
+      const panels = CELLS.flatMap(cell => input.value.cells[cell].scenarios.map(row => panelView(model, input.value, { cell, scenario: row.scenario.id, edit: null, id: null }).content))
+      // What a person reads or hears: the text between the tags and the spoken labels.
+      const words = [board, ...panels, paperBody(input, null)].join('\n')
+      const seen = words.replace(/<[^>]*>/gu, ' ') + [...words.matchAll(/aria-label="([^"]*)"/gu)].map(row => row[1]).join(' ')
+      assert.doesNotMatch(seen, /scenario|\blegal\b|limiting|\brepl(?:y|ies)\b|\bcells?\b/iu)
+      assert.match(seen, /The four cases/u)
+      assert.match(seen, holder === 'home' ? /If we choose\s+Lowest grade/u : /If they choose\s+Our best grade/u)
+      if (holder === 'away') assert.match(seen, /Opponent chooses first/u)
+    }
+  }
+  // A plan from real games says where its bans come from. The practice plan has bans that somebody wrote.
+  const real = defaultContract(league)
+  const source = /From each team’s latest bans, this series, and what all teams ban now\. Tried on 1,359 real drafts: in 78% of cases at least one of a team’s three came true\./u
+  const panel = model => panelView(model, assess(model), { cell: 'red-first', scenario: null, edit: null, id: null }).content
+  assert.match(panel(real), source)
+  assert.doesNotMatch(panel(practiceContract()), source)
+})
 
 test('the board says what Game 1 preparation it has', () => {
   const board = model => boardView(model, assess(model), 'blue', false, false, false)
@@ -79,18 +107,18 @@ test('a limiting opponent right with two reviewed gaps never recommends either o
   const board = boardView(model, gap.value, 'blue', false, false, false)
   const print = paperBody(gap, null)
   for (const copy of [board, print]) {
-    assert.match(copy, /No safe reply/)
+    assert.match(copy, /No safe opening/)
     assert.match(copy, /Harbor Club can force a gap by taking <strong>blue side/)
     assert.match(copy, /Red · First or Red · Second/)
-    assert.doesNotMatch(copy, /Play the reply|Better reply|Cloud9 chooses|Consider /)
+    assert.doesNotMatch(copy, /Answer their choice|Our best case|Cloud9 chooses|Consider /)
   }
   assert.match(board, /Forces a gap/)
   assert.match(board, /Gap either way/)
   assert.match(print, /<strong>0<\/strong> \(gap\) \(tie\)/)
   // Another inspected right still has a real reply. Keep the limiting verdict visible.
   const other = boardView(model, gap.value, 'red', false, false, false)
-  assert.match(other, /No safe reply/)
-  assert.match(other, /Better reply/)
+  assert.match(other, /No safe opening/)
+  assert.match(other, /Our best case/)
 })
 
 test('equal positive replies remain alternatives with the same grade', () => {
@@ -100,9 +128,9 @@ test('equal positive replies remain alternatives with the same grade', () => {
   draft.cells['red-first'].cards.find(card => card.id === 'lynx').grade = 6
   const plan = reviewed(model)
   const board = boardView(model, plan.value, 'blue', false, false, false)
-  assert.match(board, /Play the reply/)
+  assert.match(board, /Answer their choice/)
   assert.match(board, /Same either way/)
-  assert.doesNotMatch(board, /Better reply|Forces a gap/)
+  assert.doesNotMatch(board, /Our best case|Forces a gap/)
   assert.match(paperBody(plan, null), /<strong>6<\/strong> \(tie\)/)
 })
 
@@ -219,7 +247,7 @@ test('ambiguous scenario names block the decision until a coach distinguishes th
     const cell = value.cells['red-first']
     assert.equal(cell.canReview, false)
     assert.equal(value.decision, null)
-    assert.ok(cell.scenarios.every(row => row.issues.some(issue => issue.includes('distinct scenario name'))))
+    assert.ok(cell.scenarios.every(row => row.issues.some(issue => issue.includes('its own name'))))
     assert.equal(takeaway(model, value), '')
   }
   panel.scenarios[1].name = 'Squeeze'

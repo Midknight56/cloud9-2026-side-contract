@@ -1,4 +1,5 @@
 import type { Assessment } from '../domain/contract.js'
+import { FORECAST_TRIED } from '../domain/league.js'
 import type { Card, CellKey, Contract, Scenario } from '../domain/model.js'
 import { MAX_CARDS, MAX_SCENARIOS, ROLES, championName } from '../domain/model.js'
 import type { CardResult, CellResult, ScenarioResult } from '../domain/openers.js'
@@ -12,20 +13,25 @@ export interface PanelRoute {
   id: string
 }
 
+/** The two projections that a starter plan makes. */
+const FROM_REAL_GAMES: ReadonlySet<string> = new Set(['usual', 'squeeze'])
+
 function bans(model: Contract, cell: CellResult, scenario: ScenarioResult): string {
   const bans = scenario.scenario.bans.map((id, index) =>
     '<li><small>' + (index + 1) + ' · ' + h(model[banTeam(cell.key, index)]) + '</small><span>' +
     h(championName(model, id)) + '</span></li>').join('')
-  return '<div class="projection-heading"><h3>Projected first-phase bans</h3><span class="case-badge">Assumptions</span></div>' +
-    '<ol class="ban-tape">' + bans + '</ol>' + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
-      h(model.away || 'Opponent') + ' projected opener <strong>' + h(championName(model, scenario.scenario.opponentOpener)) + '</strong></p>' : '')
+  return '<div class="projection-heading"><h3>Projected first six bans</h3><span class="case-badge">Assumptions</span></div>' +
+    '<ol class="ban-tape">' + bans + '</ol>' + (FROM_REAL_GAMES.has(scenario.scenario.id)
+      ? '<p class="ban-source">From each team’s latest bans, this series, and what all teams ban now. Tried on ' + FORECAST_TRIED.drafts.toLocaleString('en-US') +
+        ' real drafts: in ' + FORECAST_TRIED.share + '% of cases at least one of a team’s three came true.</p>' : '') + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
+      h(model.away || 'Opponent') + ' probably opens with <strong>' + h(championName(model, scenario.scenario.opponentOpener)) + '</strong></p>' : '')
 }
 
 function response(model: Contract, result: CardResult, best: boolean): string {
   const card = result.card
   const assigned = card.picks.map(row => championName(model, row.champion) + ' · ' + row.role).join(' + ')
   return '<article class="response-card' + (best ? ' best-card' : '') + '"><div><span class="small-label">' +
-    (best ? 'Best legal card' : result.ready ? 'Legal card' : 'Blocked card') + '</span><h4>' +
+    (best ? 'Best opening left' : result.ready ? 'Still open' : 'Blocked') + '</span><h4>' +
     h(card.name || 'Untitled response') + '</h4><p class="response-picks">' + h(assigned) + '</p><p>' +
     h(card.rationale) + '</p>' + formMessage(result.reasons) + '</div><div class="response-tools">' +
     '<strong aria-label="Grade ' + card.grade + ' of 9">' + card.grade + '<small>/9</small></strong>' +
@@ -40,8 +46,8 @@ function editors(model: Contract, assessment: Assessment, route: PanelRoute): st
       { id: '', name: '', bans: [], opponentOpener: '' }
     return '<form data-form="scenario" data-id="' + h(scenario.id) + '"><h3>' + (scenario.id ? 'Edit projection' : 'Add a projection') +
       '</h3><p>Enter assumptions for the first six bans in turn order. The team with first pick opens the ban phase.</p>' +
-      '<label>Scenario name<input name="name" maxlength="65" value="' + h(scenario.name) + '" required></label>' +
-      '<fieldset class="fields-grid"><legend>Projected first-phase bans</legend>' + Array.from({ length: 6 }, (_, index) =>
+      '<label>Projection name<input name="name" maxlength="65" value="' + h(scenario.name) + '" required></label>' +
+      '<fieldset class="fields-grid"><legend>Projected first six bans</legend>' + Array.from({ length: 6 }, (_, index) =>
         '<label>Ban ' + (index + 1) + ' · ' + h(model[banTeam(route.cell, index)]) + '<select name="ban-' + index +
         '" required>' + championOptions(model, scenario.bans[index] ?? '', assessment.series.eligible) + '</select></label>').join('') +
       '</fieldset>' + (second ? '<label>Projected opponent opener<select name="opener" required>' +
@@ -82,29 +88,29 @@ export function panelView(model: Contract, assessment: Assessment, route: PanelR
   const sorted = [...(scenario?.cards ?? [])].sort((left, right) => Number(right.ready) - Number(left.ready) || right.card.grade - left.card.grade)
   return {
     title,
-    content: '<div class="drawer-lead"><p>Opening grade for ' + h(model.home || 'your team') + '. Use each scenario to see what is legal.</p>' +
+    content: '<div class="drawer-lead"><p>The grade of ' + h(model.home || 'your team') + ' for this case. Pick a projection of the bans to see which openings are left.</p>' +
       '<strong>' + grade(cell.grade) + '<small>/9</small></strong></div>' +
-      '<div class="scenario-pills" aria-label="Open a projected scenario">' + cell.scenarios.map(row =>
+      '<div class="scenario-pills" aria-label="Pick a projection">' + cell.scenarios.map(row =>
         '<button class="outline" data-action="scenario" data-id="' + h(row.scenario.id) + '" aria-pressed="' + (scenario === row) + '">' +
-        h(row.scenario.name || 'Untitled scenario') + ' <small>' + (row.issues.length ? 'Needs repair' : grade(row.grade) + '/9') +
+        h(row.scenario.name || 'Untitled projection') + ' <small>' + (row.issues.length ? 'Needs repair' : grade(row.grade) + '/9') +
         (cell.weakest.includes(row) && cell.weakest.length < cell.scenarios.length ? ' · lowest' : '') + '</small></button>').join('') + (draft.scenarios.length < MAX_SCENARIOS
         ? '<button class="text-button" data-action="edit-scenario">+ Add projection</button>' : '') + '</div>' +
       (scenario ? bans(model, cell, scenario) + formMessage(scenario.issues) +
         '<button class="text-button" data-action="edit-scenario" data-id="' + h(scenario.scenario.id) + '">Edit this projection →</button>' :
-        '<p class="notice">Add a projection before assigning a scenario grade.</p>') +
-      '<div class="projection-heading responses-heading"><h3>Prepared response cards</h3>' +
+        '<p class="notice">Add a projection first. The grade depends on its bans.</p>') +
+      '<div class="projection-heading responses-heading"><h3>Prepared opening cards</h3>' +
       (draft.cards.length < MAX_CARDS ? '<button class="outline" data-action="edit-card">+ Add card</button>' : '') + '</div>' +
-      (scenario?.grade === 0 ? '<p class="notice">No prepared card survives this scenario. ' +
-        (scenario.gapSuggestion ? 'A legal card to consider is ' + h(scenario.gapSuggestion) + '. Grade it before relying on it.' :
-          'Add eligible champion roles in Setup to make a legal card possible.') + '</p>' : '') +
+      (scenario?.grade === 0 ? '<p class="notice">These bans remove every prepared card. ' +
+        (scenario.gapSuggestion ? 'Still open: ' + h(scenario.gapSuggestion) + '. Grade it before you rely on it.' :
+          'Add champion roles in Setup to make a card possible.') + '</p>' : '') +
       (scenario ? sorted.map(result => response(model, result, scenario.best.includes(result))).join('') :
         draft.cards.map(card => response(model, { card, reasons: ['Add a projection to check legality.'], ready: false }, false)).join('')) +
       '<form class="review-panel" data-form="review-panel"><h3>Coach review</h3>' +
       (cell.reviewed ? '<p>You reviewed this panel. A change of the series, a projection or a card asks for a new review.</p>' :
-        '<p>Confirm that you reviewed every scenario for this panel under the current ledger.</p>') +
+        '<p>Confirm that you checked every projection of this panel against the games played so far.</p>') +
       formMessage(cell.issues) + (!cell.canReview && assessment.series.errors.length ? '<p>Resolve the ledger errors before review.</p>' : '') +
       cell.gaps.map(row => '<label class="checkbox"><input name="gap" type="checkbox" value="' + h(row.scenario.id) +
-        '" required' + (cell.reviewed ? ' checked' : '') + '>Reviewed gap: ' + h(row.scenario.name) + ' has no prepared response.</label>').join('') +
+        '" required' + (cell.reviewed ? ' checked' : '') + '>Reviewed gap: ' + h(row.scenario.name) + ' leaves no prepared card.</label>').join('') +
       '<button type="submit" class="accent"' + (!cell.canReview || cell.reviewed ? ' disabled' : '') + '>' +
       (cell.reviewed ? 'Panel reviewed' : 'Confirm panel review') + '</button></form>'
   }

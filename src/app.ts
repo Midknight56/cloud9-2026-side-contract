@@ -341,7 +341,7 @@ function renderDialog(): void {
   } else if (mode === 'files') {
     label.textContent = 'Local files'
     modalTitle.textContent = 'Manage your plan'
-    modalBody.innerHTML = '<p>Plan files include the ledger, champion roles, coach grades and projection reviews.</p>' +
+    modalBody.innerHTML = '<p>A plan file holds the games played, the champion roles, the coach grades and the reviews.</p>' +
       '<div class="file-actions"><button class="accent" data-action="save-plan">Save plan JSON</button>' +
       '<label>Open a plan JSON file<input id="plan-upload" type="file" accept=".json,application/json"></label>' +
       '<button class="outline" data-action="open-loader">Load a real series</button>' +
@@ -356,13 +356,13 @@ function renderDialog(): void {
       '<button class="outline" data-action="close-dialog">Cancel</button></div>'
   } else if (mode === 'review') {
     label.textContent = 'Coach review'
-    modalTitle.textContent = 'Reconfirm all four panels'
-    modalBody.innerHTML = '<p>Review the projection names and result below. Open a panel to check its bans, cards and blockers.</p>' +
+    modalTitle.textContent = 'Review all four panels'
+    modalBody.innerHTML = '<p>These are the projections of the four cases, with their grades. Open a panel to check its bans and cards.</p>' +
       '<ul class="review-summary">' + CELLS.map(key =>
         '<li><strong>' + CELL_LABEL[key] + '</strong><span>' + value.cells[key].scenarios.map(row =>
           h(row.scenario.name) + ' · ' + grade(row.grade) + '/9').join(' / ') + '</span></li>').join('') +
       '</ul><form data-form="review-all"><label class="checkbox"><input name="confirmed" type="checkbox" required>' +
-      'I reviewed these scenario sets under the current ledger.</label><button type="submit" class="accent">Confirm all four panels</button></form>'
+      'I reviewed these projections against the games played so far.</label><button type="submit" class="accent">Confirm all four panels</button></form>'
   }
   modalBody.querySelectorAll('button[data-action]').forEach((button, index) => {
     button.id = 'dialog-action-' + index
@@ -459,7 +459,7 @@ function updateGradeHint(): void {
   use.textContent = 'Use ' + suggested
   hint.append(use)
   const start = document.createElement('li')
-  start.textContent = 'Every champion starts at 5. Each fact adds or takes points.' + (suggestions.length > 1 ? ' The lower champion gives the grade.' : '')
+  start.textContent = 'Every champion starts at 5. Each fact adds or removes points.' + (suggestions.length > 1 ? ' The lower champion gives the grade.' : '')
   inputs.append(start)
   for (const { champion, suggestion } of suggestions) {
     for (const input of suggestion.inputs) {
@@ -643,7 +643,7 @@ function takeAction(button: HTMLElement): void {
         if (!series) throw new Error('That series is no longer available.')
         loaderTeam = seriesTeam(league, seriesIndex, loaderTeam, model.home)
         const upTo = Math.min(4, Math.max(0, Math.floor(loaderUpTo)), Math.max(0, series.g.length - 1))
-        replace(starterPlan(league, contractFromSeries(league, seriesIndex, loaderTeam, upTo)),
+        replace(starterPlan(league, contractFromSeries(league, seriesIndex, loaderTeam, upTo), seriesIndex),
           'Series loaded. Review the openings and confirm them.')
       }
       break

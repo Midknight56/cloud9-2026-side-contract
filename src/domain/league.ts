@@ -532,12 +532,41 @@ export function planTable(l: League, team: string): PlanTable | null {
   return known.get(team) ?? null
 }
 
-/** What a team banned most with its first three bans. When that list runs out: what the other team plays most. */
-export function usualBans(l: League, own: PlanTable | null, other: PlanTable | null): string[] {
-  return [
-    ...(own?.firstBans ?? []).slice().sort((a, b) => b.times - a.times),
-    ...(other?.record ?? []).filter(row => row.picks > 0).sort((a, b) => b.picks - a.picks)
-  ].map(row => l.champions[row.champion].id)
+/** The forecast on real drafts with only earlier games: in this share of the cases (%) at least one of a team's three bans came true. tests/starter.test.mjs counts it again. */
+export const FORECAST_TRIED = { drafts: 1359, share: 78 }
+
+/** Days after which a ban of a team counts half, and the days that count for all teams together. */
+const LATELY = 30
+
+/**
+ * What a team will probably ban with its first three bans, the most likely first. Three shares count alike:
+ * its own earlier games (a game 30 days back counts half), its earlier games of this series, and all teams in the last 30 days.
+ */
+export function banForecast(l: League, team: string, day: string, played: readonly LeagueGame[] = []): number[] {
+  const own = l.teams.indexOf(team)
+  const score = new Map<number, number>()
+  const lately = { bans: new Map<number, number>(), games: 0 }
+  const series = { bans: new Map<number, number>(), games: 0 }
+  const everyone = { bans: new Map<number, number>(), games: 0 }
+  const add = (share: typeof lately, game: LeagueGame, side: 'b' | 'r', weight = 1) => {
+    share.games += weight
+    for (const ban of game.a.filter(action => action.kind === 0 && action.side === side).slice(0, 3)) {
+      share.bans.set(ban.champion, (share.bans.get(ban.champion) ?? 0) + weight)
+    }
+  }
+  for (const row of l.series) {
+    const daysBack = (Date.parse(day) - Date.parse(row.d)) / 86_400_000
+    if (daysBack <= 0) continue
+    for (const game of row.g) {
+      if (game.b === own || game.r === own) add(lately, game, game.b === own ? 'b' : 'r', 0.5 ** (daysBack / LATELY))
+      if (daysBack <= LATELY) for (const side of ['b', 'r'] as const) add(everyone, game, side)
+    }
+  }
+  for (const game of played) add(series, game, game.b === own ? 'b' : 'r')
+  for (const share of [lately, series, everyone]) {
+    for (const [champion, bans] of share.bans) score.set(champion, (score.get(champion) ?? 0) + bans / share.games)
+  }
+  return [...score].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([champion]) => champion)
 }
 
 /** Six bans in turn order, each from the list of the team whose turn it is. We never ban our own opening. `last` takes the third ban of the opponent. */
@@ -597,7 +626,10 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
   return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ pick and ban results of ' + [...new Set([us.year, them?.year ?? us.year])].sort().join(' and ') + '.' }
 }
 
-export function starterPlan(l: League, contract: Contract): Contract {
+/** Fills the plan for the next game of a real series: likely bans, openings and suggested grades. */
+export function starterPlan(l: League, contract: Contract, seriesIndex: number): Contract {
+  const source = l.series[seriesIndex]
+  if (!source) throw new Error('Series index is outside the league data.')
   const result = structuredClone(contract)
   const series = replaySeries(result)
   if (series.clinch || series.nextGame > result.bestOf) return result
@@ -612,8 +644,12 @@ export function starterPlan(l: League, contract: Contract): Contract {
   const panelChampion = (index: number) => l.champions[index]
   const opponentRecords = (opponentPanel?.record ?? []).slice().sort((a, b) => b.picks - a.picks)
   const everyone = result.roster.map(champion => champion.id)
-  const ourBans = usualBans(l, ourPanel, opponentPanel).concat(everyone).filter(champion => eligible.has(champion))
-  const theirBans = usualBans(l, opponentPanel, ourPanel).concat(everyone).filter(champion => eligible.has(champion))
+  // When a team has too few likely bans: what the other team plays most, then any champion.
+  const bansOf = (team: string, other: PlanTable | null) => banForecast(l, team, source.d, source.g.slice(0, result.history.length))
+    .concat((other?.record ?? []).filter(row => row.picks > 0).sort((a, b) => b.picks - a.picks).map(row => row.champion))
+    .map(champion => panelChampion(champion).id).concat(everyone).filter(champion => eligible.has(champion))
+  const ourBans = bansOf(us, opponentPanel)
+  const theirBans = bansOf(them, ourPanel)
   const ownRecords = (ourPanel?.record ?? []).slice().sort((a, b) =>
     b.picks - a.picks || b.wins - a.wins || panelChampion(a.champion).name.localeCompare(panelChampion(b.champion).name))
   const firstPicks = (opponentPanel?.firstPicks ?? []).slice().sort((a, b) => b.picks - a.picks)
@@ -674,7 +710,7 @@ export function starterPlan(l: League, contract: Contract): Contract {
     const usual = projectBans(key, ourBans, theirBans, planned)
     const mostPlayed = ranked.find(champion => !usual.includes(champion.id))?.id
     const scenarios: Scenario[] = [
-      { id: 'usual', name: 'Usual bans of both teams', bans: usual, opponentOpener: '' },
+      { id: 'usual', name: 'Likely bans of both teams', bans: usual, opponentOpener: '' },
       { id: 'squeeze', name: ourPanel ? 'They also ban our most played' : 'A second set of bans', bans: projectBans(key, ourBans, theirBans, planned, mostPlayed), opponentOpener: '' }
     ]
     if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
@@ -701,12 +737,12 @@ export function starterPlan(l: League, contract: Contract): Contract {
 
 export function defaultContract(l: League): Contract {
   const cloud9 = seriesEntries(l, { team: 'Cloud9 Kia' }).find(entry => entry.games >= 3)
-  if (cloud9) return starterPlan(l, contractFromSeries(l, cloud9.index, 'Cloud9 Kia', 2))
+  if (cloud9) return starterPlan(l, contractFromSeries(l, cloud9.index, 'Cloud9 Kia', 2), cloud9.index)
 
   const team = panelTeams(l).sort((a, b) => b.games - a.games || a.team.localeCompare(b.team))[0]?.team
   const fallback = team ? seriesEntries(l, { team }).find(entry => entry.games >= 3) : undefined
   if (!team || !fallback) throw new Error('League data has no series with at least three games.')
-  return starterPlan(l, contractFromSeries(l, fallback.index, team, 2))
+  return starterPlan(l, contractFromSeries(l, fallback.index, team, 2), fallback.index)
 }
 
 const BAN_PICK_ORDER = 'bbbbbbppppppbbbbpppp'

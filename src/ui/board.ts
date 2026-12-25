@@ -14,7 +14,7 @@ export function outcomeTitle(assessment: Assessment): string {
   if (!draft.holder) return 'Set the selection holder'
   if (!decision) return 'Review the openings'
   if (!rulesReady) return 'Example board'
-  if (draft.holder === 'away') return decision.concededFloor === 0 ? 'No safe reply' : 'Play the reply'
+  if (draft.holder === 'away') return decision.concededFloor === 0 ? 'No safe opening' : 'Answer their choice'
   if (decision.keptFloor === 0) return 'No safe choice'
   return decision.bestRights.map(right => RIGHT_LABEL[right]).join(' / ')
 }
@@ -56,7 +56,7 @@ export function takeaway(model: Contract, assessment: Assessment): string {
     const cards = openingNames(model, assessment, key)
     const reply = cards ? ' opens with <strong>' + h(cards) + '</strong>' : ' has no prepared opening'
     const score = ' <strong>Lowest prepared grade: ' + choice.grade + '/9.</strong>' +
-      (choice.decisive.length > 1 ? ' Both replies tie.' : '')
+      (choice.decisive.length > 1 ? ' Both cases tie.' : '')
     if (assessment.draft.holder === 'away') {
       const order = key.endsWith('first') ? 'first' : 'second'
       const answer = choice.right === 'first' || choice.right === 'second'
@@ -115,22 +115,22 @@ function inspectedChoice(assessment: Assessment, right: Right): Choice | undefin
 }
 
 function replyLabel(assessment: Assessment, choice?: Choice): string {
-  if (!choice) return 'Reply pending'
+  if (!choice) return 'Review pending'
   if (choice.grade === 0) return choice.decisive.length > 1 ? 'Gap either way' : 'Reviewed gap'
   if (choice.decisive.length > 1) return 'Same either way'
-  return assessment.draft.holder === 'away' ? 'Better reply' : 'Weakest reply'
+  return assessment.draft.holder === 'away' ? 'Our best case' : 'Worst case'
 }
 
 function replyBar(model: Contract, assessment: Assessment, right: Right): string {
   const { draft } = assessment
-  if (!draft.holder) return '<p class="muted reply-preview">Set the selection holder to test the two replies.</p>'
+  if (!draft.holder) return '<p class="muted reply-preview">Set who holds First Selection to see both cases.</p>'
   const choice = inspectedChoice(assessment, right)
-  if (!choice) return '<p class="muted reply-preview">Review all four panels to compare replies.</p>'
+  if (!choice) return '<p class="muted reply-preview">Review all four panels to compare the cases.</p>'
   const owner = model[draft.holder]
   return '<div class="reply-preview"><span class="small-label">' + h(owner) + ' takes ' + RIGHT_LABEL[right].toLowerCase() +
     '</span><div class="reply-options">' + choice.responses.map(response => {
       const decisive = choice.decisive.includes(response.cell)
-      const label = decisive ? replyLabel(assessment, choice) : response.grade === 0 ? 'Reviewed gap' : 'Other reply'
+      const label = decisive ? replyLabel(assessment, choice) : response.grade === 0 ? 'Reviewed gap' : 'Other case'
       return '<button id="reply-' + response.cell + '" class="reply-option' + (decisive ? ' adverse' : '') + '" data-action="panel" data-cell="' + response.cell +
         '" aria-label="' + h(model.home) + ' ' + cellName(response.cell) + ', grade ' + response.grade + ', ' + label + '">' +
         '<span>' + CELL_LABEL[response.cell] + '</span><strong>' + response.grade + '</strong><small>' + label + '</small></button>'
@@ -153,13 +153,13 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
   return '<button id="panel-' + key + '" data-action="panel" data-cell="' + key + '" class="fold-panel ' + side +
     (decisive ? ' decisive' : '') + '"' + (assessment.series.clinch ? ' disabled' : '') + ' aria-label="' +
     h(model.home) + ' ' + cellName(key) + ', ' + (cell.grade === null ? 'grade pending' : 'grade ' + cell.grade + ' of 9') +
-    '. ' + replyStatus + '. Inspect opening scenarios">' +
+    '. ' + replyStatus + '. See its openings and bans">' +
     '<span class="panel-top"><span class="small-label">' + (side === 'blue' ? 'Blue side' : 'Red side') + '</span><span class="panel-state">' +
     replyStatus + '</span></span>' +
     '<span class="panel-middle"><span>' + (order === 'first' ? 'First pick' : 'Second pick') +
     '</span><strong class="panel-grade">' + grade(cell.grade) + '<small>/9</small></strong></span>' +
     '<span class="panel-bottom"><span class="opening-line">' + openingIds(assessment, key).map(id => portraitById(id, 'gold', 34)).join('') + '<span>' +
-    h(opening || (cell.grade === 0 ? 'No prepared response' : cell.scenarios.length + ' projected scenarios')) +
+    h(opening || (cell.grade === 0 ? 'No opening left' : cell.scenarios.length + ' projections')) +
     '</span></span><span class="arrow" aria-hidden="true">↗&#xFE0E;</span></span></button>'
 }
 
@@ -191,17 +191,17 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     (series.clinch ? ' disabled' : '') + '>' + h(model.home || 'Our team') + '</button>' +
     '<button id="holder-away" data-action="holder" data-team="away" aria-pressed="' + (draft.holder === 'away') + '"' +
     (series.clinch ? ' disabled' : '') + '>' + h(model.away || 'Opponent') + '</button></div>' + holderNote(model, assessment) +
-    '<div class="decision-callout"><div class="small-label">' + (draft.holder === 'away' ? 'Opponent goes first' : 'Decision') +
+    '<div class="decision-callout"><div class="small-label">' + (draft.holder === 'away' ? 'Opponent chooses first' : 'Decision') +
     '</div><h2 id="decision-title">' + h(outcomeTitle(assessment)) + '</h2>' + overview(model, assessment) + '</div>' +
-    '<div class="scores-label small-label"><span>' + (draft.holder === 'away' ? 'Opponent right' : 'Right to keep') +
-    '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Lowest grade') + '</span></div>' + choiceList(assessment, right) +
+    '<div class="scores-label small-label"><span>' + (draft.holder === 'away' ? 'If they choose' : 'If we choose') +
+    '</span><span>' + (draft.holder === 'away' ? 'Our best grade' : 'Lowest grade') + '</span></div>' + choiceList(assessment, right) +
     replyBar(model, assessment, right) + '</aside>' +
-    '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
+    '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The four cases</h2>' +
     '<p>Side and pick order for ' + h(model.home || 'your team') + '.' + (draft.holder && decision ? ' Shown: ' + h(model[draft.holder]) + ' takes ' + RIGHT_LABEL[right].toLowerCase() + '.' : ' Open a panel to see its openings and bans.') + '</p></div><div class="board-legend">' +
     '<span class="legend-line" aria-hidden="true"></span>' + replyLabel(assessment, inspectedChoice(assessment, right)) + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
-    'Coach grade out of 9: 9 is a preferred opening, 5 is a practiced fallback, 1 is an emergency line. Each panel shows the weakest reviewed scenario.</span></p>' +
+    'Grades go up to 9: 9 is our best prepared opening, 5 a practiced second choice, 1 an emergency. Each panel shows the grade under its worst projection.</span></p>' +
     (quickReview ? '<button class="accent" data-action="review-all" id="review-all">Review all projections</button>' : '<button class="outline" data-action="view" data-view="sheet">Open handout ↗&#xFE0E;</button>') +
     '</div><details class="table-details"><summary>Read the four panel grades as a table</summary><table><caption>Coach grades for ' + h(model.home) +
     '</caption><thead><tr><th scope="col">Side</th><th scope="col">First pick</th><th scope="col">Second pick</th></tr></thead><tbody>' +

@@ -1,75 +1,79 @@
 1
-00:00:00,183 --> 00:00:06,868
+00:00:00,172 --> 00:00:06,858
 World final, 2025. KT Rolster takes blue side, and loses twice on blue.
 
 2
-00:00:06,918 --> 00:00:16,547
+00:00:06,908 --> 00:00:16,457
 Side Contract is for League coaches. In 2026 a team chooses its side or its pick order. The other team chooses the rest.
 
 3
-00:00:16,597 --> 00:00:26,452
+00:00:16,507 --> 00:00:26,357
 So the coach must plan for both answers. In LCS 2026, red side had first pick in 139 of 205 games.
 
 4
-00:00:26,502 --> 00:00:35,060
+00:00:26,407 --> 00:00:34,969
 The team that lost the last game chooses. Most end on red with first pick, and won 31 of those 80 games.
 
 5
-00:00:35,110 --> 00:00:43,738
-Now an opponent: LYON. Its first picks, its opening bans, and what it plays after a loss.
+00:00:35,019 --> 00:00:43,778
+Now an opponent: LYON. Its first picks, its opening bans, and the side and pick order it plays after a loss.
 
 6
-00:00:43,788 --> 00:00:52,691
+00:00:43,828 --> 00:00:52,735
 The board prepares Game 3: Cloud9 against LYON, one game each. Cloud9 lost Game 2, so Cloud9 chooses.
 
 7
-00:00:52,741 --> 00:01:01,643
+00:00:52,785 --> 00:01:00,845
 Four panels, one for each side and pick order. Each holds our openings, graded from 0 to 9.
 
 8
-00:01:01,693 --> 00:01:10,845
-Why 7 for Corki? 5 to start, and 2 more for 8 wins in 10 games. Our results on this side count too.
+00:01:00,895 --> 00:01:12,024
+The likely bans come from the latest games. On 1,359 real drafts, at least one of three came true in 78% of cases.
 
 9
-00:01:10,895 --> 00:01:19,055
-The coach confirms all four panels. Second pick takes two champions in a row, and the lower grade counts.
+00:01:12,074 --> 00:01:20,824
+Why 7 for Corki? 5 to start, and 2 more for 8 wins in 10 games. Our results on this side count too.
 
 10
-00:01:19,105 --> 00:01:28,653
-The answer: keep first pick. It gives us an 8 on blue and a 7 on red. Second pick can drop to 5.
+00:01:20,874 --> 00:01:29,032
+The coach confirms all four panels. Second pick takes two champions in a row, and the lower grade counts.
 
 11
-00:01:28,703 --> 00:01:38,051
-On the day, the tracker follows the draft. These are the real bans and picks of that Game 3.
+00:01:29,082 --> 00:01:38,632
+The answer: keep first pick. It gives us an 8 on blue and a 7 on red. Second pick can drop to 5.
 
 12
-00:01:38,101 --> 00:01:46,450
-It counts who is left in each role. Fearless Draft bars the 20 champions from Games 1 and 2.
+00:01:38,682 --> 00:01:47,030
+On the day, the tracker follows the draft. These are the real bans and picks of that Game 3.
 
 13
-00:01:46,500 --> 00:01:53,852
-One page goes to the booth. It shows the plan for both answers.
+00:01:47,080 --> 00:01:55,429
+It counts who is left in each role. Fearless Draft bars the 20 champions from Games 1 and 2.
 
 14
-00:01:53,902 --> 00:02:03,762
-Any of 741 real series from 2025 and 2026 loads into the board. Here is Team Liquid.
+00:01:55,479 --> 00:02:01,829
+One page goes to the booth. It shows the plan for both answers.
 
 15
-00:02:03,812 --> 00:02:11,761
-The public Leaguepedia record holds these drafts too. We compared 10, with bans, picks and winner: all 10 match.
+00:02:01,879 --> 00:02:11,744
+Any of 741 real series from 2025 and 2026 loads into the board. Here is Team Liquid.
 
 16
-00:02:11,811 --> 00:02:21,367
-The Junie agent worked from 9 task files. PyCharm and WebStorm left style notes, no defect. JetBrains Air found two real faults.
+00:02:11,794 --> 00:02:19,748
+The public Leaguepedia record holds these drafts too. We compared 10, with bans, picks and winner: all 10 match.
 
 17
-00:02:21,417 --> 00:02:30,176
-One of the two: after a corrected result, the board let the wrong team choose. The old tests were all green.
+00:02:19,798 --> 00:02:29,348
+The Junie agent worked from 9 task files. PyCharm and WebStorm now show only style notes. JetBrains Air found two real faults.
 
 18
-00:02:30,226 --> 00:02:37,586
-We wrote the missing test and fixed the board. Now the team that lost the corrected game chooses.
+00:02:29,398 --> 00:02:38,159
+One of the two: after a corrected result, the board let the wrong team choose. The old tests were all green.
 
 19
-00:02:37,636 --> 00:02:45,525
+00:02:38,209 --> 00:02:45,569
+We wrote the missing test and fixed the board. Now the team that lost the corrected game chooses.
+
+20
+00:02:45,619 --> 00:02:52,186
 Side Contract turns a new rule into a plan a coach can use.

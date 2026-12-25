@@ -65,7 +65,7 @@ function cardIssues(model: Contract, key: CellKey, card: Card): string[] {
 
 function scenarioIssues(model: Contract, series: SeriesState, key: CellKey, scenario: Scenario): string[] {
   const issues: string[] = []
-  if (!scenario.name.trim()) issues.push('Name the scenario.')
+  if (!scenario.name.trim()) issues.push('Name the projection.')
   if (scenario.bans.length !== 6 || scenario.bans.some(ban => !ban)) {
     issues.push('Fill all six projected first-phase bans.')
   }
@@ -144,13 +144,13 @@ export function evaluateCell(model: Contract, series: SeriesState, key: CellKey,
   const stamp = reviewStamp(model, key, plan)
   const structural = plan.cards.map(card => cardIssues(model, key, card))
   const issues = plan.cards.flatMap((card, index) => structural[index].map(issue => (card.name || 'Response card') + ': ' + issue))
-  if (!plan.scenarios.length) issues.push('Add at least one projected scenario.')
+  if (!plan.scenarios.length) issues.push('Add at least one projection.')
   const labels = plan.scenarios.map(row => nameKey(row.name))
   const scenarios = plan.scenarios.map(scenario => {
     const issues = scenarioIssues(model, series, key, scenario)
     const name = nameKey(scenario.name)
     if (name && labels.indexOf(name) !== labels.lastIndexOf(name)) {
-      issues.push('Give each projection in this panel a distinct scenario name.')
+      issues.push('Give each projection in this panel its own name.')
     }
     const cards = plan.cards.map((card, index) => judgeCard(model, series, key, scenario, card, structural[index]))
     const legal = cards.filter(result => result.ready)
@@ -174,7 +174,7 @@ export function evaluateCell(model: Contract, series: SeriesState, key: CellKey,
 export function reviewCell(cell: CellResult, gaps: string[]): CellPlan['review'] {
   if (!cell.canReview) throw new Error('Repair this panel before confirming review.')
   if (cell.gaps.some(result => !gaps.includes(result.scenario.id))) {
-    throw new Error('Confirm every scenario with a gap.')
+    throw new Error('Confirm every projection with a gap.')
   }
   return { stamp: cell.stamp, gaps: cell.gaps.map(result => result.scenario.id) }
 }

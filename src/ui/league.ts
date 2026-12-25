@@ -164,12 +164,12 @@ export function leagueView(l: League, model: Contract): string {
     'Open the board for ' + h(model.home) + ' &rarr;</button><button class="outline" data-action="view" data-view="opponent">' +
     'Look at an opponent</button></div><h2 class="tables-title">The numbers as tables</h2><div class="league-tables">' + firstPickTable(l) + winRateTable(yearScopes) +
     previousLoserTable(l, yearScopes) + '</div><details class="table-details"><summary>How to read this</summary>' +
-    '<p>Counts are of complete drafts in the data. A cell with fewer than 60 games is a lead, not a law.</p></details></section>'
+    '<p>Counts are of complete drafts in the data. A case with fewer than 60 games is a lead, not a law.</p></details></section>'
 }
 
 function gamesByCell(panel: NonNullable<ReturnType<typeof panelFor>>): string {
   return '<section class="workspace-panel league-panel"><h2>Games by side and pick order</h2><table><thead><tr>' +
-    '<th scope="col">Cell</th><th scope="col">Games</th><th scope="col">Wins</th><th scope="col">Win rate</th>' +
+    '<th scope="col">Case</th><th scope="col">Games</th><th scope="col">Wins</th><th scope="col">Win rate</th>' +
     '</tr></thead><tbody>' + (Object.keys(CELL_LABEL) as CellKey[]).map(cell => {
       const row = panel.cells[cell]
       return '<tr><th scope="row">' + h(CELL_LABEL[cell]) + '</th><td>' + row.games + '</td><td>' + row.wins +
@@ -179,7 +179,7 @@ function gamesByCell(panel: NonNullable<ReturnType<typeof panelFor>>): string {
 
 function afterTable(title: string, values: Record<CellKey, number>): string {
   return '<section class="workspace-panel league-panel"><h2>' + h(title) + '</h2><table><thead><tr>' +
-    '<th scope="col">Cell</th><th scope="col">Games</th></tr></thead><tbody>' + (Object.keys(CELL_LABEL) as CellKey[]).map(cell =>
+    '<th scope="col">Case</th><th scope="col">Games</th></tr></thead><tbody>' + (Object.keys(CELL_LABEL) as CellKey[]).map(cell =>
       '<tr><th scope="row">' + h(CELL_LABEL[cell]) + '</th><td>' + values[cell] + '</td></tr>').join('') +
     '</tbody></table></section>'
 }

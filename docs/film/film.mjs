@@ -57,18 +57,21 @@ await beat('So the coach must plan for <b>both answers</b>. In LCS 2026, red sid
 await beat('The team that lost the last game chooses. Most end on red with first pick, and won <b>31 of those 80 games</b>.', async () => {
   await zoomOut(film, 500); await show(film, '.loss-panel', 900, 90); await zoomTo(film, '.loss-panel', 1.6, 900, 0.5); await moveTo(film, '.loss-bar', 900, 0, 6); await sleep(2.4); await moveTo(film, '.loss-text', 900, 40, 16)
 }, 8.6)
-await beat('Now an opponent: <b>LYON</b>. Its first picks, its opening bans, and what it plays after a loss.', async () => {
+await beat('Now an opponent: <b>LYON</b>. Its first picks, its opening bans, and <b>the side and pick order</b> it plays after a loss.', async () => {
   await zoomOut(film, 500); await view('opponent'); await choose(film, '#opponent-select', 'LYON'); await show(film, '#opponent-select', 500, 90); await moveTo(film, 'h2:has-text("First three bans")', 800); await sleep(1); await show(film, 'h2:has-text("After a loss")', 800, 260); await zoomTo(film, 'h2:has-text("After a loss")', 1.5, 700, 0.3, 'left'); await moveTo(film, 'td:text-is("8") >> nth=-1', 700)
-})
+}, 8.8)
 await beat('The board prepares Game 3: Cloud9 against LYON, one game each. Cloud9 lost Game 2, so <b>Cloud9 chooses</b>.', async () => {
   await zoomOut(film, 400); await view('board'); await moveTo(film, '.series-score', 900); await sleep(1.6); await zoomTo(film, '.holder-group', 1.5, 800, 0.36, 'left'); await moveTo(film, '.holder-group button >> nth=0', 700); await sleep(0.8); await moveTo(film, '.holder-note', 600, 0, 12)
 })
 await beat('Four panels, one for each <b>side and pick order</b>. Each holds our openings, graded from <b>0 to 9</b>.', async () => {
   await zoomOut(film, 500); await moveTo(film, '#panel-blue-first', 700); await moveTo(film, '#panel-blue-second', 600); await moveTo(film, '#panel-red-second', 600); await click(film, '#panel-red-first', { ms: 600 }); await zoomTo(film, '#modal article.response-card >> nth=0', 1.35, 800, 0.4)
+}, 8.1)
+await beat('The likely bans come from the latest games. On <b>1,359 real drafts</b>, at least one of three came true in <b>78% of cases</b>.', async () => {
+  await zoomOut(film, 250); await zoomTo(film, '#modal .ban-source', 1.5, 800, 0.6); await moveTo(film, '#modal .ban-tape li >> nth=1', 700, 60, 10); await sleep(2.6); await moveTo(film, '#modal .ban-source', 800, 60, 44)
 })
 await beat('Why 7 for Corki? 5 to start, and 2 more for <b>8 wins in 10 games</b>. Our results on this side count too.', async () => {
-  await zoomOut(film, 250); await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 500 }); await click(film, '#grade-why summary', { ms: 500 }); await zoomTo(film, '#grade-why', 1.75, 800, 0.44); await moveTo(film, '#grade-why li >> nth=1', 700, -150, 14); await sleep(2); await moveTo(film, '#grade-why li >> nth=3', 700, -150, 22)
-}, 9.2)
+  await zoomOut(film, 250); await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 500 }); await click(film, '#grade-why summary', { ms: 500 }); await zoomTo(film, '#grade-why', 1.75, 800, 0.44); await moveTo(film, '#grade-why li >> nth=1', 700, -150, 14); await sleep(1.5); await moveTo(film, '#grade-why li >> nth=3', 700, -150, 22)
+}, 8.8)
 await beat('The coach confirms all four panels. Second pick takes <b>two champions</b> in a row, and the lower grade counts.', async () => {
   await zoomOut(film, 250); await click(film, '#close-drawer', { ms: 500 }); await click(film, '#review-all', { ms: 600 })
   await click(film, '#modal input[name="confirmed"]', { ms: 500 }); await click(film, '#modal button:has-text("Confirm all four panels")', { ms: 500 })
@@ -80,23 +83,23 @@ await beat('The answer: keep <b>first pick</b>. It gives us an 8 on blue and <b>
 await beat('On the day, the tracker follows the draft. These are the <b>real bans and picks</b> of that Game 3.', async () => {
   await view('tracker')
   for (let p = 0; p < 20; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); if (p > 3) await show(film, `.tracker-step >> nth=${p}`, 120, 420); await sleep(p < 6 ? 0.2 : 0.08) }
-})
+}, 8.4)
 await beat('It counts who is left in each role. Fearless Draft bars the <b>20 champions</b> from Games 1 and 2.', async () => {
   await top(film, 700); await zoomTo(film, '.role-card', 1.75, 900, 0.44); await moveTo(film, '.role-card progress >> nth=1', 800); await sleep(2.4); await moveTo(film, '.role-card .small-note', 800)
 }, 8.4)
 await beat('One page goes to the booth. It shows the plan <b>for both answers</b>.', async () => {
   await zoomOut(film, 300); await view('sheet'); await show(film, '.paper', 700, 24); await moveTo(film, '.paper-takeaway', 700, 330, 0)
-}, 7.4)
+}, 6.4)
 await beat('Any of <b>741 real series</b> from 2025 and 2026 loads into the board. Here is Team Liquid.', async () => {
   await view('history'); await sleep(0.6); await click(film, '#loader summary', { ms: 500 }); await show(film, '#loader', 500, 90); await click(film, '#loader button:has-text("Load") >> nth=1', { ms: 800 }); await sleep(0.6); await view('board'); await moveTo(film, '.series-score', 600, 0, 50); await sleep(0.5); await moveTo(film, '#panel-blue-first', 700, 100, 0)
-}, 9.5)
+}, 9.2)
 await beat('The public <b>Leaguepedia</b> record holds these drafts too. We compared 10, with bans, picks and winner: <b>all 10 match</b>.', async () => { await openScene(film, scene('outside')) }, 8)
-await beat('The <b>Junie</b> agent worked from 9 task files. <b>PyCharm</b> and <b>WebStorm</b> left style notes, no defect. <b>JetBrains Air</b> found two real faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
+await beat('The <b>Junie</b> agent worked from 9 task files. <b>PyCharm</b> and <b>WebStorm</b> now show only style notes. <b>JetBrains Air</b> found two real faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
 await beat('One of the two: after a corrected result, the board let <b>the wrong team</b> choose. The old tests were all green.', async () => { await openScene(film, scene('fault')) }, 8.8)
 await beat('We wrote the missing test and fixed the board. Now <b>the team that lost</b> the corrected game chooses.', async () => { await openScene(film, scene('fault&fixed=1')) }, 7.4)
 await beat('Side Contract turns a new rule into <b>a plan a coach can use</b>.', async () => {
   await openApp(film, base + '/', '#main-title'); await moveTo(film, '#main-title', 1200, -160, 30)
-})
+}, 5.4)
 await sleep(1.2)
 const r = await finishFilm(film, OUT)
 console.log(JSON.stringify(r, null, 1))

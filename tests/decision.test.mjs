@@ -181,7 +181,7 @@ test('unknown and explicitly reviewed zero are distinct; gap acknowledgement is 
   assert.equal(pending.grade, null)
   assert.deepEqual(pending.gaps.map(row => row.scenario.id), ['standard', 'squeeze'])
   assert.ok(pending.gaps[0].gapSuggestion)
-  assert.throws(() => reviewCell(pending, ['standard']), /Confirm every scenario/)
+  assert.throws(() => reviewCell(pending, ['standard']), /Confirm every projection/)
   plan.review = reviewCell(pending, ['standard', 'squeeze'])
   assert.equal(assess(model).cells['blue-second'].grade, 0)
   const empty = structuredClone(plan)

@@ -4,6 +4,8 @@ import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
 import { CELLS, parseContract } from '../dist/domain/model.js'
 import {
+  FORECAST_TRIED,
+  banForecast,
   contractFromSeries,
   defaultContract,
   countTable,
@@ -11,8 +13,7 @@ import {
   planTable,
   projectBans,
   starterPlan,
-  suggestGrade,
-  usualBans
+  suggestGrade
 } from '../dist/domain/league.js'
 import { decide } from '../dist/domain/selection.js'
 import { replaySeries } from '../dist/domain/series.js'
@@ -35,7 +36,7 @@ test('starter plans provide valid projections for sampled real series and both t
       const prior = replaySeries(contract)
       if (prior.clinch || prior.nextGame > contract.bestOf) continue
 
-      const result = starterPlan(league, contract)
+      const result = starterPlan(league, contract, index)
       assert.notEqual(result, contract, `${series.i}: starter plan returns a copy`)
       assert.deepEqual(contract, before, `${series.i}: starter plan leaves its input unchanged`)
       assert.doesNotThrow(() => parseContract(result), `${series.i}: ${ourTeam}`)
@@ -75,7 +76,7 @@ test('for all 741 series and both teams, every projection keeps at least one leg
   for (const [index, series] of league.series.entries()) {
     for (const team of series.t.map(teamIndex => league.teams[teamIndex])) {
       // The same number of games that the Ledger takes when nothing is changed.
-      const plan = starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1)))
+      const plan = starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1)), index)
       const value = assess(plan)
       if (value.series.clinch) continue
       plans++
@@ -100,25 +101,25 @@ test('every projection of the default plan keeps at least one legal opening card
 })
 
 test('starter plan generation is deterministic', () => {
-  const contract = defaultContract(league)
-  const first = starterPlan(league, contract)
-  const second = starterPlan(league, contract)
+  const contract = contractFromSeries(league, 0, league.teams[league.series[0].t[0]])
+  const first = starterPlan(league, contract, 0)
+  const second = starterPlan(league, contract, 0)
   assert.deepEqual(first, second)
 })
 const nextGame = plan => plan.drafts.find(draft => draft.game === replaySeries(plan).nextGame)
 const ourTurn = (key, turn) => (turn % 2 === 0) === key.endsWith('first')
 
-test('each team bans in its own turns what it banned most, and never its own opening', () => {
+test('each team bans in its own turns what it is expected to ban, and never its own opening', () => {
   for (const [index, series] of league.series.entries()) {
     if (index % 15) continue
     for (const us of series.t.map(team => league.teams[team])) {
-      const plan = starterPlan(league, contractFromSeries(league, index, us))
+      const plan = starterPlan(league, contractFromSeries(league, index, us), index)
       const draft = nextGame(plan)
       if (!draft || replaySeries(plan).clinch) continue
-      const usual = team => new Set((planTable(league, team)?.firstBans ?? []).map(row => league.champions[row.champion].id))
-      const [mine, theirs] = [usual(plan.home), usual(plan.away)]
       const used = replaySeries(plan).used
-      const open = list => [...list].filter(id => !used.has(id)).length
+      const open = team => banForecast(league, team, series.d, series.g.slice(0, plan.history.length))
+        .map(champion => league.champions[champion].id).filter(id => !used.has(id))
+      const [mine, theirs] = [open(plan.home), open(plan.away)]
       for (const key of CELLS) {
         const { scenarios, cards } = draft.cells[key]
         const planned = new Set(cards.flatMap(card => card.picks.map(pick => pick.champion)))
@@ -129,27 +130,49 @@ test('each team bans in its own turns what it banned most, and never its own ope
             assert.ok(!planned.has(ban), `${series.i} ${us} ${key} ${name}: we ban our own opening ${ban}`)
           })
         }
-        // With many usual bans still open, every ban of a team is one of its own usual ones.
-        if (open(mine) >= 12 && open(theirs) >= 12) scenarios[0].bans.forEach((ban, turn) =>
-          assert.ok((ourTurn(key, turn) ? mine : theirs).has(ban), `${series.i} ${us} ${key}: turn ${turn + 1}, ${ban}`))
+        // Five other bans can take a name from a list, and our own openings are skipped: so each ban stands near the top of its team's list.
+        if (mine.length >= 12 && theirs.length >= 12) scenarios[0].bans.forEach((ban, turn) =>
+          assert.ok((ourTurn(key, turn) ? mine.slice(0, 12) : theirs.slice(0, 6)).includes(ban), `${series.i} ${us} ${key}: turn ${turn + 1}, ${ban}`))
       }
     }
   }
 })
 
-test('the default plan gives each team its own bans, and LYON also bans what Cloud9 plays most', () => {
-  const { cells } = nextGame(defaultContract(league))
-  const names = key => cells[key].scenarios.map(row => row.name + ': ' + row.bans.join(' '))
-  assert.deepEqual(names('red-first'), ['Usual bans of both teams: varus seraphine pantheon vi nocturne ambessa', 'They also ban our most played: varus seraphine pantheon vi nocturne renekton'])
-  assert.deepEqual(names('red-second'), ['Usual bans of both teams: seraphine varus pantheon nocturne vi olaf', 'They also ban our most played: seraphine varus pantheon nocturne renekton olaf'])
+test('a ban forecast counts three facts alike: the team lately, the team in this series, all teams in the last 30 days', () => {
+  const game = (n, blue, red) => ({ n, p: '26.1', b: 0, r: 1, w: 0, f: 'b', a: [blue, red].flatMap((bans, side) => bans.map(champion => ({ side: side ? 'r' : 'b', kind: 0, champion }))) })
+  const row = (d, t, ...g) => ({ i: 1, e: 0, d, t, bo: 3, g })
+  const small = { ...league, teams: ['One', 'Two', 'Three'], series: [
+    row('2026-01-01', [0, 1], game(1, [1, 2, 3, 90], [4, 5, 6])),
+    row('2026-03-02', [0, 1], game(1, [7, 8, 9], [4, 5, 6])),
+    row('2026-04-01', [0, 1], game(1, [1, 2, 3], [4, 5, 6])),
+    row('2026-04-02', [0, 1], game(1, [40, 41, 42], [43, 44, 45]))
+  ] }
+  // On 1 April: One banned 7, 8, 9 thirty days ago (half) and 1, 2, 3 ninety days ago (an eighth). All teams in 30 days: 4 to 9.
+  assert.deepEqual(banForecast(small, 'One', '2026-04-01').slice(0, 9), [7, 8, 9, 4, 5, 6, 1, 2, 3])
+  // A later day never counts, and a fourth ban never counts.
+  assert.ok(![40, 43, 90].some(champion => banForecast(small, 'One', '2026-04-01').includes(champion)))
+  // One earlier game of this series adds 1 to each of its bans: 7 has 0.8 + 1 + 0.5, then 8 and 9 have 0.8 + 0.5, then 20 and 21 have 1.
+  // The bans of the other team in that game do not count for One.
+  const played = [game(1, [20, 7, 21], [30, 31, 32])]
+  assert.deepEqual(banForecast(small, 'One', '2026-04-01', played).slice(0, 5), [7, 8, 9, 20, 21])
+  assert.ok(!banForecast(small, 'One', '2026-04-01', played).includes(30))
+  // A team with no games of its own: what all teams ban now.
+  assert.deepEqual(banForecast(small, 'Three', '2026-04-01'), [4, 5, 6, 7, 8, 9])
+  assert.deepEqual(banForecast(small, 'One', '2026-01-01'), [])
 })
 
+test('the default plan gives each team its own likely bans, and LYON also bans what Cloud9 plays most', () => {
+  const { cells } = nextGame(defaultContract(league))
+  const names = key => cells[key].scenarios.map(row => row.name + ': ' + row.bans.join(' '))
+  assert.deepEqual(names('red-first'), ['Likely bans of both teams: cassiopeia vi nocturne olaf wukong ryze', 'They also ban our most played: cassiopeia vi nocturne olaf wukong renekton'])
+  assert.deepEqual(names('red-second'), ['Likely bans of both teams: vi nocturne cassiopeia olaf ryze wukong', 'They also ban our most played: vi nocturne cassiopeia olaf renekton wukong'])
+})
 test('blue and red can get different grades, so a plan can also say: keep the side', () => {
   let differ = 0, plans = 0
   const answers = { first: 0, second: 0, blue: 0, red: 0, tie: 0 }
   for (const [index, series] of league.series.entries()) {
     for (const team of series.t.map(teamIndex => league.teams[teamIndex])) {
-      const value = assess(starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1))))
+      const value = assess(starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1)), index))
       const board = Object.fromEntries(CELLS.map(key => [key, Math.min(...value.cells[key].scenarios.map(row => row.grade ?? 0))]))
       plans++
       if (board['blue-first'] !== board['red-first'] || board['blue-second'] !== board['red-second']) differ++
@@ -159,7 +182,7 @@ test('blue and red can get different grades, so a plan can also say: keep the si
   }
   assert.equal(plans, 1482)
   assert.equal(differ, 1228)
-  assert.deepEqual(answers, { first: 598, second: 59, blue: 58, red: 3, tie: 764 })
+  assert.deepEqual(answers, { first: 602, second: 56, blue: 52, red: 5, tie: 767 })
 })
 
 test('tried on real drafts with only earlier games: how often a projected ban of the opponent comes true', () => {
@@ -170,10 +193,11 @@ test('tried on real drafts with only earlier games: how often a projected ban of
     const tables = series.t.map(team => countTable(earlier, league.teams[team], year))
     if (tables.some(table => !table || table.games < 10)) continue
     for (const [mine, us] of series.t.entries()) {
-      const lists = [mine, 1 - mine].map(team => usualBans(league, tables[team], tables[1 - team]))
       for (const game of series.g) {
-        const used = new Set(series.g.filter(row => row.n < game.n).flatMap(row => row.a.filter(action => action.kind === 1).map(action => action.champion)))
-        const [ours, theirs] = lists.map(list => list.filter(id => !used.has(league.champions.findIndex(champion => champion.id === id))))
+        const played = series.g.filter(row => row.n < game.n)
+        const used = new Set(played.flatMap(row => row.a.filter(action => action.kind === 1).map(action => action.champion)))
+        const [ours, theirs] = [mine, 1 - mine].map(team => banForecast(league, league.teams[series.t[team]], series.d, played)
+          .filter(champion => !used.has(champion)).map(champion => league.champions[champion].id))
         const side = game.b === us ? 'b' : 'r'
         const key = (side === 'b' ? 'blue' : 'red') + (game.f === side ? '-first' : '-second')
         const real = game.a.filter(action => action.kind === 0 && action.side !== side).slice(0, 3).map(action => league.champions[action.champion].id)
@@ -184,7 +208,10 @@ test('tried on real drafts with only earlier games: how often a projected ban of
       }
     }
   }
-  assert.deepEqual({ cases, right, atLeastOne }, { cases: 2718, right: 2049, atLeastOne: 1635 })
+  // The first version took each team's bans of the whole year: 2,049 right, and at least one in 1,635 cases.
+  assert.deepEqual({ cases, right, atLeastOne }, { cases: 2718, right: 3274, atLeastOne: 2126 })
+  // The panel shows these numbers to the coach. Each draft counts twice: once for each team.
+  assert.deepEqual(FORECAST_TRIED, { drafts: cases / 2, share: Math.round(100 * atLeastOne / cases) })
 })
 
 test('tried on real openings with only earlier games: a high grade wins more often, but not between teams of equal strength', () => {

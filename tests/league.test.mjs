@@ -88,7 +88,7 @@ test('every real series resolves either participant to a valid starter plan', ()
       const team = league.teams[teamIndex]
       let plan
       assert.doesNotThrow(() => {
-        plan = starterPlan(league, contractFromSeries(league, index, seriesTeam(league, index, team, 'nobody'), 2))
+        plan = starterPlan(league, contractFromSeries(league, index, seriesTeam(league, index, team, 'nobody'), 2), index)
       }, `${series.i}: ${team}`)
       assert.equal(plan.home, team, `${series.i}: ${team}`)
     }
@@ -214,7 +214,7 @@ test('a team table counted here from the games equals the one of the prepare ste
 
 test('a team with no 2026 games gets its plan from its own games of 2025', () => {
   const entry = seriesEntries(league, { team: 'T1' }).find(row => row.games >= 3)
-  const plan = starterPlan(league, contractFromSeries(league, entry.index, 'T1', 2))
+  const plan = starterPlan(league, contractFromSeries(league, entry.index, 'T1', 2), entry.index)
   const table = planTable(league, 'T1')
   assert.equal(table.year, 2025)
   const cards = plan.drafts.find(draft => draft.game === plan.history.length + 1).cells
