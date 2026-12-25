@@ -5,7 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { serve, openFilm, say, click, choose, moveTo, show, top, sleep, finishFilm, words } from './lib.mjs'
+import { serve, openFilm, openApp, openScene, say, click, choose, moveTo, show, top, zoomTo, zoomOut, sleep, finishFilm, words } from './lib.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = process.env.FILM_OUT || path.join(REPO, '..', '..', 'cloud9-2026-films', 'side-contract')
@@ -19,29 +19,23 @@ fs.mkdirSync(BUILD, { recursive: true })
 const unzip = spawnSync('unzip', ['-o', '-q', ZIP, '-d', BUILD], { encoding: 'utf-8' })
 if (unzip.status !== 0) throw new Error('unzip failed: ' + unzip.stderr)
 
-const log = fs.readFileSync(path.join(REPO, 'docs/JETBRAINS-LOG.md'), 'utf8').split('\n').filter((l) => l.startsWith('| 2026'))
-const hunt = fs.readFileSync(path.join(REPO, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed')) + 1   // the fault and the failing test, not the wide table above them
-const tasks = log.filter((l) => l.includes('| Junie task (')).length
-const reviews = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
 // The real draft of the game that the board prepares: Game 3 of Cloud9 against LYON on 3 October 2026, step by step.
 const league = JSON.parse(fs.readFileSync(path.join(REPO, 'public-data/league.json'), 'utf8'))
 const series = league.series.find((s) => s.d === '2026-10-03' && s.t.map((t) => league.teams[t]).sort().join() === 'Cloud9 Kia,LYON')
 const draft = series.g.find((g) => g.n === 3).a.map(([, , champion]) => league.champions[champion].id)
-const pace = (html) => words(html) / 2.4 + 0.9   // seconds for one caption: spoken at a calm pace with a short pause
+const pace = (html) => words(html) / 2.25 + 0.95   // seconds for one caption: spoken at a calm pace with a short pause
 
 const server = await serve([path.join(BUILD, 'dist'), REPO], PORT)
-// File views use a second origin: the app's offline worker would answer every page on the first one with the app.
-const server2 = await serve([REPO], PORT + 1)
+// The drawn scenes use a second origin: the app's offline worker would answer every page on the first one with the app.
+const server2 = await serve([path.join(BUILD, 'dist'), REPO], PORT + 1)
 const base = `http://127.0.0.1:${PORT}`
-const viewer = (file, extra = '') => `http://127.0.0.1:${PORT + 1}/docs/film/viewer.html?file=${encodeURIComponent(file)}${extra}`
-const what = (text) => '&what=' + encodeURIComponent(text)
-const film = await openFilm({ outDir: OUT, viewport: { width: 1920, height: 1080 }, scale: 1 })
+const scene = (query) => `http://127.0.0.1:${PORT + 1}/docs/film/scene.html?s=${query}`   // pictures of the facts, in the app's own colours. The numbers come from the repo's files
+const film = await openFilm({ outDir: OUT, key: '#ffc84a' })
 const { page } = film
 page.setDefaultTimeout(8000)
+await openScene(film, scene('none'))
 await film.start()
-await page.goto(base + '/')
-await page.waitForSelector('#main-title')
-await sleep(0.4)
+await sleep(0.2)
 
 // One beat: show the caption, run the action, then wait until the spoken line has had its time.
 async function beat(html, action = async () => {}, min = pace(html)) {
@@ -51,101 +45,57 @@ async function beat(html, action = async () => {}, min = pace(html)) {
   const left = min - (Date.now() / 1000 - t)
   if (left > 0) await sleep(left)
 }
-const view = async (name) => { await top(film, 450); await click(film, `#nav [data-view="${name}"]`, { ms: 900 }) }
+const view = async (name) => { await top(film, 400); await click(film, `#nav [data-view="${name}"]`, { ms: 800 }) }
 
-await beat('Side Contract is for <b>League coaches</b>. In LCS 2026, red had first pick in <b>139 of 205 games</b>.', async () => {
-  await moveTo(film, '#main-title', 1500, 420, 30)
+await beat('World final, 2025. KT Rolster takes blue side, and <b>loses twice on blue</b>.', async () => { await openScene(film, scene('story')) })
+await beat('Side Contract is for <b>League coaches</b>. In 2026 a team chooses <b>its side or its pick order</b>. The other team chooses the rest.', async () => {
+  await openApp(film, base + '/', '#main-title'); await moveTo(film, '.versus-side.blue .versus-count', 1200); await sleep(2.2); await moveTo(film, '.versus-badge', 1100)
 })
-await beat('Why? Riot added <b>First Selection</b> in 2026, after finding big gaps in side win rates.', async () => {
-  await moveTo(film, 'th:has-text("Red side first pick")', 1400); await sleep(1.2)
-  await show(film, 'h2:has-text("Win rate by side")', 1400, 90)
+await beat('So the coach must plan for <b>both answers</b>. In LCS 2026, red side had first pick in <b>139 of 205 games</b>.', async () => {
+  await sleep(1.4); await zoomTo(film, '.versus-side.red .versus-count', 1.45, 1000, 0.42); await moveTo(film, '.versus-side.red .versus-games', 1000, 150, 0)
 })
-await beat('A team picks a side or a pick order. The coach must plan for what the other team leaves.', async () => {
-  await moveTo(film, 'th:has-text("Blue, first pick")', 1300); await sleep(1.0)
-  await moveTo(film, 'td:has-text("40 of 66")', 1200)
+await beat('The team that lost the last game chooses. Most end on red with first pick, and won <b>31 of those 80 games</b>.', async () => {
+  await zoomOut(film, 500); await show(film, '.loss-panel', 900, 90); await zoomTo(film, '.loss-panel', 1.6, 900, 0.5); await moveTo(film, '.loss-bar', 900, 0, 6); await sleep(2.4); await moveTo(film, '.loss-text', 900, 40, 16)
 })
-await beat('The rulebooks say who chooses: the team that <b>lost the last game</b>.', async () => {
-  await moveTo(film, '.league-panel caption, h2:has-text("After a loss and after a win")', 1200).catch(() => {})
+await beat('Now an opponent: <b>LYON</b>. Its first picks, its opening bans, and what it plays after a loss. All from real drafts.', async () => {
+  await zoomOut(film, 500); await view('opponent'); await choose(film, '#opponent-select', 'LYON'); await show(film, '#opponent-select', 500, 90); await moveTo(film, 'h2:has-text("First three bans")', 800); await sleep(1); await show(film, 'h2:has-text("After a loss")', 800, 260); await zoomTo(film, 'h2:has-text("After a loss")', 1.5, 700, 0.3, 'left'); await moveTo(film, 'td:text-is("8") >> nth=-1', 700)
 })
-await beat('So the loser chooses. In LCS it played red with first pick in <b>80 of 130</b> games.', async () => {
-  await page.goto(base + '/'); await page.waitForSelector('#main-title')
-  await show(film, 'h2:has-text("After a loss and after a win")', 1000, 90); await moveTo(film, 'td:has-text("80 of 130")', 1300)
+await beat('The board prepares Game 3: Cloud9 against LYON, one game each. Cloud9 lost Game 2, so <b>Cloud9 chooses</b>.', async () => {
+  await zoomOut(film, 400); await view('board'); await moveTo(film, '.series-score', 900); await sleep(1.6); await zoomTo(film, '.holder-group', 1.5, 800, 0.36, 'left'); await moveTo(film, '.holder-group button >> nth=0', 700)
 })
-await beat('Blue won 59 percent. But the last winner is often stronger, and often lands on blue.', async () => {
-  await top(film, 700); await moveTo(film, '.caution', 1400)
+await beat('Four panels, one for each <b>side and pick order</b>. Each holds our openings, graded from <b>0 to 9</b>.', async () => {
+  await zoomOut(film, 500); await moveTo(film, '#panel-blue-first', 700); await moveTo(film, '#panel-blue-second', 600); await moveTo(film, '#panel-red-second', 600); await click(film, '#panel-red-first', { ms: 600 }); await zoomTo(film, '#modal article.response-card >> nth=0', 1.35, 800, 0.4)
 })
-await beat('So here is the loser\'s own record: <b>58 wins in 130 games, 45 percent</b>.', async () => {
-  await show(film, '.holder-table', 1200, 220); await moveTo(film, '.holder-table tr:has-text("Lost the previous game") >> nth=0', 1200, 300, 0)
+await beat('Why 7 for Corki? Every champion starts at 5. <b>8 wins in 10 games</b> adds 2. The coach can change any grade.', async () => {
+  await zoomOut(film, 250); await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 500 }); await click(film, '#grade-why summary', { ms: 500 }); await zoomTo(film, '#grade-why', 1.75, 800, 0.44); await moveTo(film, '#grade-why li >> nth=1', 700, -150, 6)
 })
-await beat('Now an opponent: LYON. Its first picks when open, and the bans it opens with.', async () => {
-  await top(film, 500); await view('opponent'); await choose(film, '#opponent-select', 'LYON')
+await beat('The coach confirms all four panels. Second pick shows <b>two champions</b>, because it picks two in a row.', async () => {
+  await zoomOut(film, 250); await click(film, '#close-drawer', { ms: 500 }); await click(film, '#review-all', { ms: 600 })
+  await click(film, '#modal input[name="confirmed"]', { ms: 500 }); await click(film, '#modal button:has-text("Confirm all four panels")', { ms: 500 })
+  await page.locator('#modal').waitFor({ state: 'hidden' }); await moveTo(film, '#panel-blue-second', 700, 60, 40)
 })
-await beat('Its games by side and pick order, after a loss and after a win. All real.', async () => {
-  await show(film, 'h2:has-text("Games by side and pick order")', 1200, 130)
+await beat('The answer: keep <b>first pick</b>. LYON can leave blue or red, and both still grade <b>7 of 9</b>. Second pick gives only 5.', async () => {
+  await zoomTo(film, '.decision-pane', 1.3, 900, 0.4, 'left'); await moveTo(film, '#decision-title', 700, 60, 8); await sleep(2.6); await zoomOut(film, 600); await moveTo(film, '#panel-blue-first', 700, 100, 0); await moveTo(film, '#panel-red-first', 700, 100, 0); await sleep(1.2); await moveTo(film, '#panel-red-second', 700, 100, 0)
 })
-await beat('Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.', async () => {
-  await top(film, 500); await choose(film, '#opponent-select', 'Team Liquid Alienware'); await sleep(0.6)
-  await show(film, 'text=First three bans', 1100, 120)
-})
-await beat('The board: Cloud9 against LYON, one game each. Keep the side or the pick order?', async () => {
-  await top(film, 400); await view('board')
-})
-await beat('Each panel holds opening cards, built from the real numbers.', async () => {
-  await click(film, '#panel-red-first', { ms: 1000 })
-})
-await beat('Grades run from 0 to 9. Nine is your preferred opening. Zero means no answer.', async () => {
-  await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 1100 }); await sleep(0.9)
-  await click(film, '#grade-why summary', { ms: 900 })
-})
-await beat('The coach can change any grade, then confirms the review.', async () => {
-  await click(film, '#close-drawer', { ms: 900 }); await click(film, '#review-all', { ms: 1000 })
-  await page.locator('#modal input[name="confirmed"]').check()
-  await click(film, '#modal button:has-text("Confirm all four panels")', { ms: 900 })
-  await page.locator('#modal').waitFor({ state: 'hidden' })
-})
-await beat('The answer: keep <b>first pick</b>. Both of its replies grade 7 of 9. Second pick only 5.', async () => {
-  await moveTo(film, '#decision-title', 1200, 120, 10)
-})
-await beat('On the day, the tracker follows the draft. Here: the real bans of <b>Game 3</b>.', async () => {
+await beat('On the day, the tracker follows the draft. These are the <b>real bans and picks</b> of that Game 3.', async () => {
   await view('tracker')
-  for (let p = 0; p < 6; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); await sleep(0.5) }
+  for (let p = 0; p < 12; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); if (p > 3) await show(film, `.tracker-step >> nth=${p}`, 220, 420); await sleep(p < 6 ? 0.3 : 0.38) }
 })
-await beat('Six bans, six picks, four bans, four picks. Each step is checked.', async () => {
-  for (let p = 6; p < 12; p++) { await page.locator('#tracker-step-select-' + p).selectOption(draft[p]); await sleep(0.7) }
+await beat('It counts who is left in each role. Fearless Draft bars the <b>20 champions</b> from Games 1 and 2.', async () => {
+  await top(film, 700); await zoomTo(film, '.role-card', 1.75, 900, 0.44); await moveTo(film, '.role-card progress >> nth=1', 800); await sleep(2.4); await moveTo(film, '.role-card .small-note', 800)
 })
-await beat('It counts what is left in each role, without the earlier picks.', async () => {
-  await moveTo(film, '.role-card', 1100)
-})
-await beat('One page for the booth shows both possible replies.', async () => {
-  await view('sheet'); await sleep(1.0)
-  await page.emulateMedia({ media: 'print' }); await page.evaluate(() => scrollTo(0, 0)); await sleep(3.6)
-  await page.emulateMedia({ media: 'screen' }); await top(film, 600)
-}, 7.6)
-await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 10 match.</b>', async () => {
-  await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=20' + what('a record written by others')))
-})
-await beat('Any of <b>741 real series</b> loads into the board.', async () => {
-  await page.goto(base + '/'); await page.waitForSelector('#main-title'); await view('history')
-  await click(film, '#loader summary', { ms: 1000 }); await sleep(0.8)
-})
-await beat('<b>Junie</b>, the JetBrains agent, wrote the first version of each task.', async () => {
-  await page.goto(viewer('docs/tasks/05-views.md', '&from=1&to=13' + what('one task file')))
-})
-await beat('One run: tests first, then the code.', async () => {
-  await page.goto(viewer('docs/film/junie-run.txt', '&from=1&to=28' + what('the real console log of one run')))
-})
-await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. Rules live in the repo.`, async () => {
-  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(2.6)
-  await page.goto(viewer('.junie/guidelines.md', '&from=1&to=14' + what('rules for the agent')))
-})
-await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
-  await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + what('the fault hunt')))
-}, 6.6)
-await beat('PyCharm and WebStorm checked the code.', async () => {
-  await page.goto(viewer('docs/film/inspections.txt', what('JetBrains code checks')))
-})
-await beat('Side Contract turns a new rule into a plan a coach can use.', async () => {
-  await page.goto(base + '/'); await page.waitForSelector('#main-title'); await sleep(0.4)
+await beat('One page goes to the booth. It shows the plan <b>for both answers</b>.', async () => {
+  await zoomOut(film, 300); await view('sheet'); await show(film, '.paper', 700, 24); await moveTo(film, '.paper-takeaway', 700, 330, 0)
+}, 8)
+await beat('Any of <b>741 real series</b> from 2025 and 2026 loads into the board. Here is Team Liquid.', async () => {
+  await view('history'); await click(film, '#loader summary', { ms: 500 }); await show(film, '#loader', 500, 90); await click(film, '#loader button:has-text("Load") >> nth=1', { ms: 800 }); await sleep(0.6); await view('board'); await moveTo(film, '.series-score', 700, 0, 50)
+}, 9.5)
+await beat('We checked 10 drafts against the public <b>Leaguepedia</b> record. Bans, picks and winner: <b>all 10 match</b>.', async () => { await openScene(film, scene('outside')) }, 8.6)
+await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> hunted for faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
+await beat('Air found one that our tests had missed. After a corrected result, the board let <b>the wrong team</b> choose.', async () => { await openScene(film, scene('fault')) })
+await beat('A new test failed. After the fix it passes, and the board <b>asks who chooses</b>.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8)
+await beat('Side Contract turns a new rule into <b>a plan a coach can use</b>.', async () => {
+  await openApp(film, base + '/', '#main-title'); await moveTo(film, '#main-title', 1200, -160, 30)
 })
 await sleep(1.2)
 const r = await finishFilm(film, OUT)

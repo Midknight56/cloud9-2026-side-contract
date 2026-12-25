@@ -1,77 +1,96 @@
 {
-  "who": "A League of Legends coach or analyst who prepares a best of three or best of five series, such as the Cloud9 coaching staff.",
-  "problem": "From 2026 one team picks a side or a pick order and the other team takes what is left. A coach has to plan, before the draft, what to open with in each of the four cases.",
-  "why": "The side and the pick order are now a choice made under pressure. In LCS 2026 red had first pick in 139 of 205 games, and a wrong choice can leave a team with no prepared opening.",
+  "who": "League of Legends coaches and analysts who prepare a best of three or a best of five",
+  "problem": "In 2026 one team chooses a side or a pick order and the other team takes the rest, so a coach must plan the opening for both answers",
+  "why": "The choice counts: after a loss, LCS teams played red with first pick in 80 of 130 next games, and won 31 of those 80",
   "true_story": {
-    "words": "Riot's Competitive Operations team wrote that it found large differences in side win rates, and that it chose a fix that gives teams agency instead of strengthening one side. First Selection is that fix. Its quote: One standout finding was the variance in side win rates.",
-    "source": "https://lolesports.com/en-US/news/season-start-2026-lol-esports (a public source, read 18 Dec 2026)"
+    "kind": "public",
+    "words": "In November 2025 a coin toss gave KT Rolster the choice of side for Game 1 of the League of Legends world final. KT took the blue side, where it had won all six of its games at the event. It lost Game 1 and Game 5 on blue, and T1 won the title 3 to 2.",
+    "source": "https://www.sheepesports.com/en/articles/lol-worlds-2025-kt-rolster-wins-the-coin-toss-and-will-start-the-final-on-the-blue-side/en",
+    "impact": "KT lost 2 of its 3 games on blue side in the final, and T1 won the title 3 to 2",
+    "impact_source": "https://gol.gg/game/stats/72980/page-game/"
   },
   "said": {
     "who": "Side Contract is for League coaches.",
-    "problem": "The coach must plan for what the other team leaves.",
-    "why": "Riot added First Selection in 2026, after finding big gaps in side win rates."
+    "problem": "So the coach must plan for both answers.",
+    "why": "won 31 of those 80 games"
   },
-  "setting": "A coach preparing a best of five series: the league facts, the opponent's record, the board of openings, the draft tracker and the printed handout for the booth.",
+  "setting": "A coach prepares Game 3 of a best of five: the league facts, the opponent's record, the board of openings, the draft tracker and the page for the booth",
   "place": [
     {
-      "thing": "League facts screen with the real first pick counts",
-      "at": "0:02"
+      "thing": "the five games of the 2025 world final",
+      "at": "0:01"
     },
     {
-      "thing": "Opponent panel for LYON",
-      "at": "0:55"
+      "thing": "the league facts with the real first pick counts",
+      "at": "0:07"
     },
     {
-      "thing": "Reply board with four opening panels",
-      "at": "1:16"
+      "thing": "the opponent panel for LYON",
+      "at": "0:42"
     },
     {
-      "thing": "Opening card with its grade inputs",
-      "at": "1:28"
+      "thing": "the reply board with four panels",
+      "at": "0:52"
     },
     {
-      "thing": "Draft tracker with role counts",
-      "at": "1:46"
+      "thing": "an opening card and the facts behind its grade",
+      "at": "1:12"
     },
     {
-      "thing": "One page handout",
-      "at": "2:04"
+      "thing": "the draft tracker",
+      "at": "1:42"
     },
     {
-      "thing": "Series loader with real series",
-      "at": "2:17"
+      "thing": "what is left by role",
+      "at": "1:51"
+    },
+    {
+      "thing": "the one page handout",
+      "at": "2:00"
+    },
+    {
+      "thing": "the list of real series",
+      "at": "2:09"
     }
   ],
   "full_use": [
     {
-      "step": "Read the league facts",
-      "at": "0:02"
+      "step": "read the league facts",
+      "at": "0:19"
     },
     {
-      "step": "Look at the opponent",
-      "at": "0:55"
+      "step": "look at the opponent",
+      "at": "0:42"
     },
     {
-      "step": "Plan the openings on the board",
-      "at": "1:16"
+      "step": "open a panel and its cards",
+      "at": "1:02"
     },
     {
-      "step": "Confirm the review and read the answer",
-      "at": "1:36"
+      "step": "see why a card has its grade",
+      "at": "1:12"
     },
     {
-      "step": "Follow the draft in the tracker",
-      "at": "1:46"
+      "step": "confirm the review and read the answer",
+      "at": "1:29"
     },
     {
-      "step": "Print the handout",
-      "at": "2:04"
+      "step": "follow the draft",
+      "at": "1:42"
+    },
+    {
+      "step": "take the page to the booth",
+      "at": "2:00"
+    },
+    {
+      "step": "load another real series",
+      "at": "2:12"
     }
   ],
   "real_data": {
-    "what": "745 League series from the Cloud9 x JetBrains GRID starter data: 1,709 complete drafts, counts only",
+    "what": "745 League series of 2025 and 2026 from the contest's GRID starter data, with 1,709 complete drafts",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:02"
+    "at": "0:07"
   },
   "outside_check": {
     "answer_by": "Leaguepedia editors (a public wiki)",
@@ -80,9 +99,8 @@
     "matched": 10,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 10 drafts against the public Leaguepedia record. All 10 match.",
-    "proof": "docs/OUTSIDE-CHECK.md"
-  },
-  "kind": "public source",
-  "rule_text": "docs/RULES-SOURCE.md: in Game 2 and later the team that lost the previous game holds First Selection (LCS rulebook 2.6.5, LEC rulebook 6.8.5)."
+    "said": "We checked 10 drafts against the public Leaguepedia record.",
+    "proof": "docs/OUTSIDE-CHECK.md",
+    "extra": "Five things are equal in each game: the bans of each side, the picks of each side, and the winner. The record does not list who had first pick."
+  }
 }

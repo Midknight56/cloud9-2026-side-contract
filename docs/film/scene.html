@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film scene</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/versus.css">
+<style>
+  html, body { height: 100%; overflow: hidden }
+  body { padding: 0 }
+  .scene { display: none; position: absolute; inset: 0; padding: 44px 70px 130px }
+  .scene.on { display: block }
+  /* a picture for the gallery: no caption stands under it, and nothing moves */
+  .still .scene { top: 44px }
+  .still .scene * { animation-duration: .01s !important; animation-delay: 0s !important }
+  .kick { font: 800 22px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 }
+  h1 { font: 900 60px/1 var(--display); letter-spacing: -.03em; margin: 18px 0 0; color: var(--ink) }
+  h1 b { color: var(--accent) }
+  .quiet { color: var(--quiet); font: 500 21px/1.4 var(--body); margin: 0 }
+  .in { opacity: 0; transform: translateY(16px); animation: in .5s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--at, 0s) }
+  @keyframes in { to { opacity: 1; transform: none } }
+  .blue { background: linear-gradient(105deg, #1a74ff, #0b3ba8) } .red { background: linear-gradient(285deg, #e0304c, #7e1229) }
+  /* the story: five games, the side of each team, the winner */
+  #story .words { position: absolute; left: 70px; top: 78px; width: 420px }
+  #story .games { position: absolute; right: 70px; top: 52px; width: 830px; display: grid; grid-template-columns: 96px repeat(5, 1fr); grid-template-rows: 34px 226px 226px 60px; gap: 10px 12px }
+  #story .games h2 { margin: 0; align-self: end; text-align: center; font: 800 20px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--quiet) }
+  #story h1 { font-size: 54px }
+  #story .team { align-self: center; white-space: nowrap; font: 900 52px/1 var(--display); color: var(--ink) }
+  #story .half { position: relative; display: flex; flex-direction: column; justify-content: space-between; border-radius: 14px; padding: 16px 16px 14px; font: 800 22px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: #fff }
+  #story .half b { font: 900 38px/1 var(--display); letter-spacing: -.02em; text-transform: none }
+  #story .half.lost { filter: saturate(.55) brightness(.5) }
+  #story .half.mark { filter: none; box-shadow: 0 0 0 6px var(--accent) }
+  #story .half.mark::before { content: ''; position: absolute; inset: 0; border-radius: 14px; background: #060a2099 }
+  #story .half.mark > * { position: relative }
+  #story .ring { position: absolute; inset: -6px; border-radius: 19px; border: 6px solid var(--accent); opacity: 0; animation: ring .45s ease-out forwards; animation-delay: var(--at) }
+  #story .total { grid-column: 2 / -1; display: flex; justify-content: space-between; align-items: center; font: 900 34px/1 var(--display); color: var(--ink) }
+  #story .total b { color: var(--accent) }
+  @keyframes ring { from { opacity: 0; transform: scale(1.12) } to { opacity: 1; transform: none } }
+  /* the outside check: ten drafts, five things each */
+  #outside .sum { position: absolute; left: 70px; top: 60px; width: 390px }
+  #outside .sum strong { display: block; font: 900 190px/.85 var(--display); letter-spacing: -.06em; color: var(--accent); margin: 30px 0 18px }
+  #outside .sum strong small { font: 900 58px/1 var(--display); letter-spacing: -.02em; color: var(--ink) }
+  #outside .sum p { font: 700 27px/1.3 var(--body); color: var(--ink); margin: 0 0 20px }
+  #outside .sum p.quiet { font: 500 20px/1.45 var(--body); color: var(--quiet) }
+  #outside table { position: absolute; right: 70px; top: 40px; width: 870px; border-collapse: separate; border-spacing: 0 7px; font: 700 20px/1.15 var(--body); color: var(--ink) }
+  #outside th { font: 800 14px/1.2 var(--body); letter-spacing: .02em; text-transform: uppercase; color: var(--quiet); padding: 0 6px 2px; text-align: center }
+  #outside th:last-child { white-space: nowrap }
+  #outside th:first-child { text-align: left; padding-left: 18px }
+  #outside td { background: var(--paper); border-block: 1px solid var(--line); padding: 9px 4px; text-align: center }
+  #outside td:first-child { border-left: 1px solid var(--line); border-radius: 10px 0 0 10px; text-align: left; padding-left: 18px; white-space: nowrap }
+  #outside td:last-child { border-right: 1px solid var(--line); border-radius: 0 10px 10px 0 }
+  #outside td span { margin-left: 12px; color: var(--quiet); font-weight: 500 }
+  #outside i { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font: 900 18px/1 var(--body); color: #fff }
+  #outside .gold { background: var(--accent); color: var(--accent-ink) }
+  /* the tools, as four panels of the board */
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px }
+  .board > div { position: relative; min-height: 252px; border-radius: 16px; padding: 24px 28px; color: #fff; border: 1px solid #ffffff2e }
+  .board h2 { margin: 0; font: 900 46px/1 var(--display); letter-spacing: -.02em; color: #fff }
+  .board strong { position: absolute; right: 28px; top: 12px; font: 900 128px/1 var(--display); letter-spacing: -.05em; color: var(--accent) }
+  .board hr { border: 0; border-top: 1px solid #ffffff4d; margin: 78px 0 14px }
+  .board p { margin: 0; font: 700 24px/1.3 var(--body); color: #fff }
+  .board p + p { margin-top: 8px; font: 500 20px/1.35 var(--body); color: #dbe6ff }
+  /* the fault: the real board before and after */
+  #fault .shot { position: absolute; top: 122px; width: 560px; height: 420px; overflow: hidden; border-radius: 14px; box-shadow: 0 18px 50px #000a }
+  #fault .shot img { display: block; width: 100% }
+  #fault .before { left: 70px } #fault .after { right: 70px }
+  #fault .tag { position: absolute; top: 52px; width: 560px; margin: 0; display: flex; justify-content: space-between; align-items: baseline; font: 900 40px/1.05 var(--display); letter-spacing: -.02em; color: var(--ink) }
+  #fault .tag b { font-size: 30px; color: #ff8a99 } #fault .tag.r b { color: #5fe08a }
+  #fault .tag.l { left: 70px } #fault .tag.r { right: 70px }
+  #fault .ring { position: absolute; border: 6px solid #ff4d63; border-radius: 14px; opacity: 0; animation: ring .45s ease-out forwards; animation-delay: var(--at) }
+  #fault .after .ring { border-color: #2fbf63 }
+  #fault .words { position: absolute; right: 70px; top: 52px; width: 660px }
+  #fault .words h1 { font-size: 56px; margin: 20px 0 22px }
+  #fault .score { display: flex; align-items: center; gap: 24px }
+  #fault .score img { width: 330px; border-radius: 12px; box-shadow: 0 10px 30px #0008 }
+  #fault .test { position: absolute; top: 562px; width: 560px; display: flex; align-items: center; gap: 12px; margin: 0; font: 700 21px/1.25 var(--body); color: var(--ink) }
+  #fault .test i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ff4d63; color: #fff; font: 900 20px/1 var(--body) }
+  #fault .test.r i { background: #2fbf63 }
+  #fault .test.l { left: 70px } #fault .test.r { right: 70px }
+</style>
+</head>
+<body>
+<section class="scene" id="story">
+  <div class="words">
+    <p class="kick in">World final, 2025</p>
+    <h1 class="in" style="--at:.25s">KT Rolster wins the coin toss and takes <b>blue side</b>.</h1>
+    <p class="quiet in" style="--at:.8s;margin-top:26px">T1 wins the title, 3 to 2.</p>
+    <p class="quiet in" style="--at:1.1s;margin-top:12px;font-size:18px">Coin toss: sheepesports.com. Sides and winners: gol.gg.</p>
+  </div>
+  <div class="games" id="games"></div>
+</section>
+
+<section class="scene" id="outside">
+  <div class="sum">
+    <p class="kick in">Checked against a record that others wrote</p>
+    <strong class="in" style="--at:.2s"><span id="count"></span><small> of <span id="all"></span></small></strong>
+    <p class="in" style="--at:.4s">drafts equal the public Leaguepedia record: bans, picks and winner.</p>
+    <p class="quiet in" style="--at:3.4s">That record does not list who had first pick. We read it from the order of the draft.</p>
+  </div>
+  <table><thead><tr class="in"><th>LCS and LEC games of 2026</th><th>Blue bans</th><th>Red bans</th><th>Blue picks</th><th>Red picks</th><th>Winner</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<section class="scene" id="tools">
+  <p class="kick in">How it was built</p>
+  <div class="board">
+    <div class="blue in" style="--at:.3s"><h2>Junie</h2><strong id="tasks"></strong><hr><p>task files for JetBrains' coding agent, small steps with tests</p><p><span id="reviews"></span> reviews of the code. Fixes by hand are marked in the log.</p></div>
+    <div class="blue in" style="--at:2.6s"><h2>PyCharm</h2><strong id="pycharm"></strong><hr><p>notes on the Python code that reads the drafts</p><p>Names and repeats. Read one by one, none is a defect.</p></div>
+    <div class="red in" style="--at:3.4s"><h2>WebStorm</h2><strong id="webstorm"></strong><hr><p>notes on the screen code, <span id="html"></span> of them on HTML inside text</p><p>The browser tests check the finished pages in their place.</p></div>
+    <div class="red in" style="--at:5.4s"><h2>JetBrains Air</h2><strong>2</strong><hr><p>real faults that every test had missed</p><p>A hunt of 3 minutes. Both are fixed, with a new test for each.</p></div>
+  </div>
+</section>
+
+<section class="scene" id="fault">
+  <p class="tag l in"><span id="left">The board</span><b class="in" id="leftb" style="--at:3s">Cloud9 chooses</b></p>
+  <div class="shot before in"><img src="/docs/film/board-before.png" alt=""><i class="ring" style="--at:3s;left:16px;top:48px;width:264px;height:74px"></i></div>
+  <p class="test l in" style="--at:5s"><i>&#10005;</i>New test: a corrected winner clears the old choice</p>
+  <div class="words" id="words">
+    <p class="kick in" style="--at:.3s">Found by JetBrains Air</p>
+    <h1 class="in" style="--at:.7s">LYON lost the last game, so <b>LYON</b> chooses next.</h1>
+    <div class="score in" style="--at:1.3s"><img src="/docs/film/board-score.png" alt=""><p class="quiet">The coach corrects the winner of Game&nbsp;2 to Cloud9.</p></div>
+    <p class="quiet in" style="--at:3.4s;margin-top:26px">The board kept the choice of the old result. It would plan for the wrong team.</p>
+  </div>
+  <p class="tag r in" style="--at:.4s"><span>After</span><b class="in" style="--at:1.6s">It asks who chooses</b></p>
+  <div class="shot after in" style="--at:.4s"><img src="/docs/film/board-after.png" alt=""><i class="ring" style="--at:1.6s;left:16px;top:166px;width:440px;height:112px"></i></div>
+  <p class="test r in" style="--at:3.2s"><i>&#10003;</i>The same test after the fix: it passes</p>
+</section>
+
+<script type="module">
+  const q = new URLSearchParams(location.search), scene = q.get('s') || 'story', $ = (id) => document.getElementById(id)
+  if (q.has('still')) document.documentElement.classList.add('still')
+  $(scene)?.classList.add('on')
+  const text = (f) => fetch(f).then((r) => r.text())
+  if (scene === 'story') {
+    // The side of KT in each game and the winner, from the public match pages gol.gg 72980 to 72984.
+    const games = [['blue', 'T1'], ['blue', 'KT'], ['red', 'KT'], ['red', 'T1'], ['blue', 'T1']], other = { blue: 'red', red: 'blue' }
+    const half = (team, side, won, i) => { const twice = team === 'KT' && side === 'blue' && !won
+      return `<div class="half ${side} ${won ? '' : 'lost'} in" style="--at:${(.5 + i * .3).toFixed(2)}s"><span>${side}</span><b>${won ? 'won' : 'lost'}</b></div>` + (twice ? `<i class="ring" style="--at:${(3 + (i ? .5 : 0)).toFixed(1)}s"></i>` : '') }
+    const cell = (team, row, col, html) => `<div style="position:relative;display:grid;grid-row:${row};grid-column:${col}">${html}</div>`
+    $('games').innerHTML = games.map((g, i) => `<h2 class="in" style="--at:${(.4 + i * .3).toFixed(2)}s;grid-row:1;grid-column:${i + 2}">Game ${i + 1}</h2>`).join('') +
+      '<div class="team in" style="grid-row:2;grid-column:1">KT</div><div class="team in" style="grid-row:3;grid-column:1">T1</div>' +
+      games.map(([side, winner], i) => cell('KT', 2, i + 2, half('KT', side, winner === 'KT', i)) + cell('T1', 3, i + 2, half('T1', other[side], winner === 'T1', i))).join('') +
+      '<div class="total in" style="--at:3.6s;grid-row:4"><span>KT loses <b>twice on blue</b></span><span>T1 3 : 2 KT</span></div>'
+  }
+  if (scene === 'outside') {
+    const rows = (await text('/docs/OUTSIDE-CHECK.md')).split('\n').filter((l) => /^\| 2026/.test(l)).map((l) => l.split('|').map((c) => c.trim()))
+    const kinds = ['blue', 'red', 'blue', 'red', 'gold']
+    $('rows').innerHTML = rows.map((r, i) => { const [, date, teams, game] = r[1].match(/^(\S+) (.+) game (\d)$/)
+      if (r[4] !== '5 of 5') throw new Error('not equal: ' + r[1])
+      return `<tr class="in" style="--at:${(.6 + i * .24).toFixed(2)}s"><td>${teams}<span>Game ${game}, ${date}</span></td>${kinds.map((k) => `<td><i class="${k}">&#10003;</i></td>`).join('')}</tr>` }).join('')
+    $('count').textContent = $('all').textContent = rows.length
+  }
+  if (scene === 'tools') {
+    const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')
+    $('tasks').textContent = log.filter((l) => l.includes('| Junie task (')).length
+    $('reviews').textContent = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length   // a run that read no code does not count
+    const [py, ws] = [...ins.matchAll(/findings (\d+)/g)].map((m) => m[1])
+    $('pycharm').textContent = py; $('webstorm').textContent = ws; $('html').textContent = ins.match(/HtmlWrongAttributeValue: (\d+)/)[1]
+  }
+  if (scene === 'fault') {
+    const after = [...document.querySelectorAll('.after, .tag.r, .test.r')]
+    if (!q.get('fixed')) for (const e of after) e.style.display = 'none'
+    else { $('words').remove(); $('left').textContent = 'Before'
+      for (const e of document.querySelectorAll('.before, .before .ring, .tag.l, .tag.l .in, .test.l')) { e.style.animation = 'none'; e.style.opacity = 1; e.style.transform = 'none' } }
+  }
+</script>
+</body>
+</html>

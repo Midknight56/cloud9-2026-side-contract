@@ -1,107 +1,75 @@
 1
-00:00:00,403 --> 00:00:08,768
-Side Contract is for League coaches. In LCS 2026, red had first pick in 139 of 205 games.
+00:00:00,186 --> 00:00:06,879
+World final, 2025. KT Rolster takes blue side, and loses twice on blue.
 
 2
-00:00:08,818 --> 00:00:15,919
-Why? Riot added First Selection in 2026, after finding big gaps in side win rates.
+00:00:06,929 --> 00:00:18,064
+Side Contract is for League coaches. In 2026 a team chooses its side or its pick order. The other team chooses the rest.
 
 3
-00:00:15,969 --> 00:00:24,747
-A team picks a side or a pick order. The coach must plan for what the other team leaves.
+00:00:18,114 --> 00:00:28,358
+So the coach must plan for both answers. In LCS 2026, red side had first pick in 139 of 205 games.
 
 4
-00:00:24,797 --> 00:00:30,651
-The rulebooks say who chooses: the team that lost the last game.
+00:00:28,408 --> 00:00:39,093
+The team that lost the last game chooses. Most end on red with first pick, and won 31 of those 80 games.
 
 5
-00:00:30,701 --> 00:00:38,640
-So the loser chooses. In LCS it played red with first pick in 80 of 130 games.
+00:00:39,143 --> 00:00:49,391
+Now an opponent: LYON. Its first picks, its opening bans, and what it plays after a loss. All from real drafts.
 
 6
-00:00:38,690 --> 00:00:46,209
-Blue won 59 percent. But the last winner is often stronger, and often lands on blue.
+00:00:49,441 --> 00:00:58,344
+The board prepares Game 3: Cloud9 against LYON, one game each. Cloud9 lost Game 2, so Cloud9 chooses.
 
 7
-00:00:46,259 --> 00:00:52,957
-So here is the loser's own record: 58 wins in 130 games, 45 percent.
+00:00:58,394 --> 00:01:07,307
+Four panels, one for each side and pick order. Each holds our openings, graded from 0 to 9.
 
 8
-00:00:53,007 --> 00:01:00,114
-Now an opponent: LYON. Its first picks when open, and the bans it opens with.
+00:01:07,357 --> 00:01:18,043
+Why 7 for Corki? Every champion starts at 5. 8 wins in 10 games adds 2. The coach can change any grade.
 
 9
-00:01:00,164 --> 00:01:07,692
-Its games by side and pick order, after a loss and after a win. All real.
+00:01:18,093 --> 00:01:26,999
+The coach confirms all four panels. Second pick shows two champions, because it picks two in a row.
 
 10
-00:01:07,742 --> 00:01:14,855
-Pick any team. Here is Team Liquid Alienware: the same panel, from its own games.
+00:01:27,049 --> 00:01:38,177
+The answer: keep first pick. LYON can leave blue or red, and both still grade 7 of 9. Second pick gives only 5.
 
 11
-00:01:14,905 --> 00:01:22,005
-The board: Cloud9 against LYON, one game each. Keep the side or the pick order?
+00:01:38,227 --> 00:01:47,575
+On the day, the tracker follows the draft. These are the real bans and picks of that Game 3.
 
 12
-00:01:22,055 --> 00:01:27,079
-Each panel holds opening cards, built from the real numbers.
+00:01:47,625 --> 00:01:56,971
+It counts who is left in each role. Fearless Draft bars the 20 champions from Games 1 and 2.
 
 13
-00:01:27,129 --> 00:01:34,245
-Grades run from 0 to 9. Nine is your preferred opening. Zero means no answer.
+00:01:57,021 --> 00:02:04,970
+One page goes to the booth. It shows the plan for both answers.
 
 14
-00:01:34,295 --> 00:01:39,317
-The coach can change any grade, then confirms the review.
+00:02:05,020 --> 00:02:14,482
+Any of 741 real series from 2025 and 2026 loads into the board. Here is Team Liquid.
 
 15
-00:01:39,367 --> 00:01:47,310
-The answer: keep first pick. Both of its replies grade 7 of 9. Second pick only 5.
+00:02:14,532 --> 00:02:23,091
+We checked 10 drafts against the public Leaguepedia record. Bans, picks and winner: all 10 match.
 
 16
-00:01:47,360 --> 00:01:54,472
-On the day, the tracker follows the draft. Here: the real bans of Game 3.
+00:02:23,141 --> 00:02:32,702
+Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air hunted for faults.
 
 17
-00:01:54,522 --> 00:02:00,381
-Six bans, six picks, four bans, four picks. Each step is checked.
+00:02:32,752 --> 00:02:42,105
+Air found one that our tests had missed. After a corrected result, the board let the wrong team choose.
 
 18
-00:02:00,431 --> 00:02:06,291
-It counts what is left in each role, without the earlier picks.
+00:02:42,155 --> 00:02:50,109
+A new test failed. After the fix it passes, and the board asks who chooses.
 
 19
-00:02:06,341 --> 00:02:13,895
-One page for the booth shows both possible replies.
-
-20
-00:02:13,945 --> 00:02:19,800
-We checked 10 drafts against the public Leaguepedia record. All 10 match.
-
-21
-00:02:19,850 --> 00:02:24,461
-Any of 741 real series loads into the board.
-
-22
-00:02:24,511 --> 00:02:29,951
-Junie, the JetBrains agent, wrote the first version of each task.
-
-23
-00:02:30,001 --> 00:02:33,776
-One run: tests first, then the code.
-
-24
-00:02:33,826 --> 00:02:40,107
-Every run is logged: 9 tasks, 7 reviews. Rules live in the repo.
-
-25
-00:02:40,157 --> 00:02:46,717
-JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
-
-26
-00:02:46,767 --> 00:02:50,124
-PyCharm and WebStorm checked the code.
-
-27
-00:02:50,174 --> 00:02:57,653
+00:02:50,159 --> 00:02:58,048
 Side Contract turns a new rule into a plan a coach can use.
