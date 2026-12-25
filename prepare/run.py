@@ -22,7 +22,8 @@ NOTICE_TEMPLATE = (
     "Source: Cloud9 x JetBrains hackathon GRID starter data for League of Legends.\n"
     "Date range: {{FIRST}} to {{LAST}}.\n"
     "Series: {{SERIES}}.\n"
-    "Games: {{GAMES}}.\n"
+    "Games: {{GAMES}} complete drafts.\n"
+    "Skipped: {{SKIPPED}} games with a partial draft.\n"
     "This file contains no raw feed files, event ids, timings, player names or player ids.\n"
     "All numbers are counts made by this tool.\n"
 )
@@ -241,12 +242,13 @@ def _assemble(series, data_dir):
     }
 
 
-def _write_notice(series, game_count):
+def _write_notice(series, game_count, skipped):
     dates = sorted(item["date"] for item in series if item["games"])
     template = NOTICE_TEMPLATE
     values = {
         "{{SERIES}}": str(sum(bool(item["games"]) for item in series)),
         "{{GAMES}}": str(game_count),
+        "{{SKIPPED}}": str(skipped),
         "{{FIRST}}": dates[0] if dates else "none",
         "{{LAST}}": dates[-1] if dates else "none",
     }
@@ -262,7 +264,7 @@ def main():
     data = _assemble(series, data_dir)
     LEAGUE_PATH.parent.mkdir(parents=True, exist_ok=True)
     LEAGUE_PATH.write_bytes(orjson.dumps(data, option=orjson.OPT_SORT_KEYS) + b"\n")
-    _write_notice(series, sum(len(item["games"]) for item in series))
+    _write_notice(series, sum(len(item["games"]) for item in series), report["dropped_incomplete"])
     print(f"Dropped game report: {dict(sorted(report.items()))}")
     return data
 

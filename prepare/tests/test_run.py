@@ -68,7 +68,8 @@ class RunTests(unittest.TestCase):
         self.assertEqual(run._champion_id("Nunu & Willump"), "nunu-willump")
         self.assertNotIn("{{", self.notice_path.read_text(encoding="utf-8"))
         self.assertIn("Series: 1.", self.notice_path.read_text(encoding="utf-8"))
-        self.assertIn("Games: 1.", self.notice_path.read_text(encoding="utf-8"))
+        self.assertIn("Games: 1 complete drafts.", self.notice_path.read_text(encoding="utf-8"))
+        self.assertIn("Skipped: 0 games with a partial draft.", self.notice_path.read_text(encoding="utf-8"))
 
     def test_refuses_unset_or_repo_internal_data_directory(self):
         with patch.dict(os.environ, {}, clear=True):
