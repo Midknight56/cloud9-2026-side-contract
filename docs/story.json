@@ -26,65 +26,65 @@
     },
     {
       "thing": "the opponent panel for LYON",
-      "at": "0:42"
+      "at": "0:38"
     },
     {
       "thing": "the reply board with four panels",
-      "at": "0:52"
+      "at": "0:46"
     },
     {
       "thing": "an opening card and the facts behind its grade",
-      "at": "1:12"
+      "at": "1:06"
     },
     {
       "thing": "the draft tracker",
-      "at": "1:42"
+      "at": "1:32"
     },
     {
       "thing": "what is left by role",
-      "at": "1:51"
+      "at": "1:42"
     },
     {
       "thing": "the one page handout",
-      "at": "2:00"
+      "at": "1:49"
     },
     {
       "thing": "the list of real series",
-      "at": "2:09"
+      "at": "1:57"
     }
   ],
   "full_use": [
     {
       "step": "read the league facts",
-      "at": "0:19"
+      "at": "0:17"
     },
     {
       "step": "look at the opponent",
-      "at": "0:42"
+      "at": "0:38"
     },
     {
       "step": "open a panel and its cards",
-      "at": "1:02"
+      "at": "0:56"
     },
     {
       "step": "see why a card has its grade",
-      "at": "1:12"
+      "at": "1:06"
     },
     {
       "step": "confirm the review and read the answer",
-      "at": "1:29"
+      "at": "1:21"
     },
     {
       "step": "follow the draft",
-      "at": "1:42"
+      "at": "1:32"
     },
     {
       "step": "take the page to the booth",
-      "at": "2:00"
+      "at": "1:49"
     },
     {
       "step": "load another real series",
-      "at": "2:12"
+      "at": "2:00"
     }
   ],
   "real_data": {
@@ -99,7 +99,7 @@
     "matched": 10,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 10 drafts against the public Leaguepedia record.",
+    "said": "The public Leaguepedia record holds these drafts too.",
     "proof": "docs/OUTSIDE-CHECK.md",
     "extra": "Five things are equal in each game: the bans of each side, the picks of each side, and the winner. The record does not list who had first pick."
   }
