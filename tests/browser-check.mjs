@@ -389,12 +389,49 @@ try {
       if (holes.length) cut.push(view + ' ' + width + ': empty place beside ' + holes.join(', '))
       const crowded = await demo.evaluate(crowdedText)
       if (crowded.length) cut.push(view + ' ' + width + ': ' + crowded.join(', '))
+      // An iPhone draws a bare arrow sign as a blue picture. The mark U+FE0E behind the sign asks for the plain one.
+      const pictures = await demo.evaluate(() => document.body.textContent.match(/[\p{Emoji}--[0-9#*\u00a9\u00ae\u2122]](?!\ufe0e)/gv) ?? [])
+      if (pictures.length) cut.push(view + ' ' + width + ': an iPhone draws a picture for ' + pictures.join(' '))
       // Safari counts the hidden end of a long choice as page width, unless the list paints only inside its own box
       const open = await demo.evaluate(() => [...document.querySelectorAll('select')].filter(list => !/paint|strict|content/u.test(getComputedStyle(list).contain)).length)
       if (open) cut.push(view + ' ' + width + ': ' + open + ' lists can make the page wider in Safari')
     }
   }
   assert.deepEqual(cut, [], 'no word is cut in two, every table fits its card, no card has an empty place beside it, and no text is cut or crowded')
+  // Safari on a Mac gives a list no inner space and lets it be 18 pixels high. Only a set height counts there. This puts that rule on the page.
+  const thin = []
+  const heights = () => demo.evaluate(() => [...document.querySelectorAll('select')].filter(list => list.checkVisibility()).map(list => (list.id || 'list') + ' ' + Math.round(list.getBoundingClientRect().height)))
+  await demo.setViewportSize({ width: 1440, height: 950 })
+  const shown = {}
+  for (const mac of [false, true]) {
+    if (mac) await demo.evaluate(() => {
+      const rule = new CSSStyleSheet()
+      rule.replaceSync('select { min-height: 18px !important; padding: 0 !important; line-height: normal !important }')
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, rule]
+    })
+    for (const view of ['league', 'opponent', 'tracker', 'history', 'setup', 'sheet', 'board']) {
+      await demo.locator('#nav [data-view="' + view + '"]').click()
+      const now = await heights()
+      if (!mac) shown[view] = now
+      else if (String(now) !== String(shown[view])) thin.push(view + ': ' + shown[view] + ' became ' + now)
+    }
+  }
+  assert.ok(Object.values(shown).flat().length > 3, 'the screens have lists to measure: ' + JSON.stringify(shown))
+  assert.deepEqual(thin, [], 'each list keeps its height in Safari on a Mac')
+  await demo.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, -1) })
+  results.push('Each list keeps its height under the rule of Safari on a Mac, in seven screens')
+  // Safari gives no focus to a button that a mouse presses. This does the same. The part that gets the focus next shows no frame then, and a key brings the frame back.
+  const safari = await browser.newContext({ viewport: { width: 1440, height: 950 }, serviceWorkers: 'block' })
+  const press = await safari.newPage()
+  await press.goto(base, { waitUntil: 'networkidle' })
+  await press.evaluate(() => document.addEventListener('mousedown', event => event.preventDefault(), true))
+  const frame = () => press.evaluate(() => document.activeElement.id + ' ' + getComputedStyle(document.activeElement).outlineStyle)
+  await press.locator('#files').click()
+  assert.equal(await frame(), 'modal-title none', 'a mouse press leaves no frame in Safari')
+  await press.keyboard.press('Escape')
+  assert.equal(await frame(), 'files solid', 'a key brings the frame back')
+  await safari.close()
+  results.push('A heading that gets the focus after a mouse press shows no frame in Safari, and a key brings the frame back')
   await demo.setViewportSize({ width: 1440, height: 950 })
   results.push('No word is cut in two, every table fits its card and no card has an empty place beside it, in seven screens and nine widths')
   // An iPhone zooms in on a box with small letters and stays zoomed. The page stops that there, and only there. The letters keep their size when a phone lies on its side.

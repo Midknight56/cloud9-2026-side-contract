@@ -159,7 +159,7 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
     '</span><strong class="panel-grade">' + grade(cell.grade) + '<small>/9</small></strong></span>' +
     '<span class="panel-bottom"><span class="opening-line">' + openingIds(assessment, key).map(id => portraitById(id, 'gold', 34)).join('') + '<span>' +
     h(opening || (cell.grade === 0 ? 'No prepared response' : cell.scenarios.length + ' projected scenarios')) +
-    '</span></span><span class="arrow" aria-hidden="true">↗</span></span></button>'
+    '</span></span><span class="arrow" aria-hidden="true">↗&#xFE0E;</span></span></button>'
 }
 
 export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, offerSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
@@ -191,7 +191,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
     'Coach grade out of 9. Each panel shows the weakest reviewed scenario.</span></p>' +
-    (quickReview ? '<button class="accent" data-action="review-all" id="review-all">Review all projections</button>' : '<button class="outline" data-action="view" data-view="sheet">Open handout ↗</button>') +
+    (quickReview ? '<button class="accent" data-action="review-all" id="review-all">Review all projections</button>' : '<button class="outline" data-action="view" data-view="sheet">Open handout ↗&#xFE0E;</button>') +
     '</div><details class="table-details"><summary>Read the four panel grades as a table</summary><table><caption>Coach grades for ' + h(model.home) +
     '</caption><thead><tr><th scope="col">Side</th><th scope="col">First pick</th><th scope="col">Second pick</th></tr></thead><tbody>' +
     '<tr><th scope="row">Blue</th><td>' + grade(cells['blue-first'].grade) + '</td><td>' + grade(cells['blue-second'].grade) + '</td></tr>' +
