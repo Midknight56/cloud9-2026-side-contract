@@ -2,6 +2,7 @@ import type { Assessment } from '../domain/contract.js'
 import type { Card, CellKey, Contract, Scenario } from '../domain/model.js'
 import { MAX_CARDS, MAX_SCENARIOS, ROLES, championName } from '../domain/model.js'
 import type { CardResult, CellResult, ScenarioResult } from '../domain/openers.js'
+import { banTeam } from '../domain/openers.js'
 import { cellName, championOptions, formMessage, grade, h, selected } from './html.js'
 
 export interface PanelRoute {
@@ -11,14 +12,9 @@ export interface PanelRoute {
   id: string
 }
 
-function opponentBan(model: Contract, key: CellKey, index: number): string {
-  const homeFirst = key.endsWith('first')
-  return model[(index % 2 === 0) === homeFirst ? 'home' : 'away']
-}
-
 function bans(model: Contract, cell: CellResult, scenario: ScenarioResult): string {
   const bans = scenario.scenario.bans.map((id, index) =>
-    '<li><small>' + (index + 1) + ' · ' + h(opponentBan(model, cell.key, index)) + '</small><span>' +
+    '<li><small>' + (index + 1) + ' · ' + h(model[banTeam(cell.key, index)]) + '</small><span>' +
     h(championName(model, id)) + '</span></li>').join('')
   return '<div class="projection-heading"><h3>Projected first-phase bans</h3><span class="case-badge">Assumptions</span></div>' +
     '<ol class="ban-tape">' + bans + '</ol>' + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
@@ -46,7 +42,7 @@ function editors(model: Contract, assessment: Assessment, route: PanelRoute): st
       '</h3><p>Enter assumptions for the first six bans in turn order. The team with first pick opens the ban phase.</p>' +
       '<label>Scenario name<input name="name" maxlength="65" value="' + h(scenario.name) + '" required></label>' +
       '<fieldset class="fields-grid"><legend>Projected first-phase bans</legend>' + Array.from({ length: 6 }, (_, index) =>
-        '<label>Ban ' + (index + 1) + ' · ' + h(opponentBan(model, route.cell, index)) + '<select name="ban-' + index +
+        '<label>Ban ' + (index + 1) + ' · ' + h(model[banTeam(route.cell, index)]) + '<select name="ban-' + index +
         '" required>' + championOptions(model, scenario.bans[index] ?? '', assessment.series.eligible) + '</select></label>').join('') +
       '</fieldset>' + (second ? '<label>Projected opponent opener<select name="opener" required>' +
         championOptions(model, scenario.opponentOpener, assessment.series.eligible) + '</select></label>' : '') +

@@ -7,8 +7,10 @@ import {
   contractFromSeries,
   defaultContract,
   parseLeague,
+  planTable,
   starterPlan
 } from '../dist/domain/league.js'
+import { decide } from '../dist/domain/selection.js'
 import { replaySeries } from '../dist/domain/series.js'
 
 const source = JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8'))
@@ -98,4 +100,58 @@ test('starter plan generation is deterministic', () => {
   const first = starterPlan(league, contract)
   const second = starterPlan(league, contract)
   assert.deepEqual(first, second)
+})
+const nextGame = plan => plan.drafts.find(draft => draft.game === replaySeries(plan).nextGame)
+const ourTurn = (key, turn) => (turn % 2 === 0) === key.endsWith('first')
+
+test('each team bans in its own turns what it banned most, and never its own opening', () => {
+  for (const [index, series] of league.series.entries()) {
+    if (index % 15) continue
+    for (const us of series.t.map(team => league.teams[team])) {
+      const plan = starterPlan(league, contractFromSeries(league, index, us))
+      const draft = nextGame(plan)
+      if (!draft || replaySeries(plan).clinch) continue
+      const usual = team => new Set((planTable(league, team)?.firstBans ?? []).map(row => league.champions[row.champion].id))
+      const [mine, theirs] = [usual(plan.home), usual(plan.away)]
+      const used = replaySeries(plan).used
+      const open = list => [...list].filter(id => !used.has(id)).length
+      for (const key of CELLS) {
+        const { scenarios, cards } = draft.cells[key]
+        const planned = new Set(cards.flatMap(card => card.picks.map(pick => pick.champion)))
+        for (const { name, bans } of scenarios) {
+          assert.equal(new Set(bans).size, 6)
+          bans.forEach((ban, turn) => {
+            if (!ourTurn(key, turn)) return
+            assert.ok(!planned.has(ban), `${series.i} ${us} ${key} ${name}: we ban our own opening ${ban}`)
+          })
+        }
+        // With many usual bans still open, every ban of a team is one of its own usual ones.
+        if (open(mine) >= 12 && open(theirs) >= 12) scenarios[0].bans.forEach((ban, turn) =>
+          assert.ok((ourTurn(key, turn) ? mine : theirs).has(ban), `${series.i} ${us} ${key}: turn ${turn + 1}, ${ban}`))
+      }
+    }
+  }
+})
+
+test('the default plan gives each team its own bans, and LYON also bans what Cloud9 plays most', () => {
+  const { cells } = nextGame(defaultContract(league))
+  const names = key => cells[key].scenarios.map(row => row.name + ': ' + row.bans.join(' '))
+  assert.deepEqual(names('red-first'), ['Usual bans of both teams: varus seraphine pantheon vi nocturne ambessa', 'They also ban our most played: varus seraphine pantheon vi nocturne renekton'])
+  assert.deepEqual(names('red-second'), ['Usual bans of both teams: seraphine varus pantheon nocturne vi olaf', 'They also ban our most played: seraphine varus pantheon nocturne renekton olaf'])
+})
+
+test('blue and red can get different grades, so a plan can also say: keep the side', () => {
+  let differ = 0, side = 0, plans = 0
+  for (const [index, series] of league.series.entries()) {
+    for (const team of series.t.map(teamIndex => league.teams[teamIndex])) {
+      const value = assess(starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1))))
+      const board = Object.fromEntries(CELLS.map(key => [key, Math.min(...value.cells[key].scenarios.map(row => row.grade ?? 0))]))
+      plans++
+      if (board['blue-first'] !== board['red-first'] || board['blue-second'] !== board['red-second']) differ++
+      if (decide(board).bestRights.every(right => right === 'blue' || right === 'red')) side++
+    }
+  }
+  assert.equal(plans, 1482)
+  assert.ok(differ > 1000, differ + ' of ' + plans + ' plans grade blue and red differently')
+  assert.ok(side > 0, side + ' plans keep a side')
 })

@@ -1,4 +1,4 @@
-import type { Card, CellKey, CellPlan, Contract, Role, Scenario } from './model.js'
+import type { Card, CellKey, CellPlan, Contract, Role, Scenario, Team } from './model.js'
 import { ROLES, championName, nameKey } from './model.js'
 import type { SeriesState } from './series.js'
 import { availabilityReason } from './series.js'
@@ -28,6 +28,11 @@ export interface CellResult {
   stamp: string
   reviewed: boolean
   canReview: boolean
+}
+
+/** The team with first pick bans first, then the teams take turns. */
+export function banTeam(key: CellKey, turn: number): Team {
+  return (turn % 2 === 0) === key.endsWith('first') ? 'home' : 'away'
 }
 
 // A floor card is useful shorthand only when it remains legal under all projections.
@@ -86,13 +91,13 @@ function scenarioIssues(model: Contract, series: SeriesState, key: CellKey, scen
   return issues
 }
 
-function judgeCard(model: Contract, series: SeriesState, scenario: Scenario, card: Card, issues: string[]): CardResult {
+function judgeCard(model: Contract, series: SeriesState, key: CellKey, scenario: Scenario, card: Card, issues: string[]): CardResult {
   const reasons = [...issues]
   for (const pick of card.picks) {
     if (!pick.champion) continue
     const banIndex = scenario.bans.indexOf(pick.champion)
     const prevention = availabilityReason(model, series.used, pick.champion)
-      || (banIndex !== -1 ? 'Projected ban ' + (banIndex + 1) : '')
+      || (banIndex !== -1 ? 'Projected ban ' + (banIndex + 1) + ' by ' + (model[banTeam(key, banIndex)] || 'a team with no name') : '')
       || (scenario.opponentOpener === pick.champion ? 'Projected opponent opener' : '')
     if (prevention) reasons.push(championName(model, pick.champion) + ': ' + prevention + '.')
   }
@@ -147,7 +152,7 @@ export function evaluateCell(model: Contract, series: SeriesState, key: CellKey,
     if (name && labels.indexOf(name) !== labels.lastIndexOf(name)) {
       issues.push('Give each projection in this panel a distinct scenario name.')
     }
-    const cards = plan.cards.map((card, index) => judgeCard(model, series, scenario, card, structural[index]))
+    const cards = plan.cards.map((card, index) => judgeCard(model, series, key, scenario, card, structural[index]))
     const legal = cards.filter(result => result.ready)
     const grade = issues.length ? null : Math.max(0, ...legal.map(result => result.card.grade))
     return {

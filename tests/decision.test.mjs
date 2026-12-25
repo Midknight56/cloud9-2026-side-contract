@@ -148,7 +148,7 @@ test('the best response can change with scenario, and the better blocked card ex
   const cell = value.cells['red-first']
   assert.deepEqual(cell.scenarios.map(row => row.grade), [9, 8])
   assert.deepEqual(cell.scenarios.map(row => row.best.map(result => result.card.id)), [['stag'], ['lynx']])
-  assert.match(cell.weakest[0].cards.find(result => result.card.id === 'stag').reasons[0], /Projected ban 6/)
+  assert.match(cell.weakest[0].cards.find(result => result.card.id === 'stag').reasons[0], /Projected ban 6 by Harbor Club/)
   const duplicate = structuredClone(value.draft.cells['blue-first'].cards[0])
   duplicate.id = 'lynx-copy'
   value.draft.cells['blue-first'].cards.push(duplicate)

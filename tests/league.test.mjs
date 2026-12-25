@@ -134,7 +134,7 @@ test('a loaded series game preserves its picks, bans, and next-game holder', () 
   assert.equal(contract.drafts[contract.history.length].holder, league.teams[loser] === home ? 'home' : 'away')
 })
 
-test('a corrected winner clears the next-game holder that came from the wrong result', () => {
+test('a corrected winner gives First Selection to the team that lost that game', () => {
   const index = league.series.findIndex(row => row.g.length === 3)
   const loaded = contractFromSeries(league, index, league.teams[league.series[index].t[0]], 2)
   assert.notEqual(loaded.drafts[2].holder, null)
@@ -142,7 +142,9 @@ test('a corrected winner clears the next-game holder that came from the wrong re
   const corrected = structuredClone(loaded)
   corrected.history[1].winner = loaded.history[1].winner === 'home' ? 'away' : 'home'
   invalidateEditedReviews(loaded, corrected)
-  assert.equal(corrected.drafts[2].holder, null)
+  // LCS 2.6.5 and LEC 6.8.5: the team that lost the previous game chooses.
+  assert.equal(corrected.drafts[2].holder, corrected.history[1].winner === 'home' ? 'away' : 'home')
+  assert.notEqual(corrected.drafts[2].holder, loaded.drafts[2].holder)
 
   const removed = structuredClone(loaded)
   removed.history.pop()
@@ -164,17 +166,17 @@ test('grade suggestions are repeatable, bounded, and recognize used champions an
   const teams = panelTeams(league).map(row => row.team)
   const champion = league.champions[random(league.champions.length)]
   for (let count = 0; count < 200; count++) {
-    const options = { us: teams[random(teams.length)], them: teams[random(teams.length)], champion: champion.id, used: new Set() }
+    const options = { us: teams[random(teams.length)], them: teams[random(teams.length)], champion: champion.id, cell: CELLS[random(CELLS.length)], used: new Set() }
     const grade = suggestGrade(league, options)
     assert.ok(Number.isInteger(grade.grade) && grade.grade >= 1 && grade.grade <= 9)
     assert.deepEqual(suggestGrade(league, options), grade)
     const points = grade.inputs.reduce((sum, input) => sum + input.points, 5)
     assert.equal(grade.grade, Math.min(9, Math.max(1, points)), 'the listed points add up to the suggested grade')
   }
-  const used = suggestGrade(league, { us: teams[0], them: teams[1], champion: champion.id, used: new Set([champion.id]) })
+  const used = suggestGrade(league, { us: teams[0], them: teams[1], champion: champion.id, cell: 'blue-first', used: new Set([champion.id]) })
   assert.equal(used.grade, 1)
   assert.equal(used.note, 'Already picked earlier in this series')
-  assert.equal(suggestGrade(league, { us: 'No panel team', them: teams[0], champion: champion.id, used: new Set() }).grade, 5)
+  assert.equal(suggestGrade(league, { us: 'No panel team', them: teams[0], champion: champion.id, cell: 'blue-first', used: new Set() }).grade, 5)
 })
 
 test('tracker has twenty alternating team actions and reports earlier series picks', () => {
@@ -205,6 +207,7 @@ test('a team table counted here from the games equals the one of the prepare ste
     assert.deepEqual(counted.record, panel.record, team + ': picks, wins and bans')
     assert.deepEqual(counted.firstBans, panel.firstBans, team + ': first three bans')
     assert.deepEqual(counted.firstPicks, panel.firstPicks.map(({ champion, picks }) => ({ champion, picks })), team + ': first picks')
+    assert.deepEqual(counted.cells, panel.cells, team + ': games and wins by side and pick order')
   }
   assert.equal(league.panels.length, 24)
 })
@@ -222,7 +225,22 @@ test('a team with no 2026 games gets its plan from its own games of 2025', () =>
     }
     assert.match(card.rationale, / wins for T1 in 2025/u)
   }
-  const grade = suggestGrade(league, { us: 'T1', them: 'Gen.G Esports', champion: cards['blue-first'].cards[0].picks[0].champion, used: new Set() })
-  assert.equal(grade.inputs.length, 4)
+  const grade = suggestGrade(league, { us: 'T1', them: 'Gen.G Esports', champion: cards['blue-first'].cards[0].picks[0].champion, cell: 'blue-first', used: new Set() })
+  assert.equal(grade.inputs.length, 5)
   assert.match(grade.note, /2025/u)
+})
+
+test('a suggested grade counts our own games on this side with this pick order', () => {
+  const row = (us, cell) => suggestGrade(league, { us, them: 'LYON', champion: 'corki', cell, used: new Set() }).inputs.find(input => input.label === 'Our games in this case')
+  assert.deepEqual(row('Cloud9 Kia', 'blue-first'), { label: 'Our games in this case', value: '8 wins in 10 games on blue side with first pick', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'blue-second'), { label: 'Our games in this case', value: '17 wins in 23 games on blue side with second pick', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-first'), { label: 'Our games in this case', value: '15 wins in 30 games on red side with first pick', points: 0 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-second'), { label: 'Our games in this case', value: '5 wins in 12 games on red side with second pick', points: 0 })
+  for (const panel of league.panels) {
+    for (const cell of CELLS) {
+      const { games, wins } = panel.cells[cell]
+      const wanted = games < 5 ? 0 : wins / games >= 0.6 ? 1 : wins / games < 0.4 ? -1 : 0
+      assert.equal(row(league.teams[panel.team], cell).points, wanted, league.teams[panel.team] + ' ' + cell + ' ' + wins + ' of ' + games)
+    }
+  }
 })

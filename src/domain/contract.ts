@@ -62,9 +62,10 @@ export function invalidateEditedReviews(previous: Contract, next: Contract): voi
     const prior = previous.drafts.find(row => row.game === draft.game)
     const preceding = (model: Contract) => JSON.stringify(model.history.slice(0, draft.game - 1))
     const ledgerChanged = preceding(previous) !== preceding(next)
-    // The previous loser holds First Selection, so a holder set for another result is stale.
+    // The previous loser holds First Selection, so a changed result moves the right with it.
     const lastWinner = (model: Contract) => model.history[draft.game - 2]?.winner
-    if (lastWinner(previous) !== lastWinner(next) && draft.holder === prior?.holder) draft.holder = null
+    const winner = lastWinner(next)
+    if (lastWinner(previous) !== winner && draft.holder === prior?.holder) draft.holder = winner === 'home' ? 'away' : winner === 'away' ? 'home' : null
     for (const key of CELLS) {
       const cell = draft.cells[key]
       const before = prior?.cells[key]

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
 import { defaultContract, eventLabel, holderResults, panelTeams, parseLeague, seriesEntries, trackerSteps } from '../dist/domain/league.js'
+import { boardView } from '../dist/ui/board.js'
 import { leagueView, opponentView } from '../dist/ui/league.js'
 import { trackerView } from '../dist/ui/tracker.js'
 
@@ -144,4 +145,16 @@ test('every champion in the data has its bundled portrait file', () => {
     assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF', champion.id)
     assert.ok(bytes.length < 9000, champion.id + ' stays small')
   }
+})
+
+test('the board says why a team has First Selection, and names a choice only after the review', () => {
+  const plan = defaultContract(league)
+  const view = model => boardView(model, assess(model), 'first', false, false, false)
+  assert.match(view(plan), /Cloud9 Kia lost Game 2\. The loser chooses next\./)
+  assert.match(view(plan), /Side and pick order for Cloud9 Kia\. Open a panel to see its openings and bans\./)
+  assert.doesNotMatch(view(plan), /Shown:/)
+  const start = structuredClone(plan)
+  start.history = []
+  assert.match(view(start), /Before Game 1, the event decides who chooses\./)
+  assert.doesNotMatch(view(start), /The loser chooses next/)
 })

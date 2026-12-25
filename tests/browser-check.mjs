@@ -154,7 +154,7 @@ try {
   await page.keyboard.press('Enter')
   const modal = page.getByRole('dialog')
   await modal.getByRole('heading', { name: 'Red side, first pick', exact: true }).waitFor()
-  assert.match(await modal.textContent(), /Rift Stag: Projected ban 6\./)
+  assert.match(await modal.textContent(), /Rift Stag: Projected ban 6 by Harbor Club\./)
   assert.match(await modal.textContent(), /Ember Lynx/)
   await page.screenshot({ path: resolve(output, '02-reply.png') })
   await page.keyboard.press('Escape')

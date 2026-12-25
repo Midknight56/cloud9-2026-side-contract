@@ -439,14 +439,15 @@ function updateGradeHint(): void {
   hint.replaceChildren()
   inputs.replaceChildren()
   details.hidden = true
-  if (!league || !planTable(league, model.home) || !planTable(league, model.away)) return
+  if (!panel || !league || !planTable(league, model.home) || !planTable(league, model.away)) return
   const champions = Array.from(modalBody.querySelectorAll<HTMLSelectElement>('form[data-form="card"] select[name^="pick-"]'))
     .map(select => select.value).filter(Boolean)
   if (!champions.length) return
   const used = new Set(value.series.used.keys())
+  const cell = panel.cell
   const suggestions = champions.map(champion => ({
     champion,
-    suggestion: suggestGrade(league, { us: model.home, them: model.away, champion, used })
+    suggestion: suggestGrade(league, { us: model.home, them: model.away, champion, cell, used })
   }))
   const suggested = Math.min(...suggestions.map(row => row.suggestion.grade))
   hint.append('Data suggests ' + suggested + ' of 9 ')

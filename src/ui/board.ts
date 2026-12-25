@@ -78,7 +78,7 @@ function overview(model: Contract, assessment: Assessment): string {
     return '<p>' + h(model[series.clinch]) + ' clinched ' + series.wins[series.clinch] + '–' +
       series.wins[series.clinch === 'home' ? 'away' : 'home'] + '. No further game is open.</p>'
   }
-  if (!draft.holder) return '<p>Use the event assignment to say who controls this game’s First Selection.</p>'
+  if (!draft.holder) return '<p>Press the team that has First Selection in this game.</p>'
   if (!decision) {
     const reviewed = CELLS.filter(key => assessment.cells[key].reviewed).length
     return '<p>' + reviewed + ' of 4 panels reviewed. Confirm each set of projections and resolve any blocked inputs.</p>' +
@@ -163,8 +163,18 @@ function card(model: Contract, assessment: Assessment, key: CellKey, right: Righ
     '</span></span><span class="arrow" aria-hidden="true">↗&#xFE0E;</span></span></button>'
 }
 
+/** LCS 2.6.5 and LEC 6.8.5: after Game 1 the team that lost the last game holds First Selection. */
+function holderNote(model: Contract, assessment: Assessment): string {
+  if (assessment.series.clinch) return ''
+  const { game } = assessment.draft
+  const winner = model.history.find(row => row.game === game - 1)?.winner
+  if (game > 1 && !winner) return ''
+  return '<p class="holder-note">' + (game === 1 ? 'Before Game 1, the event decides who chooses.'
+    : h(model[winner === 'home' ? 'away' : 'home']) + ' lost Game ' + (game - 1) + '. The loser chooses next.') + '</p>'
+}
+
 export function boardView(model: Contract, assessment: Assessment, right: Right, swapped: boolean, offerSwap: boolean, hasBaseline: boolean, canUndoSwap = false): string {
-  const { series, draft, cells } = assessment
+  const { series, draft, cells, decision } = assessment
   const canSwap = offerSwap && canSwapPracticePick(model, series)
   const quickReview = !series.clinch && CELLS.every(key => cells[key].canReview && !cells[key].gaps.length) &&
     CELLS.some(key => !cells[key].reviewed)
@@ -174,20 +184,20 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the opponent’s best answer to each choice.</p></div>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
-    '</span></span><span>' + series.eligible.length + ' eligible <i>·</i> ' + series.used.size + ' Fearless exclusions</span></div></section>' +
+    '</span></span><span>' + series.eligible.length + ' champions open <i>·</i> <span class="whole">' + series.used.size + ' closed by Fearless</span></span></div></section>' +
     '<div class="board-layout"><aside class="decision-pane" aria-labelledby="decision-title">' +
     '<div class="small-label">First Selection holder</div><div class="holder-group" aria-label="First Selection holder">' +
     '<button id="holder-home" data-action="holder" data-team="home" aria-pressed="' + (draft.holder === 'home') + '"' +
     (series.clinch ? ' disabled' : '') + '>' + h(model.home || 'Our team') + '</button>' +
     '<button id="holder-away" data-action="holder" data-team="away" aria-pressed="' + (draft.holder === 'away') + '"' +
-    (series.clinch ? ' disabled' : '') + '>' + h(model.away || 'Opponent') + '</button></div>' +
+    (series.clinch ? ' disabled' : '') + '>' + h(model.away || 'Opponent') + '</button></div>' + holderNote(model, assessment) +
     '<div class="decision-callout"><div class="small-label">' + (draft.holder === 'away' ? 'Opponent goes first' : 'Decision') +
     '</div><h2 id="decision-title">' + h(outcomeTitle(assessment)) + '</h2>' + overview(model, assessment) + '</div>' +
     '<div class="scores-label small-label"><span>' + (draft.holder === 'away' ? 'Opponent right' : 'Right to keep') +
     '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Floor') + '</span></div>' + choiceList(assessment, right) +
     replyBar(model, assessment, right) + '</aside>' +
     '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
-    '<p>Side and pick order for ' + h(model.home || 'your team') + '.' + (draft.holder ? ' Shown: ' + h(model[draft.holder]) + ' takes ' + RIGHT_LABEL[right].toLowerCase() + '.' : '') + '</p></div><div class="board-legend">' +
+    '<p>Side and pick order for ' + h(model.home || 'your team') + '.' + (draft.holder && decision ? ' Shown: ' + h(model[draft.holder]) + ' takes ' + RIGHT_LABEL[right].toLowerCase() + '.' : ' Open a panel to see its openings and bans.') + '</p></div><div class="board-legend">' +
     '<span class="legend-line" aria-hidden="true"></span>' + replyLabel(assessment, inspectedChoice(assessment, right)) + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +

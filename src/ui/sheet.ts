@@ -106,7 +106,7 @@ function sheet(input: SheetInput, caption: string, comparison = false): string {
       shared.map(row => (row.slot + 1) + ' ' + h(championName(model, row.champion))).join(' · ') + '</p>' : '') +
     '<div class="paper-openers' + (trimmed ? ' paper-limiting' : '') + '">' + detailKeys.map(key => detail(input, key, shared)).join('') + '</div>' +
     '<footer class="paper-footer">Grades compare the prepared initial turn. 9 preferred, 5 practiced, 1 emergency, ' +
-    '0 reviewed gap. Bans and opposing openers are assumptions. The starter plan takes them from the opponent’s real games. The board does not estimate win rates or cover later turns.' +
+    '0 no legal opening. Bans and opposing openers are assumptions. The starter plan takes them from the real games of both teams. The board does not estimate win rates or cover later turns.' +
     (model.provenance === 'practice' ? ' This exercise uses invented champions, grades and results.' : '') + '</footer></article>'
 }
 

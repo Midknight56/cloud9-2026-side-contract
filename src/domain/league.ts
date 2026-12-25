@@ -1,5 +1,6 @@
 import { CELLS, ROLES, RULES, emptyGamePlan } from './model.js'
 import type { Card, CellKey, Champion, Contract, GamePlan, Role, Scenario, Team } from './model.js'
+import { banTeam } from './openers.js'
 import { replaySeries } from './series.js'
 
 export interface LeagueChampion {
@@ -460,9 +461,9 @@ export function contractFromSeries(l: League, seriesIndex: number, ourTeam: stri
 }
 
 /** What a starter plan has to know about a team. */
-export type PlanTable = Pick<Panel, 'year' | 'games' | 'firstBans' | 'record'> & { firstPicks: { champion: number; picks: number }[] }
+export type PlanTable = Pick<Panel, 'year' | 'games' | 'cells' | 'firstBans' | 'record'> & { firstPicks: { champion: number; picks: number }[] }
 
-/** Counts the picks, the wins and the bans of one team from its games of one year. */
+/** Counts the picks, the wins and the bans of one team from its games of one year, and its games in each of the four cases. */
 export function countTable(l: League, team: string, year: number): PlanTable | null {
   const own = l.teams.indexOf(team)
   const firstPicks = new Map<number, number>()
@@ -475,12 +476,16 @@ export function countTable(l: League, team: string, year: number): PlanTable | n
     return counts
   }
   const add = (counts: Map<number, number>, champion: number) => counts.set(champion, (counts.get(champion) ?? 0) + 1)
+  const cells = Object.fromEntries(CELLS.map(key => [key, { games: 0, wins: 0 }])) as Panel['cells']
   let games = 0
   for (const series of l.series) {
     if (!series.t.includes(own) || l.events[series.e].year !== year) continue
     for (const game of series.g) {
       games++
       const side = game.b === own ? 'b' : 'r'
+      const count = cells[((side === 'b' ? 'blue' : 'red') + (game.f === side ? '-first' : '-second')) as CellKey]
+      count.games++
+      if (game.w === own) count.wins++
       const picks = game.a.filter(action => action.kind === 1)
       if (picks[0]?.side === side) add(firstPicks, picks[0].champion)
       for (const pick of picks.filter(action => action.side === side)) {
@@ -501,7 +506,7 @@ export function countTable(l: League, team: string, year: number): PlanTable | n
   if (!games) return null
   const byName = (a: number, b: number) => l.champions[a].name < l.champions[b].name ? -1 : 1
   return {
-    year, games,
+    year, games, cells,
     firstPicks: [...firstPicks].map(([champion, picks]) => ({ champion, picks }))
       .sort((a, b) => b.picks - a.picks || byName(a.champion, b.champion)),
     firstBans: [...firstBans].map(([champion, times]) => ({ champion, times }))
@@ -536,7 +541,7 @@ function percentageValue(count: number, total: number): string {
   return total === 0 ? '0%' : percent(count, total)
 }
 
-export function suggestGrade(l: League, opts: { us: string; them: string; champion: string; used: ReadonlySet<string> }): GradeSuggestion {
+export function suggestGrade(l: League, opts: { us: string; them: string; champion: string; cell: CellKey; used: ReadonlySet<string> }): GradeSuggestion {
   if (opts.used.has(opts.champion)) return { grade: 1, inputs: [{ label: 'Already used', value: 'Already picked earlier in this series', points: -4 }], note: 'Already picked earlier in this series' }
   const us = planTable(l, opts.us)
   if (!us) return { grade: 5, inputs: [], note: 'No games of this team in the data' }
@@ -549,11 +554,16 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
   const bans = opponent?.firstThreeBans ?? 0
   const winRate = ourPicks >= 3 ? ourWins / ourPicks : null
   const banShare = them ? bans / them.games : 0
+  const own = us.cells[opts.cell]
+  const ownShare = own.games >= 5 ? own.wins / own.games : null
+  const [side, order] = opts.cell.split('-')
   const inputs = [
     { label: 'Our record', value: our ? our.wins + ' wins in ' + our.picks + ' games' : '0 wins in 0 games',
       points: winRate === null ? 0 : winRate >= 0.6 ? 2 : winRate >= 0.5 ? 1 : winRate < 0.4 ? -1 : 0 },
     { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')',
       points: us.games > 0 && ourPicks / us.games >= 0.2 ? 1 : 0 },
+    { label: 'Our games in this case', value: own.wins + ' wins in ' + own.games + ' games on ' + side + ' side with ' + order + ' pick',
+      points: ownShare === null ? 0 : ownShare >= 0.6 ? 1 : ownShare < 0.4 ? -1 : 0 },
     { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')',
       points: banShare >= 0.3 ? -2 : banShare >= 0.15 ? -1 : 0 },
     { label: 'Opponent plays it', value: opponentPicks + ' picks in ' + (them?.games ?? 0) + ' games (' + percentageValue(opponentPicks, them?.games ?? 0) + ')',
@@ -577,31 +587,26 @@ export function starterPlan(l: League, contract: Contract): Contract {
   const rosterById = new Map(result.roster.map(champion => [champion.id, champion]))
   const panelChampion = (index: number) => l.champions[index]
   const opponentRecords = (opponentPanel?.record ?? []).slice().sort((a, b) => b.picks - a.picks)
-  const opponentBans = (opponentPanel?.firstBans ?? []).slice().sort((a, b) => b.times - a.times)
-  const usualBans: string[] = []
-  const addBan = (champion: string) => {
-    if (eligible.has(champion) && !usualBans.includes(champion) && usualBans.length < 6) usualBans.push(champion)
+  // A team bans what it banned most with its first three bans. When that list runs out, it bans what the other team plays most.
+  const banList = (own: PlanTable | null, other: PlanTable | null) => [
+    ...(own?.firstBans ?? []).slice().sort((a, b) => b.times - a.times),
+    ...(other?.record ?? []).filter(row => row.picks > 0).sort((a, b) => b.picks - a.picks)
+  ].map(row => panelChampion(row.champion).id).concat(result.roster.map(champion => champion.id)).filter(champion => eligible.has(champion))
+  const ourBans = banList(ourPanel, opponentPanel)
+  const theirBans = banList(opponentPanel, ourPanel)
+  /** Six bans in turn order. We never ban our own opening. `last` takes the third ban of the opponent. */
+  const project = (key: CellKey, planned: ReadonlySet<string>, last = '') => {
+    const bans: string[] = []
+    for (let turn = 0; turn < 6; turn++) {
+      const ours = banTeam(key, turn) === 'home'
+      const usual = (ours ? ourBans : theirBans).find(champion => !bans.includes(champion) && champion !== last && !(ours && planned.has(champion)))
+      bans.push(last && !ours && turn >= 4 ? last : usual ?? '')
+    }
+    return bans
   }
-  opponentBans.forEach(row => addBan(panelChampion(row.champion).id))
-  opponentRecords.forEach(row => addBan(panelChampion(row.champion).id))
-  result.roster.forEach(champion => addBan(champion.id))
 
   const ownRecords = (ourPanel?.record ?? []).slice().sort((a, b) =>
     b.picks - a.picks || b.wins - a.wins || panelChampion(a.champion).name.localeCompare(panelChampion(b.champion).name))
-  const squeezeBans = [...usualBans]
-  let squeezeName = 'A second set of bans'
-  if (ourPanel) {
-    const ownBan = ownRecords.map(row => panelChampion(row.champion).id)
-      .find(champion => eligible.has(champion) && !squeezeBans.includes(champion))
-    if (ownBan && squeezeBans.length === 6) {
-      squeezeBans[5] = ownBan
-      squeezeName = 'Usual bans and our most played'
-    }
-  } else {
-    const fallbackBan = result.roster.find(champion => eligible.has(champion.id) && !squeezeBans.includes(champion.id))
-    if (fallbackBan && squeezeBans.length === 6) squeezeBans[5] = fallbackBan.id
-  }
-
   const firstPicks = (opponentPanel?.firstPicks ?? []).slice().sort((a, b) => b.picks - a.picks)
   const mostPicked = opponentRecords
   const openerFor = (bans: string[]) => {
@@ -627,11 +632,11 @@ export function starterPlan(l: League, contract: Contract): Contract {
       ? stats.picks + ' picks and ' + stats.wins + ' wins for ' + us + ' in ' + ourPanel?.year
       : 'No ' + (ourPanel?.year ?? '') + ' games for ' + us + ' with this champion yet'
   }
-  const makeCard = (id: string, champions: Champion[]): Card => ({
+  const makeCard = (id: string, cell: CellKey, champions: Champion[]): Card => ({
     id,
     name: champions.map(champion => champion.name).join(' + '),
     rationale: champions.map(rationaleFor).join('. ').slice(0, 240),
-    grade: Math.min(...champions.map(champion => suggestGrade(l, { us, them, champion: champion.id, used }).grade)),
+    grade: Math.min(...champions.map(champion => suggestGrade(l, { us, them, champion: champion.id, cell, used }).grade)),
     picks: champions.map(champion => ({ champion: champion.id, role: champion.roles[0] }))
   })
 
@@ -639,16 +644,6 @@ export function starterPlan(l: League, contract: Contract): Contract {
   if (!result.drafts.includes(game)) result.drafts.push(game)
   for (const key of CELLS) {
     const second = key.endsWith('second')
-    const scenarios: Scenario[] = [
-      { id: 'usual', name: 'Their usual bans', bans: [...usualBans], opponentOpener: '' },
-      { id: 'squeeze', name: squeezeName, bans: [...squeezeBans], opponentOpener: '' }
-    ]
-    if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
-
-    // A card stands in a projection when nobody bans its champions and the opponent does not open with them.
-    const stands = (champions: Champion[], scenario: Scenario) => champions.every(champion =>
-      !scenario.bans.includes(champion.id) && scenario.opponentOpener !== champion.id)
-    const safe = (champion: Champion) => scenarios.every(scenario => stands([champion], scenario))
     const picks: Champion[][] = []
     if (!second) {
       ranked.slice(0, 3).forEach(champion => picks.push([champion]))
@@ -666,6 +661,19 @@ export function starterPlan(l: League, contract: Contract): Contract {
         picks.push([first, mate])
       }
     }
+    const planned = new Set(picks.flat().map(champion => champion.id))
+    const usual = project(key, planned)
+    const mostPlayed = ranked.find(champion => !usual.includes(champion.id))?.id
+    const scenarios: Scenario[] = [
+      { id: 'usual', name: 'Usual bans of both teams', bans: usual, opponentOpener: '' },
+      { id: 'squeeze', name: ourPanel ? 'They also ban our most played' : 'A second set of bans', bans: project(key, planned, mostPlayed), opponentOpener: '' }
+    ]
+    if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
+
+    // A card stands in a projection when nobody bans its champions and the opponent does not open with them.
+    const stands = (champions: Champion[], scenario: Scenario) => champions.every(champion =>
+      !scenario.bans.includes(champion.id) && scenario.opponentOpener !== champion.id)
+    const safe = (champion: Champion) => scenarios.every(scenario => stands([champion], scenario))
     // When the bans remove all three cards, the third one makes room for the best opening that stands in both projections.
     if (scenarios.some(scenario => !picks.some(champions => stands(champions, scenario)))) {
       const kept = new Set(picks.slice(0, 2).flat().map(champion => champion.id))
@@ -675,7 +683,7 @@ export function starterPlan(l: League, contract: Contract): Contract {
     }
     game.cells[key] = {
       scenarios,
-      cards: picks.map((champions, index) => makeCard('c' + (index + 1), champions)),
+      cards: picks.map((champions, index) => makeCard('c' + (index + 1), key, champions)),
       review: null
     }
   }

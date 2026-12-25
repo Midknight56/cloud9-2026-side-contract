@@ -115,7 +115,7 @@ function sideChart(values: Scope[]): string {
     return '<div class="bar-group ' + cell.split('-')[0] + '"><h3>' + h(CELL_LABEL[cell].replace(', ', ' · ')) + '</h3><div class="bars">' + bars + '</div></div>'
   }).join('')
   return '<section class="workspace-panel chart-panel"><div class="panel-head"><h2>Win rate by side and pick order</h2><span class="small-label">' +
-    values.map((scope, index) => h(scope.league) + (index === 0 ? ' bright' : ' faded')).join(' · ') + '</span></div>' +
+    values.map((scope, index) => (index === 0 ? 'Bright: ' : 'Faded: ') + h(scope.league)).join(' · ') + '</span></div>' +
     '<div class="side-chart" role="img" aria-label="Win rate by side and pick order, bars. The same numbers are in the table below.">' + groups + '</div></section>'
 }
 
@@ -139,7 +139,7 @@ function opponentStrip(l: League, model: Contract): string {
   if (!panel) return ''
   const top = panel.record.slice().sort((a, b) => b.picks - a.picks || a.champion - b.champion).filter(row => row.picks > 0).slice(0, 5)
   if (!top.length) return ''
-  return '<div class="opponent-strip"><div class="strip-head"><span class="small-label">Opponent: ' + h(model.away) + '</span><span class="small-label gold">Most picked</span></div><ul class="strip-picks">' +
+  return '<div class="opponent-strip"><div class="strip-head"><span class="small-label">Your next opponent: ' + h(model.away) + '</span><span class="small-label gold">Its most picked</span></div><ul class="strip-picks">' +
     top.map(row => '<li>' + portrait(l, row.champion, 'red', 60) + '<strong>' + h(l.champions[row.champion]?.name ?? 'Unknown champion') + '</strong><small>' + row.picks + ' picks</small></li>').join('') + '</ul></div>'
 }
 
