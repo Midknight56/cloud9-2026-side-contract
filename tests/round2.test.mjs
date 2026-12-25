@@ -27,12 +27,12 @@ function compare(first, second, change = () => {}) {
   return html.match(/class="paper-note">.*?<p>(.*?)<\/p>/u)?.[1] ?? ''
 }
 
-test('the first-pick floor in the ledger explanation only applies to the same home holder', () => {
-  assert.match(compare('home','home'), /floor for keeping first pick drops from 8\/9 to 1\/9/)
+test('the first-pick grade in the ledger explanation only applies to the same home holder', () => {
+  assert.match(compare('home','home'), /lowest grade for keeping first pick drops from 8\/9 to 1\/9/)
   for (const pair of [['away','away'],['home','away'],['away','home']]) {
     const text = compare(...pair)
     assert.match(text, /Tarn Lark → Ember Lynx/u)
-    assert.doesNotMatch(text, /floor for keeping first pick/u)
+    assert.doesNotMatch(text, /for keeping first pick/u)
   }
 })
 

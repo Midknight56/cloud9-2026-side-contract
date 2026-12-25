@@ -80,13 +80,13 @@ function sheet(input: SheetInput, caption: string, comparison = false): string {
     h(caption) + ' · ' + (model.provenance === 'practice' ? 'Illustrative practice case' : 'Local coaching plan') +
     '</span><h2>' + h(model.title || 'Untitled series') + '</h2><p>' + h(model.home) + ' ' + series.wins.home +
     '–' + series.wins.away + ' ' + h(model.away) + ' · ' + (series.clinch ? 'Series complete' : 'Game ' + series.nextGame) +
-    ' · best of ' + model.bestOf + '</p></div><div class="paper-score">' + (draft.holder ? 'Modeled floor' : 'Assignment pending') +
+    ' · best of ' + model.bestOf + '</p></div><div class="paper-score">' + (draft.holder ? 'Lowest grade' : 'Assignment pending') +
     '<strong>' + (draft.holder ? grade(floor) : '—') + '</strong></div></header><div class="paper-verdict">' +
     (summary ? '<div class="paper-takeaway"><h3>' + (draft.holder === 'away' ? (floor === 0 ? 'No safe reply' : 'Limiting opponent choice') : 'Decision and limiting reply') + '</h3>' +
       summary + '</div>' : '<h3>' + h(outcomeTitle(value)) + '</h3>') +
     '<p>First Selection holder <strong>' + h(owner) + '</strong>. All opening cells show ' + h(model.home) + '’s side and pick order.</p>' +
-    '<p>Patch ' + h(model.patch || 'unconfirmed') + ' · ' + series.eligible.length + ' eligible before bans · ' +
-    series.used.size + ' prior picks excluded.</p>' +
+    '<p>Patch ' + h(model.patch || 'unconfirmed') + ' · ' + series.eligible.length + ' champions open · ' +
+    series.used.size + ' closed by Fearless.</p>' +
     (!value.rulesReady ? '<p>' + h(value.rulesIssue) + '</p>' : '') +
     (series.errors.length ? '<p>Ledger error: ' + h(series.errors[0]) + '</p>' : '') + '</div>' +
     (trimmed && branches ? '<dl class="paper-right-floors" aria-label="Worst grade by right">' + branches.map(choice =>
@@ -129,7 +129,7 @@ export function paperBody(current: SheetInput, baseline: SheetInput | null): str
     baseline.model.history[1]?.home[0] === ORIGINAL_PICK && current.model.history[1]?.home[0] === SWAP_PICK &&
     current.value.series.used.get(SWAP_PICK) === 2 && baseline.value.series.nextGame === 3 && current.value.series.nextGame === 3
   const cause = equivalentPractice && beforeFirst !== undefined && afterFirst !== undefined && beforeFirst > afterFirst
-    ? ' ' + h(championName(current.model, SWAP_PICK)) + ' is now unavailable under Full Fearless. The floor for keeping first pick drops from ' +
+    ? ' ' + h(championName(current.model, SWAP_PICK)) + ' is now unavailable under Full Fearless. The lowest grade for keeping first pick drops from ' +
       beforeFirst + '/9 to ' + afterFirst + '/9.'
     : ' Earlier picks are unavailable in later games under Full Fearless.'
   return '<div id="print-body" class="paper-wrap' + (baseline ? ' comparing' : '') + '">' +

@@ -80,11 +80,11 @@ export function historyView(
         (game.bans.length ? '<p class="small-note">Recorded bans: ' + game.bans.map(id => h(championName(model, id))).join(' · ') +
           '</p>' : '') + formMessage(result.errors) + '</article>'
     }).join('') + (openGame ? gameEditor(model, { game: series.nextGame, winner: null, home: [], away: [], bans: [] }, true) : '') +
-    '</section><aside class="workspace-panel availability"><h2>Pool accounting</h2><dl><div><dt>Eligible at Game 1</dt><dd>' +
-    series.rosterAtStart + '</dd></div><div><dt>Fearless exclusions</dt><dd>' + series.used.size +
-    '</dd></div><div><dt>' + (series.clinch ? 'Unpicked at close' : 'Eligible before current bans') + '</dt><dd>' + series.eligible.length +
+    '</section><aside class="workspace-panel availability"><h2>Pool accounting</h2><dl><div><dt>Open at Game 1</dt><dd>' +
+    series.rosterAtStart + '</dd></div><div><dt>Closed by Fearless</dt><dd>' + series.used.size +
+    '</dd></div><div><dt>' + (series.clinch ? 'Unpicked at close' : 'Open before the bans') + '</dt><dd>' + series.eligible.length +
     '</dd></div></dl><h3>Prepared for Game 1, already used</h3>' + preparedList(model, assessment) +
-    '<h3>Exclusions by game</h3><table><thead><tr><th scope="col">Before game</th><th scope="col">Excluded</th><th scope="col">Eligible</th></tr></thead><tbody>' +
+    '<h3>Champions by game</h3><table><thead><tr><th scope="col">Before game</th><th scope="col">Closed</th><th scope="col">Open</th></tr></thead><tbody>' +
     series.entries.map(entry => '<tr><th scope="row">' + entry.game + '</th><td>' + (series.rosterAtStart - entry.enteringPool) +
       '</td><td>' + entry.enteringPool + '</td></tr>').join('') + (series.clinch ? '' : '<tr><th scope="row">' + series.nextGame +
       '</th><td>' + series.used.size + '</td><td>' + series.eligible.length + '</td></tr>') + '</tbody></table>' +

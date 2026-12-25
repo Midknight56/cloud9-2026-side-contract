@@ -174,7 +174,7 @@ try {
   await page.screenshot({ path: resolve(output, '03-board-revised.png'), fullPage: true })
   await page.getByRole('button', { name: 'Compare both plans' }).click()
   assert.match(await page.locator('.paper-note').textContent(), /Tarn Lark → Ember Lynx/)
-  assert.match(await page.locator('.paper-note').textContent(), /floor for keeping first pick drops from 8\/9 to 1\/9/u)
+  assert.match(await page.locator('.paper-note').textContent(), /lowest grade for keeping first pick drops from 8\/9 to 1\/9/u)
   const [before, after] = await page.locator('.paper-takeaway p').allTextContents()
   assert.match(before, /Keep first pick\. If Harbor Club takes blue side, Cloud9 opens with Ember Lynx from red side\. Lowest prepared grade: 8\/9\./u)
   assert.match(after, /Keep second pick\. If Harbor Club takes red side, Cloud9 opens with Thistle Cat \+ Kettle Drake from blue side\. Lowest prepared grade: 4\/9\./u)

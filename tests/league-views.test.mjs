@@ -5,6 +5,8 @@ import { assess } from '../dist/domain/contract.js'
 import { defaultContract, eventLabel, holderResults, panelTeams, parseLeague, seriesEntries, trackerSteps } from '../dist/domain/league.js'
 import { boardView } from '../dist/ui/board.js'
 import { leagueView, opponentView } from '../dist/ui/league.js'
+import { historyView } from '../dist/ui/ledger.js'
+import { paperBody } from '../dist/ui/sheet.js'
 import { trackerView } from '../dist/ui/tracker.js'
 
 const source = JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8'))
@@ -158,4 +160,19 @@ test('the board says why a team has First Selection, and names a choice only aft
   start.history = []
   assert.match(view(start), /Before Game 1, the event decides who chooses\./)
   assert.doesNotMatch(view(start), /The loser chooses next/)
+})
+
+test('board, sheet and ledger use the same plain words for the lowest grade and for closed champions', () => {
+  const plan = defaultContract(league)
+  const value = assess(plan)
+  const board = boardView(plan, value, 'first', false, false, false)
+  const sheet = paperBody({ model: plan, value }, null)
+  const ledger = historyView(plan, value, null)
+  assert.match(board, /<span>Lowest grade<\/span>/u)
+  assert.match(sheet, /<div class="paper-score">Lowest grade<strong>/u)
+  assert.match(sheet, /136 champions open · 20 closed by Fearless\./u)
+  assert.match(ledger, /<dt>Open at Game 1<\/dt><dd>156<\/dd>/u)
+  assert.match(ledger, /<dt>Closed by Fearless<\/dt><dd>20<\/dd>/u)
+  assert.match(ledger, /<dt>Open before the bans<\/dt><dd>136<\/dd>/u)
+  for (const view of [board, sheet, ledger]) assert.doesNotMatch(view.replace(/<[^>]+>/gu, ' '), /\bfloor\b|exclu|eligible/iu)
 })

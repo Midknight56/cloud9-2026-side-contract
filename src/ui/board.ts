@@ -194,7 +194,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '<div class="decision-callout"><div class="small-label">' + (draft.holder === 'away' ? 'Opponent goes first' : 'Decision') +
     '</div><h2 id="decision-title">' + h(outcomeTitle(assessment)) + '</h2>' + overview(model, assessment) + '</div>' +
     '<div class="scores-label small-label"><span>' + (draft.holder === 'away' ? 'Opponent right' : 'Right to keep') +
-    '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Floor') + '</span></div>' + choiceList(assessment, right) +
+    '</span><span>' + (draft.holder === 'away' ? 'Reply grade' : 'Lowest grade') + '</span></div>' + choiceList(assessment, right) +
     replyBar(model, assessment, right) + '</aside>' +
     '<section class="map-wrap" aria-labelledby="board-title"><div class="map-heading"><div><h2 id="board-title">The reply board</h2>' +
     '<p>Side and pick order for ' + h(model.home || 'your team') + '.' + (draft.holder && decision ? ' Shown: ' + h(model[draft.holder]) + ' takes ' + RIGHT_LABEL[right].toLowerCase() + '.' : ' Open a panel to see its openings and bans.') + '</p></div><div class="board-legend">' +
