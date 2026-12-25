@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { checkWebHost } from './web-host.mjs'
 
 // The Versus look: the navy page, the blue and red split in the top bar, Archivo from this site, and the opening portraits when they load.
 async function checkLook(page) {
@@ -780,6 +781,9 @@ try {
   verifyView([...viewsRequests].every(url => url.startsWith(base)), 'New views make no requests to another origin')
   results.push('League, opponent and tracker views, grade hint, mobile layout (' + viewAssertions.length + ' assertions)')
   await viewsContext.close()
+
+  await checkWebHost(browser)
+  results.push('On a web host that redirects index.html the app opens on the second visit, after a reload and with no network, and the host answers an unknown address')
 
   await check.close()
   assert.deepEqual([...requests].filter(url => !url.startsWith(base)), [])
