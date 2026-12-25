@@ -523,6 +523,43 @@ try {
   assert.equal((gapFile.toString('latin1').match(/\/Type\s*\/Page\b/gu) ?? []).length, 1)
   results.push('Remove both red openings, confirm every gap and identify the forcing blue right on screen and paper')
 
+  // The two answers of the page on phones. The round sign covers no number and no word, and no champion name breaks in two after the review.
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+  const phone = await phoneContext.newPage()
+  await phone.goto(base, { waitUntil: 'networkidle' })
+  const spoiled = []
+  const phoneWidths = [320, 344, 360, 375, 390, 412, 430]
+  for (const width of phoneWidths) {
+    await phone.setViewportSize({ width, height: 844 })
+    const under = await phone.evaluate(() => {
+      const sign = document.querySelector('.versus-badge').getBoundingClientRect()
+      const [x, y, reach] = [sign.left + sign.width / 2, sign.top + sign.height / 2, sign.width / 2 + 8]
+      return [...document.querySelectorAll('.versus-side :is(.small-label, .versus-count b, .versus-games, .versus-won)')].filter(node => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        const boxes = node.matches('.versus-won') ? [node.getBoundingClientRect()] : [...range.getClientRects()]
+        return boxes.some(box => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom)) < reach)
+      }).map(node => node.textContent)
+    })
+    if (under.length) spoiled.push(width + ': the round sign covers ' + under.join(', '))
+  }
+  await phone.locator('#nav [data-view="board"]').click()
+  await phone.locator('#review-all').click()
+  await phone.getByRole('dialog').getByRole('checkbox').check()
+  await phone.getByRole('button', { name: 'Confirm all four panels' }).click()
+  for (const names of ['', 'Aurelion Sol + Renata Glasc']) {
+    if (names) await phone.locator('.opening-line > span:last-child').evaluateAll((lines, names) => { for (const line of lines) line.textContent = names }, names)
+    for (const width of [...phoneWidths, 480, 640, 720, 768, 980, 1100, 1280, 1440, 1920]) {
+      await phone.setViewportSize({ width, height: 844 })
+      const words = await phone.evaluate(cutWords)
+      if (words.length) spoiled.push(width + ': ' + words.join(' ') + ' cut in two')
+      assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), width, 'the reviewed board at ' + width)
+    }
+  }
+  assert.deepEqual(spoiled, [], 'on phones no name is cut in two and nothing hides behind the round sign')
+  await phoneContext.close()
+  results.push('After the review no champion name is cut in two at sixteen widths, and the round sign covers nothing at seven phone widths')
+
   const emptyStorage = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   emptyStorage.on('request', request => requests.add(request.url()))
   const realSeriesPage = await emptyStorage.newPage()

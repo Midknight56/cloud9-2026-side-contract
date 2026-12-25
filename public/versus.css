@@ -183,8 +183,10 @@ tbody th { color: var(--ink); font-size: .95rem; letter-spacing: 0; text-transfo
 .champ-row .champ-name { grid-area: name; font-weight: 800; }
 .champ-row .champ-detail { grid-area: detail; margin: 0; color: var(--quiet); font-size: .88rem; }
 .opponent-rankings li span:last-child { margin-left: 0; }
-.opening-line { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+/* The names stand beside the portraits. They go below them when the longest word does not fit there, so no name is cut in two. */
+.opening-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
 .opening-line .champ { --size: 34px; }
+.opening-line > span:last-child { flex: 1; min-width: min-content; overflow-wrap: break-word; }
 
 @media (max-width: 1099px) {
   .league-visuals { grid-template-columns: minmax(0, 1fr); }
@@ -194,9 +196,10 @@ tbody th { color: var(--ink); font-size: .95rem; letter-spacing: 0; text-transfo
 @media (max-width: 640px) {
   .versus-side { padding: 16px 14px; }
   .versus-side .small-label { max-width: 13em; font-size: .62rem; letter-spacing: .14em; text-wrap: balance; }
-  .versus-count b { font-size: 4.6rem; }
-  .versus-games { font-size: 1rem; }
-  .versus-won { font-size: .9rem; padding: .25rem .5rem; }
+  /* Half the glass, less the padding and the round sign with its ring, is the room for three digits and the words below them */
+  .versus-count b { font-size: clamp(3rem, calc(27.4vw - 38.5px), 4.6rem); }
+  .versus-games { font-size: clamp(.78rem, calc(7vw - 10px), 1rem); }
+  .versus-won { font-size: clamp(.8rem, calc(5vw - 3.2px), .9rem); padding: .25rem .5rem; }
   .league-note { text-align: left; }
   .side-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
   .half-line { display: none; }
@@ -254,7 +257,6 @@ html { background: #090e2a; }
   .league-panel .holder-table th, .league-panel .holder-table td { padding-inline: .12rem; }
   .league-panel .holder-table tbody th { font-size: .74rem; }
 }
-@media (max-width: 350px) { .versus-count b { font-size: 3.4rem; } }
 
 .paper th, .paper td, .paper tbody th { color: inherit; font-size: inherit; letter-spacing: 0; text-transform: none; font-weight: 700; border-bottom-color: var(--sheet-line); }
 .paper h2, .paper h3, .paper h4 { text-transform: none; letter-spacing: 0; font-weight: 800; }
