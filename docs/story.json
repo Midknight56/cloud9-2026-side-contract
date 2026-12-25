@@ -29,28 +29,32 @@
       "at": "0:38"
     },
     {
-      "thing": "the reply board with four panels",
+      "thing": "the board with the four cases",
       "at": "0:46"
     },
     {
+      "thing": "the likely bans and where they come from",
+      "at": "1:01"
+    },
+    {
       "thing": "an opening card and the facts behind its grade",
-      "at": "1:06"
+      "at": "1:17"
     },
     {
       "thing": "the draft tracker",
-      "at": "1:32"
-    },
-    {
-      "thing": "what is left by role",
       "at": "1:42"
     },
     {
+      "thing": "what is left by role",
+      "at": "1:51"
+    },
+    {
       "thing": "the one page handout",
-      "at": "1:49"
+      "at": "1:58"
     },
     {
       "thing": "the list of real series",
-      "at": "1:57"
+      "at": "2:05"
     }
   ],
   "full_use": [
@@ -67,24 +71,28 @@
       "at": "0:56"
     },
     {
+      "step": "read where the likely bans come from",
+      "at": "1:01"
+    },
+    {
       "step": "see why a card has its grade",
-      "at": "1:06"
+      "at": "1:17"
     },
     {
       "step": "confirm the review and read the answer",
-      "at": "1:21"
+      "at": "1:31"
     },
     {
       "step": "follow the draft",
-      "at": "1:32"
+      "at": "1:42"
     },
     {
       "step": "take the page to the booth",
-      "at": "1:49"
+      "at": "1:58"
     },
     {
       "step": "load another real series",
-      "at": "2:00"
+      "at": "2:08"
     }
   ],
   "real_data": {
