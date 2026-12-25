@@ -357,7 +357,7 @@ function renderDialog(): void {
   } else if (mode === 'review') {
     label.textContent = 'Coach review'
     modalTitle.textContent = 'Review all four panels'
-    modalBody.innerHTML = '<p>These are the projections of the four cases, with their grades. Open a panel to check its bans and cards.</p>' +
+    modalBody.innerHTML = '<p>These are the projections of the four cases. Each shows the grade of its best opening card. Open a panel to check its bans and cards.</p>' +
       '<ul class="review-summary">' + CELLS.map(key =>
         '<li><strong>' + CELL_LABEL[key] + '</strong><span>' + value.cells[key].scenarios.map(row =>
           h(row.scenario.name) + ' · ' + grade(row.grade) + '/9').join(' / ') + '</span></li>').join('') +
@@ -450,7 +450,7 @@ function updateGradeHint(): void {
     suggestion: suggestGrade(league, { us: model.home, them: model.away, champion, cell, used })
   }))
   const suggested = Math.min(...suggestions.map(row => row.suggestion.grade))
-  hint.append('Data suggests ' + suggested + ' of 9 ')
+  hint.append('The data suggests ' + suggested + ' of 9. ')
   const use = document.createElement('button')
   use.className = 'text-button'
   use.type = 'button'

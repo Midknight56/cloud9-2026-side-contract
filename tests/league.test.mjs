@@ -223,7 +223,9 @@ test('a team with no 2026 games gets its plan from its own games of 2025', () =>
       const row = table.record.find(record => league.champions[record.champion].id === pick.champion)
       assert.ok(row?.picks > 0, 'T1 played ' + pick.champion)
     }
-    assert.match(card.rationale, / wins for T1 in 2025/u)
+    // A card with two champions names each one beside its own numbers.
+    if (card.picks.length === 1) assert.match(card.rationale, /^\d+ picks? and \d+ wins? for T1 in 2025$/u)
+    else assert.match(card.rationale, new RegExp('^T1 in 2025: ' + card.name.split(' + ').map(name => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&') + ' \\d+ picks? and \\d+ wins?').join(', ') + '$', 'u'))
   }
   const grade = suggestGrade(league, { us: 'T1', them: 'Gen.G Esports', champion: cards['blue-first'].cards[0].picks[0].champion, cell: 'blue-first', used: new Set() })
   assert.equal(grade.inputs.length, 5)
@@ -231,11 +233,11 @@ test('a team with no 2026 games gets its plan from its own games of 2025', () =>
 })
 
 test('a suggested grade counts our own games on this side with this pick order', () => {
-  const row = (us, cell) => suggestGrade(league, { us, them: 'LYON', champion: 'corki', cell, used: new Set() }).inputs.find(input => input.label === 'Our games in this case')
-  assert.deepEqual(row('Cloud9 Kia', 'blue-first'), { label: 'Our games in this case', value: '8 wins in 10 games on blue side with first pick', limit: '60% or more', points: 1 })
-  assert.deepEqual(row('Cloud9 Kia', 'blue-second'), { label: 'Our games in this case', value: '17 wins in 23 games on blue side with second pick', limit: '60% or more', points: 1 })
-  assert.deepEqual(row('Cloud9 Kia', 'red-first'), { label: 'Our games in this case', value: '15 wins in 30 games on red side with first pick', limit: '40% to 60%', points: 0 })
-  assert.deepEqual(row('Cloud9 Kia', 'red-second'), { label: 'Our games in this case', value: '5 wins in 12 games on red side with second pick', limit: '40% to 60%', points: 0 })
+  const row = (us, cell) => suggestGrade(league, { us, them: 'LYON', champion: 'corki', cell, used: new Set() }).inputs.find(input => input.label === 'Our team in this case, any champion')
+  assert.deepEqual(row('Cloud9 Kia', 'blue-first'), { label: 'Our team in this case, any champion', value: '8 wins in 10 games on blue side with first pick', limit: '60% or more', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'blue-second'), { label: 'Our team in this case, any champion', value: '17 wins in 23 games on blue side with second pick', limit: '60% or more', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-first'), { label: 'Our team in this case, any champion', value: '15 wins in 30 games on red side with first pick', limit: '40% to 60%', points: 0 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-second'), { label: 'Our team in this case, any champion', value: '5 wins in 12 games on red side with second pick', limit: '40% to 60%', points: 0 })
   for (const panel of league.panels) {
     for (const cell of CELLS) {
       const { games, wins } = panel.cells[cell]

@@ -72,7 +72,7 @@ await beat('The likely bans come from the latest games. On <b>1,359 real drafts<
 await beat('Why 7 for Corki? 5 to start, and 2 more for <b>8 wins in 10 games</b>. Our results on this side count too.', async () => {
   await zoomOut(film, 250); await click(film, '#modal article.response-card [data-action="edit-card"] >> nth=0', { ms: 500 }); await click(film, '#grade-why summary', { ms: 500 }); await zoomTo(film, '#grade-why', 1.75, 800, 0.44); await moveTo(film, '#grade-why li >> nth=1', 700, -150, 14); await sleep(1.5); await moveTo(film, '#grade-why li >> nth=3', 700, -150, 22)
 }, 8.8)
-await beat('The coach confirms all four panels. Second pick takes <b>two champions</b> in a row, and the lower grade counts.', async () => {
+await beat('The coach confirms all four panels. Second pick takes <b>two champions</b> in a row: here Jarvan IV and Bard.', async () => {
   await zoomOut(film, 250); await click(film, '#close-drawer', { ms: 500 }); await click(film, '#review-all', { ms: 600 })
   await click(film, '#modal input[name="confirmed"]', { ms: 500 }); await click(film, '#modal button:has-text("Confirm all four panels")', { ms: 500 })
   await page.locator('#modal').waitFor({ state: 'hidden' }); await moveTo(film, '#panel-blue-second', 700, 60, 40)

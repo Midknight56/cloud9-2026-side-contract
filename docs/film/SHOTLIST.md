@@ -13,7 +13,7 @@ Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920
 | 0:52 to 1:00 | Four panels, one for each side and pick order. Each holds our openings, graded from 0 to 9. | One panel: the projected bans and the opening cards |
 | 1:00 to 1:12 | The likely bans come from the latest games. On 1,359 real drafts, at least one of three came true in 78% of cases. | The same panel: where the likely bans come from, and how often such a forecast came true |
 | 1:12 to 1:20 | Why 7 for Corki? 5 to start, and 2 more for 8 wins in 10 games. Our results on this side count too. | Card editor: the facts behind the grade |
-| 1:20 to 1:29 | The coach confirms all four panels. Second pick takes two champions in a row, and the lower grade counts. | Coach review, then the four grades |
+| 1:20 to 1:29 | The coach confirms all four panels. Second pick takes two champions in a row: here Jarvan IV and Bard. | Coach review, then the four grades |
 | 1:29 to 1:38 | The answer: keep first pick. It gives us an 8 on blue and a 7 on red. Second pick can drop to 5. | The answer: keep first pick, and its two cases |
 | 1:38 to 1:47 | On the day, the tracker follows the draft. These are the real bans and picks of that Game 3. | Draft tracker with the real bans and picks of Game 3 |
 | 1:47 to 1:55 | It counts who is left in each role. Fearless Draft bars the 20 champions from Games 1 and 2. | Close: what is left by role |

@@ -36,14 +36,26 @@ test('the screens use one plain word for one thing', () => {
       assert.match(seen, /The four cases/u)
       assert.match(seen, holder === 'home' ? /If we choose\s+Lowest grade/u : /If they choose\s+Our best grade/u)
       if (holder === 'away') assert.match(seen, /Opponent chooses first/u)
+      assert.doesNotMatch(seen, /\bban \d \p{Lu}/u, 'a shared ban reads as a name with its place')
     }
   }
   // A plan from real games says where its bans come from. The practice plan has bans that somebody wrote.
   const real = defaultContract(league)
-  const source = /From each team’s latest bans, this series, and what all teams ban now\. Tried on 1,359 real drafts: in 78% of cases at least one of a team’s three came true\./u
+  const source = /From each team’s latest bans, this series, and what all teams ban now\. Tried on 1,359 real drafts: in 78% of cases at least one of a team’s three likely bans came true\./u
   const panel = model => panelView(model, assess(model), { cell: 'red-first', scenario: null, edit: null, id: null }).content
   assert.match(panel(real), source)
   assert.doesNotMatch(panel(practiceContract()), source)
+})
+
+test('a grade beside the bans says that it is the grade of the best card', () => {
+  const league = parseLeague(JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8')))
+  const model = defaultContract(league)
+  for (const cell of CELLS) {
+    const content = panelView(model, assess(model), { cell, scenario: null, edit: null, id: null }).content
+    const pills = [...content.matchAll(/data-action="scenario"[^>]*>[^<]*<small>([^<]*)<\/small>/gu)].map(row => row[1])
+    assert.equal(pills.length, 2, cell)
+    for (const pill of pills) assert.match(pill, /^best card \d\/9(?: · lowest)?$/u)
+  }
 })
 
 test('the board says what Game 1 preparation it has', () => {

@@ -23,7 +23,7 @@ function bans(model: Contract, cell: CellResult, scenario: ScenarioResult): stri
   return '<div class="projection-heading"><h3>Projected first six bans</h3><span class="case-badge">Assumptions</span></div>' +
     '<ol class="ban-tape">' + bans + '</ol>' + (FROM_REAL_GAMES.has(scenario.scenario.id)
       ? '<p class="ban-source">From each team’s latest bans, this series, and what all teams ban now. Tried on ' + FORECAST_TRIED.drafts.toLocaleString('en-US') +
-        ' real drafts: in ' + FORECAST_TRIED.share + '% of cases at least one of a team’s three came true.</p>' : '') + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
+        ' real drafts: in ' + FORECAST_TRIED.share + '% of cases at least one of a team’s three likely bans came true.</p>' : '') + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
       h(model.away || 'Opponent') + ' probably opens with <strong>' + h(championName(model, scenario.scenario.opponentOpener)) + '</strong></p>' : '')
 }
 
@@ -92,7 +92,7 @@ export function panelView(model: Contract, assessment: Assessment, route: PanelR
       '<strong>' + grade(cell.grade) + '<small>/9</small></strong></div>' +
       '<div class="scenario-pills" aria-label="Pick a projection">' + cell.scenarios.map(row =>
         '<button class="outline" data-action="scenario" data-id="' + h(row.scenario.id) + '" aria-pressed="' + (scenario === row) + '">' +
-        h(row.scenario.name || 'Untitled projection') + ' <small>' + (row.issues.length ? 'Needs repair' : grade(row.grade) + '/9') +
+        h(row.scenario.name || 'Untitled projection') + ' <small>' + (row.issues.length ? 'Needs repair' : 'best card ' + grade(row.grade) + '/9') +
         (cell.weakest.includes(row) && cell.weakest.length < cell.scenarios.length ? ' · lowest' : '') + '</small></button>').join('') + (draft.scenarios.length < MAX_SCENARIOS
         ? '<button class="text-button" data-action="edit-scenario">+ Add projection</button>' : '') + '</div>' +
       (scenario ? bans(model, cell, scenario) + formMessage(scenario.issues) +

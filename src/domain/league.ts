@@ -612,7 +612,7 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
     { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')',
       limit: us.games > 0 && ourPicks / us.games >= 0.2 ? '20% or more' : 'under 20%',
       points: us.games > 0 && ourPicks / us.games >= 0.2 ? 1 : 0 },
-    { label: 'Our games in this case', value: own.wins + ' wins in ' + own.games + ' games on ' + side + ' side with ' + order + ' pick',
+    { label: 'Our team in this case, any champion', value: own.wins + ' wins in ' + own.games + ' games on ' + side + ' side with ' + order + ' pick',
       limit: ownShare === null ? 'under 5 games' : ownShare >= 0.6 ? '60% or more' : ownShare < 0.4 ? 'under 40%' : '40% to 60%',
       points: ownShare === null ? 0 : ownShare >= 0.6 ? 1 : ownShare < 0.4 ? -1 : 0 },
     { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')',
@@ -671,16 +671,19 @@ export function starterPlan(l: League, contract: Contract, seriesIndex: number):
     if (eligible.has(champion.id) && !ranked.some(candidate => candidate.id === champion.id)) ranked.push(champion)
   }
   const statsFor = (champion: Champion) => ourPanel?.record.find(row => panelChampion(row.champion).id === champion.id)
-  const rationaleFor = (champion: Champion) => {
+  const count = (value: number, word: string) => value + ' ' + word + (value === 1 ? '' : 's')
+  const recordOf = (champion: Champion) => {
     const stats = statsFor(champion)
-    return stats?.picks
-      ? stats.picks + ' picks and ' + stats.wins + ' wins for ' + us + ' in ' + ourPanel?.year
-      : 'No ' + (ourPanel?.year ?? '') + ' games for ' + us + ' with this champion yet'
+    return stats?.picks ? count(stats.picks, 'pick') + ' and ' + count(stats.wins, 'win') : ''
   }
+  /** One champion: its record. Two champions: each name stands beside its own numbers. */
+  const rationaleFor = (champions: Champion[]) => champions.length === 1
+    ? recordOf(champions[0]) ? recordOf(champions[0]) + ' for ' + us + ' in ' + ourPanel?.year : 'No ' + (ourPanel?.year ?? '') + ' games for ' + us + ' with this champion yet'
+    : us + ' in ' + (ourPanel?.year ?? '') + ': ' + champions.map(champion => champion.name + ' ' + (recordOf(champion) || 'no games yet')).join(', ')
   const makeCard = (id: string, cell: CellKey, champions: Champion[]): Card => ({
     id,
     name: champions.map(champion => champion.name).join(' + '),
-    rationale: champions.map(rationaleFor).join('. ').slice(0, 240),
+    rationale: rationaleFor(champions).slice(0, 240),
     grade: Math.min(...champions.map(champion => suggestGrade(l, { us, them, champion: champion.id, cell, used }).grade)),
     picks: champions.map(champion => ({ champion: champion.id, role: champion.roles[0] }))
   })

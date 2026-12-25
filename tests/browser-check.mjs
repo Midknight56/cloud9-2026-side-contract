@@ -775,7 +775,7 @@ try {
   await editor.locator('select[name="pick-0"]').selectOption({ index: 1 })
   const gradeHint = editor.locator('#grade-hint')
   await gradeHint.getByRole('button', { name: /^Use [1-9]$/u }).waitFor()
-  verifyView(/^Data suggests [1-9] of 9/u.test(await gradeHint.textContent()), 'Card editor displays a grade hint')
+  verifyView(/^The data suggests [1-9] of 9\./u.test(await gradeHint.textContent()), 'Card editor displays a grade hint')
   const suggestedGrade = await gradeHint.locator('button[data-action="use-suggestion"]').getAttribute('data-grade')
   await gradeHint.getByRole('button', { name: /^Use [1-9]$/u }).click()
   verifyView(await editor.getByLabel('Coach grade').inputValue() === suggestedGrade, 'Use applies the suggested grade')

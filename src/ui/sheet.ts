@@ -52,10 +52,12 @@ function detail(input: SheetInput, key: CellKey, shared: SharedBan[]): string {
       add(blockers, result.reasons.join(' '), scenario)
     }
     const localBans = row.scenario.bans.flatMap((id, index) => shared.some(ban => ban.slot === index)
-      ? [] : [(index + 1) + ' ' + championName(model, id)])
+      ? [] : [{ place: index + 1, name: championName(model, id) }])
+    const list = localBans.length === 1 ? localBans[0].name + ' as ban ' + localBans[0].place
+      : localBans.length ? 'bans ' + localBans.map(ban => ban.place + ' ' + ban.name).join(', ') : ''
     const opener = row.scenario.opponentOpener
       ? 'opponent opens ' + championName(model, row.scenario.opponentOpener) : ''
-    const context = [localBans.length ? 'ban ' + localBans.join(', ') : '', opener].filter(Boolean).join(' · ')
+    const context = [list, opener].filter(Boolean).join(' · ')
     return '<li><strong>' + h(scenario) + '</strong>' + (replies.length > cell.weakest.length ? ' · ' + grade(row.grade) + '/9' : '') + (context ? ' · ' + h(context) : '') + '</li>'
   }).join('')
   return heading + '<div class="paper-scenario">' + render(responses, 'paper-response') +
@@ -103,7 +105,7 @@ function sheet(input: SheetInput, caption: string, comparison = false): string {
       '</tbody></table>' : '<p class="paper-missing">This table needs a First Selection holder, a ledger with no errors and four reviewed panels.</p>') +
     '<h3 class="paper-section">' + (trimmed ? 'What sets the worst case' : 'Bans that set each grade') + '</h3>' +
     (shared.length ? '<p class="paper-assumptions"><strong>The same in each case:</strong> ' +
-      shared.map(row => 'ban ' + (row.slot + 1) + ' ' + h(championName(model, row.champion))).join(' · ') + '</p>' : '') +
+      shared.map(row => h(championName(model, row.champion)) + ' as ban ' + (row.slot + 1)).join(' · ') + '</p>' : '') +
     '<div class="paper-openers' + (trimmed ? ' paper-limiting' : '') + '">' + detailKeys.map(key => detail(input, key, shared)).join('') + '</div>' +
     '<footer class="paper-footer">Grades compare the prepared initial turn. 9 preferred, 5 practiced, 1 emergency, ' +
     '0 no opening left. Bans and opposing openers are assumptions. The starter plan takes them from real games. The board does not estimate win rates or cover later turns.' +
