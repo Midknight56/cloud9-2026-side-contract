@@ -233,7 +233,14 @@ test('unsupported formats and blank drafts give no official decision', () => {
   model.format = 'sandbox'
   const value = confirm(model)
   assert.equal(value.rulesReady, false)
-  assert.match(boardView(model, value, 'first', false, false, false), /Sandbox board/)
+  const board = boardView(model, value, 'first', false, false, false)
+  assert.match(board, /Example board/)
+  assert.match(board, /This format has other rules\. The board shows the 2026 rules as an example only\./)
+  // The coach reads it before the review too, not only after all four panels are confirmed.
+  const early = structuredClone(practiceContract())
+  early.format = 'sandbox'
+  for (const cell of Object.values(early.drafts.at(-1).cells)) cell.review = null
+  assert.match(boardView(early, assess(early), 'first', false, false, false), /of 4 panels reviewed[^<]*<\/p><p>This format has other rules/)
   const empty = assess(blankContract())
   assert.equal(empty.draft.holder, null)
   assert.equal(empty.decision, null)

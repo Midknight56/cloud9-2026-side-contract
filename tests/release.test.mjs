@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assess } from '../dist/domain/contract.js'
-import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick, practiceContract, practicePickConflict } from '../dist/domain/fixtures.js'
+import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from '../dist/domain/fixtures.js'
 import { CELLS, parseContract, parseRoster } from '../dist/domain/model.js'
 import { reviewCell } from '../dist/domain/openers.js'
 import { boardView, takeaway } from '../dist/ui/board.js'
@@ -136,7 +136,7 @@ test('an unsupported event never tags an official preferred right', () => {
   model.format = 'sandbox'
   const {value} = reviewed(model)
   const board = boardView(model, value, 'first', false, false, false)
-  assert.ok(board.includes('Sandbox board'))
+  assert.ok(board.includes('Example board'))
   assert.equal(board.includes('right-option preferred'), false)
 })
 
@@ -273,4 +273,28 @@ test('undo cannot restore a champion banned after the swap and accepts a later r
   assert.equal(practicePickConflict(model, ORIGINAL_PICK), '')
   assert.equal(model.drafts[2].holder, 'away')
   assert.equal(model.history[1].home[0], SWAP_PICK)
+})
+
+test('every real series can be picked in the Ledger, for either team', async () => {
+  const { parseLeague } = await import('../dist/domain/league.js')
+  const { readFile } = await import('node:fs/promises')
+  const league = parseLeague(JSON.parse(await readFile(new URL('../public-data/league.json', import.meta.url), 'utf8')))
+  const model = blankContract()
+  const value = assess(model)
+  const page = (team, all) => historyView(model, value, null, league, { team, opponent: '', upTo: 2, all }, true)
+  const rows = html => [...html.matchAll(/data-action="load-series" data-index="(\d+)"/gu)].map(match => Number(match[1]))
+  let reached = 0
+  for (const [index, team] of league.teams.entries()) {
+    const all = page(team, true)
+    const list = all.slice(all.indexOf('id="series-our-team"'), all.indexOf('</select>'))
+    assert.match(list, / selected[^>]*>[^<]+</u, team + ' can be chosen as our team')
+    const own = league.series.flatMap((series, row) => series.t.includes(index) ? [row] : [])
+    assert.deepEqual(rows(all).sort((a, b) => a - b), own, 'all series of ' + team)
+    assert.equal(all.includes('data-action="loader-all"'), false)
+    const short = page(team, false)
+    assert.equal(rows(short).length, Math.min(12, own.length))
+    assert.equal(short.includes('>Show all ' + own.length + ' series</button>'), own.length > 12, team + ' says how many more there are')
+    reached += own.length
+  }
+  assert.equal(reached, league.series.length * 2)
 })

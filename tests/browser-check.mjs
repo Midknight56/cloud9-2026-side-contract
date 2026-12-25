@@ -544,10 +544,17 @@ try {
     })
     if (under.length) spoiled.push(width + ': the round sign covers ' + under.join(', '))
   }
+  await phone.locator('.brand').click()
+  assert.equal(await phone.locator('#nav [aria-current="page"]').textContent(), 'League', 'the name at the top opens the first screen')
   await phone.locator('#nav [data-view="board"]').click()
   await phone.locator('#review-all').click()
   await phone.getByRole('dialog').getByRole('checkbox').check()
   await phone.getByRole('button', { name: 'Confirm all four panels' }).click()
+  // After the review the handout is the next step. On a phone its button was hidden.
+  for (const width of [360, 390, 1280]) {
+    await phone.setViewportSize({ width, height: 844 })
+    assert.ok(await phone.locator('.board-foot').getByRole('button', { name: /Open handout/ }).isVisible(), 'the handout button shows at ' + width)
+  }
   for (const names of ['', 'Aurelion Sol + Renata Glasc']) {
     if (names) await phone.locator('.opening-line > span:last-child').evaluateAll((lines, names) => { for (const line of lines) line.textContent = names }, names)
     for (const width of [...phoneWidths, 480, 640, 720, 768, 980, 1100, 1280, 1440, 1920]) {
@@ -583,6 +590,21 @@ try {
   assert.equal(await realSeriesPage.locator('.case-line').textContent(), earlierPlanTitle)
   assert.match(await realSeriesPage.locator('.series-score').textContent(), /Cloud9 Kia/u)
   results.push('Fresh profile starts on real data; Ledger loads a Team Liquid series and Undo restores the prior plan')
+  // A team of 2025 with no 2026 panel, and a series far down its list.
+  await realSeriesPage.locator('#nav [data-view="history"]').click()
+  if (!await realSeriesPage.getByLabel('Our team').isVisible()) await realSeriesPage.locator('#loader summary').click()
+  await realSeriesPage.getByLabel('Our team').selectOption({ label: 'T1' })
+  assert.equal(await realSeriesPage.locator('#loader tbody tr').count(), 12)
+  await realSeriesPage.getByRole('button', { name: /^Show all \d+ series$/ }).click()
+  const ofT1 = await realSeriesPage.locator('#loader tbody tr').count()
+  assert.ok(ofT1 > 12, 'the whole list of T1')
+  assert.equal(await realSeriesPage.evaluate(() => document.activeElement?.dataset.action), 'load-series', 'the focus goes to the first new row')
+  await realSeriesPage.locator('#loader tbody button').last().click()
+  assert.match(await realSeriesPage.locator('.series-score').textContent(), /T1/u)
+  assert.equal(await realSeriesPage.locator('#board-status').textContent(), 'Series loaded. Review the openings and confirm them.')
+  await realSeriesPage.locator('#undo').click()
+  assert.match(await realSeriesPage.locator('.series-score').textContent(), /Cloud9 Kia/u)
+  results.push('Ledger shows all ' + ofT1 + ' series of T1, a team with no 2026 panel, and loads the last one')
   await realSeriesPage.locator('#nav [data-view="setup"]').click()
   await realSeriesPage.getByLabel('Our team').fill(seriesOurTeam)
   await realSeriesPage.getByLabel('Opponent').fill(seriesOpponent)

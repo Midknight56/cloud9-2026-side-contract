@@ -16,7 +16,7 @@
 | 2026-12-18 | lane lead, by hand | sc-04 fixes: pairs in second pick cards share no champion; outside check exit code | task/04-starter | tests green | n/a |
 | 2026-12-18 | lane lead, by hand | outside check script, rules source and story draft | task/04-starter | 10 of 10 games match | n/a |
 | 2026-12-18 | lane lead, by hand | axe scans of the three new views; evidence board picture after review | task/05-views | no violations | n/a |
-| 2026-12-18 | lane lead, by hand | inspection fixes in prepare and src | default branch | tests green | n/a |
+| 2026-12-18 | lane lead, by hand | inspection fixes in prepare and src after the first PyCharm run: an unused import, an inconsistent return and shadowed names | default branch | tests green | n/a |
 | 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | prepare folder, Contest profile | default branch | 11 findings (test fixture duplication, test setUp attributes, naming) | 1 |
 | 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | see docs/INSPECTIONS.json (HTML attribute findings inside template strings, wording, unused exports) | 1 |
 | 2026-12-18 13:48 | Junie task (Junie Lite) | sc-07-holder | task/07-round | finished | 6.6 |
@@ -26,7 +26,7 @@
 | 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | see docs/INSPECTIONS.json | 1 |
 | 2026-12-19 11:24 | Junie task (Junie Lite) | sc-10-fonts-test | task/look-050 | finished | 1.5 |
 | 2026-12-19 12:10 | lane lead, by hand | Versus look 0.5.0: League split, bar chart, loser bar, portraits (tool tools/bundle_icons.py), Archivo, hinge artwork retired; League view tests written first | task/look-050 | done | - |
-| 2026-12-19 11:29 | Junie review (Junie Lite) | sc-look-review | task/look-050 | finished | 4 |
+| 2026-12-19 11:29 | Junie review (Junie Lite) | sc-look-review | task/look-050 | finished; one finding: the picture tool needs Pillow, now in requirements.txt | 4 |
 | 2026-12-19 12:09 | PyCharm 2026.3.1 inspect (prepare) | Contest profile, fresh index, final 0.5.0 code | main | 13 findings: test helper style only (unittest setUp names, two duplicated fixture lines); no product code finding | 1 |
 | 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 140 findings: template string noise (118 attribute values built by concatenation, 19 grammar notes on joined text, 2 duplicated lines); no defect | 1 |
 | 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/11-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a corrected game winner left the wrong First Selection holder on the board | air-hunt | finished | 2.7 |
@@ -48,3 +48,4 @@
 | 2026-12-25 00:16 | lane lead, by hand | a blind check: the tool was used and its texts were read with no knowledge of the project, and we checked each remark in the code. Every grade says how it is made: it starts at 5, and each fact shows the points it adds or takes. The second set of bans is named by what it holds. The board says Same either way and Gap either way in place of Tied replies and Tied gaps, and it says which side and pick order it shows. The ledger says for how long a pick and a ban count. The handout says where its bans and openers come from. The new checks in tests/league.test.mjs, tests/league-views.test.mjs and tests/production.test.mjs failed first | blind-fixes | done | - |
 | 2026-12-25 01:15 | PyCharm 2026.3.1 inspect (prepare) | Contest profile, fresh index, code of December 25 | blind-fixes | 12 findings, the same as before: test helper style only (unittest names, two duplicated fixture blocks); no product code finding | 1.1 |
 | 2026-12-25 01:16 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code of December 25 | blind-fixes | 139 findings: 120 attribute values built by concatenation and 19 grammar notes on joined text; no defect. The two repeated lines are gone | 3.4 |
+| 2026-12-25 03:33 | lane lead, by hand | a second blind check, by a user and by a reader of the code. The Ledger offered 24 of the 44 teams and 12 rows, so 392 of the 741 series could be picked: now all 741, for either team. A team with no 2026 games got an alphabetical starter plan: now its own games of 2025 are counted. 678 projections of the starter plans had no legal card: now none. On a phone the button to the handout stays after the review. Another rules format says what it is. Tests first for each | blind-fixes | done | - |

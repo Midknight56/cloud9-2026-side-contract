@@ -459,7 +459,75 @@ export function contractFromSeries(l: League, seriesIndex: number, ourTeam: stri
   }
 }
 
-function panelRecord(l: League, panel: Panel, championId: string): Panel['record'][number] | undefined {
+/** What a starter plan has to know about a team. */
+export type PlanTable = Pick<Panel, 'year' | 'games' | 'firstBans' | 'record'> & { firstPicks: { champion: number; picks: number }[] }
+
+/** Counts the picks, the wins and the bans of one team from its games of one year. */
+export function countTable(l: League, team: string, year: number): PlanTable | null {
+  const own = l.teams.indexOf(team)
+  const firstPicks = new Map<number, number>()
+  const firstBans = new Map<number, number>()
+  const record = new Map<number, Panel['record'][number]>()
+  const row = (champion: number) => {
+    const counts = record.get(champion) ??
+      { champion, games: 0, picks: 0, wins: 0, bannedBy: 0, bannedAgainst: 0, firstThreeBans: 0 }
+    record.set(champion, counts)
+    return counts
+  }
+  const add = (counts: Map<number, number>, champion: number) => counts.set(champion, (counts.get(champion) ?? 0) + 1)
+  let games = 0
+  for (const series of l.series) {
+    if (!series.t.includes(own) || l.events[series.e].year !== year) continue
+    for (const game of series.g) {
+      games++
+      const side = game.b === own ? 'b' : 'r'
+      const picks = game.a.filter(action => action.kind === 1)
+      if (picks[0]?.side === side) add(firstPicks, picks[0].champion)
+      for (const pick of picks.filter(action => action.side === side)) {
+        row(pick.champion).picks++
+        if (game.w === own) row(pick.champion).wins++
+      }
+      const bans = game.a.filter(action => action.kind === 0)
+      bans.filter(action => action.side !== side).forEach(ban => row(ban.champion).bannedAgainst++)
+      bans.filter(action => action.side === side).forEach((ban, order) => {
+        row(ban.champion).bannedBy++
+        if (order < 3) {
+          row(ban.champion).firstThreeBans++
+          add(firstBans, ban.champion)
+        }
+      })
+    }
+  }
+  if (!games) return null
+  const byName = (a: number, b: number) => l.champions[a].name < l.champions[b].name ? -1 : 1
+  return {
+    year, games,
+    firstPicks: [...firstPicks].map(([champion, picks]) => ({ champion, picks }))
+      .sort((a, b) => b.picks - a.picks || byName(a.champion, b.champion)),
+    firstBans: [...firstBans].map(([champion, times]) => ({ champion, times }))
+      .sort((a, b) => b.times - a.times || byName(a.champion, b.champion)),
+    record: [...record.values()].map(counts => ({ ...counts, games }))
+      .sort((a, b) => b.picks - a.picks || b.bannedAgainst - a.bannedAgainst || byName(a.champion, b.champion))
+  }
+}
+
+const countedTables = new WeakMap<League, Map<string, PlanTable | null>>()
+
+/** The 2026 panel of a team. A team with no 2026 games is counted from its last year in the data. */
+export function planTable(l: League, team: string): PlanTable | null {
+  const panel = panelFor(l, team)
+  if (panel) return panel
+  const known = countedTables.get(l) ?? new Map<string, PlanTable | null>()
+  countedTables.set(l, known)
+  if (!known.has(team)) {
+    const own = l.teams.indexOf(team)
+    const years = l.series.filter(series => series.t.includes(own)).map(series => l.events[series.e].year)
+    known.set(team, years.length ? countTable(l, team, Math.max(...years)) : null)
+  }
+  return known.get(team) ?? null
+}
+
+function panelRecord(l: League, panel: PlanTable, championId: string): Panel['record'][number] | undefined {
   const champion = l.champions.findIndex(row => row.id === championId)
   return panel.record.find(row => row.champion === champion)
 }
@@ -470,9 +538,9 @@ function percentageValue(count: number, total: number): string {
 
 export function suggestGrade(l: League, opts: { us: string; them: string; champion: string; used: ReadonlySet<string> }): GradeSuggestion {
   if (opts.used.has(opts.champion)) return { grade: 1, inputs: [{ label: 'Already used', value: 'Already picked earlier in this series', points: -4 }], note: 'Already picked earlier in this series' }
-  const us = panelFor(l, opts.us)
-  if (!us) return { grade: 5, inputs: [], note: 'No 2026 games for this team' }
-  const them = panelFor(l, opts.them)
+  const us = planTable(l, opts.us)
+  if (!us) return { grade: 5, inputs: [], note: 'No games of this team in the data' }
+  const them = planTable(l, opts.them)
   const our = panelRecord(l, us, opts.champion)
   const opponent = them ? panelRecord(l, them, opts.champion) : undefined
   const ourPicks = our?.picks ?? 0
@@ -492,7 +560,7 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
       points: them && them.games > 0 && opponentPicks / them.games >= 0.25 ? -1 : 0 }
   ]
   const grade = inputs.reduce((sum, input) => sum + input.points, 5)
-  return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ 2026 pick and ban results.' }
+  return { grade: Math.min(9, Math.max(1, grade)), inputs, note: 'The grade uses the teams’ pick and ban results of ' + [...new Set([us.year, them?.year ?? us.year])].sort().join(' and ') + '.' }
 }
 
 export function starterPlan(l: League, contract: Contract): Contract {
@@ -502,8 +570,8 @@ export function starterPlan(l: League, contract: Contract): Contract {
 
   const us = result.home
   const them = result.away
-  const ourPanel = panelFor(l, us)
-  const opponentPanel = panelFor(l, them)
+  const ourPanel = planTable(l, us)
+  const opponentPanel = planTable(l, them)
   const used = new Set(series.used.keys())
   const eligible = new Set(result.roster.filter(champion => !champion.disabled && !used.has(champion.id)).map(champion => champion.id))
   const rosterById = new Map(result.roster.map(champion => [champion.id, champion]))
@@ -556,8 +624,8 @@ export function starterPlan(l: League, contract: Contract): Contract {
   const rationaleFor = (champion: Champion) => {
     const stats = statsFor(champion)
     return stats?.picks
-      ? stats.picks + ' picks and ' + stats.wins + ' wins for ' + us + ' in 2026'
-      : 'No 2026 games for ' + us + ' with this champion yet'
+      ? stats.picks + ' picks and ' + stats.wins + ' wins for ' + us + ' in ' + ourPanel?.year
+      : 'No ' + (ourPanel?.year ?? '') + ' games for ' + us + ' with this champion yet'
   }
   const makeCard = (id: string, champions: Champion[]): Card => ({
     id,
@@ -577,6 +645,10 @@ export function starterPlan(l: League, contract: Contract): Contract {
     ]
     if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
 
+    // A card stands in a projection when nobody bans its champions and the opponent does not open with them.
+    const stands = (champions: Champion[], scenario: Scenario) => champions.every(champion =>
+      !scenario.bans.includes(champion.id) && scenario.opponentOpener !== champion.id)
+    const safe = (champion: Champion) => scenarios.every(scenario => stands([champion], scenario))
     const picks: Champion[][] = []
     if (!second) {
       ranked.slice(0, 3).forEach(champion => picks.push([champion]))
@@ -593,6 +665,13 @@ export function starterPlan(l: League, contract: Contract): Contract {
         taken.add(mate.id)
         picks.push([first, mate])
       }
+    }
+    // When the bans remove all three cards, the third one makes room for the best opening that stands in both projections.
+    if (scenarios.some(scenario => !picks.some(champions => stands(champions, scenario)))) {
+      const kept = new Set(picks.slice(0, 2).flat().map(champion => champion.id))
+      const free = ranked.filter(champion => !kept.has(champion.id) && safe(champion))
+      const mate = free.find(champion => champion.roles[0] !== free[0].roles[0])
+      if (free[0] && (!second || mate)) picks[2] = second ? [free[0], mate!] : [free[0]]
     }
     game.cells[key] = {
       scenarios,

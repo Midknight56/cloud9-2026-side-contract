@@ -2,7 +2,7 @@ import { replyScenarios } from '../domain/openers.js'
 import type { Assessment } from '../domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, canSwapPracticePick } from '../domain/fixtures.js'
 import type { CellKey, Contract } from '../domain/model.js'
-import { CELLS, CELL_LABEL, championName } from '../domain/model.js'
+import { CELLS, CELL_LABEL, RULES, championName } from '../domain/model.js'
 import type { Choice, Right } from '../domain/selection.js'
 import { RIGHT_LABEL } from '../domain/selection.js'
 import { cellName, formMessage, grade, h, portraitById } from './html.js'
@@ -13,7 +13,7 @@ export function outcomeTitle(assessment: Assessment): string {
   if (series.clinch) return 'Series complete'
   if (!draft.holder) return 'Set the selection holder'
   if (!decision) return 'Review the openings'
-  if (!rulesReady) return 'Sandbox board'
+  if (!rulesReady) return 'Example board'
   if (draft.holder === 'away') return decision.concededFloor === 0 ? 'No safe reply' : 'Play the reply'
   if (decision.keptFloor === 0) return 'No safe choice'
   return decision.bestRights.map(right => RIGHT_LABEL[right]).join(' / ')
@@ -81,7 +81,8 @@ function overview(model: Contract, assessment: Assessment): string {
   if (!draft.holder) return '<p>Use the event assignment to say who controls this game’s First Selection.</p>'
   if (!decision) {
     const reviewed = CELLS.filter(key => assessment.cells[key].reviewed).length
-    return '<p>' + reviewed + ' of 4 panels reviewed. Confirm each set of projections and resolve any blocked inputs.</p>'
+    return '<p>' + reviewed + ' of 4 panels reviewed. Confirm each set of projections and resolve any blocked inputs.</p>' +
+      (model.format === RULES ? '' : '<p>' + h(rulesIssue) + '</p>')
   }
   if (!rulesReady) return '<p>' + h(rulesIssue) + '</p>'
   if (draft.holder === 'away') return takeaway(model, assessment)
@@ -190,7 +191,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '<span class="legend-line" aria-hidden="true"></span>' + replyLabel(assessment, inspectedChoice(assessment, right)) + '</div></div>' +
     '<div class="fold-board">' + CELLS.map(key => card(model, assessment, key, right)).join('') + '</div>' +
     '<div class="board-foot"><p><span id="board-status" role="status"></span><span>' +
-    'Coach grade out of 9. Each panel shows the weakest reviewed scenario.</span></p>' +
+    'Coach grade out of 9: 9 is a preferred opening, 5 is a practiced fallback, 1 is an emergency line. Each panel shows the weakest reviewed scenario.</span></p>' +
     (quickReview ? '<button class="accent" data-action="review-all" id="review-all">Review all projections</button>' : '<button class="outline" data-action="view" data-view="sheet">Open handout ↗&#xFE0E;</button>') +
     '</div><details class="table-details"><summary>Read the four panel grades as a table</summary><table><caption>Coach grades for ' + h(model.home) +
     '</caption><thead><tr><th scope="col">Side</th><th scope="col">First pick</th><th scope="col">Second pick</th></tr></thead><tbody>' +

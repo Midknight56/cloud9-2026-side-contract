@@ -122,7 +122,6 @@
     .practice-tray, .depth-summary, .board-foot { align-items: flex-start; flex-direction: column; }
     .board-foot button { align-self: flex-start; }
     .subhero h1, .hero h1 { text-wrap: initial; }
-    .board-foot .outline { display: none; }
   }
   @container (max-width: 12rem) {
     .fold-board { grid-template-columns: minmax(0, 1fr); }

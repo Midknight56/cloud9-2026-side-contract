@@ -246,6 +246,8 @@ html { background: #090e2a; }
 /* A word or a date in a table stays whole. A table that is wider than its card scrolls sideways inside the card. */
 .league-panel th, .league-panel td, .table-scroll th, .table-scroll td { overflow-wrap: normal; }
 .table-scroll table { table-layout: auto; }
+.table-scroll + button { margin-top: .75rem; }
+#loader[open] { margin-bottom: 1rem; }
 .table-scroll button, .date { white-space: nowrap; }
 @media (max-width: 640px) {
   .league-panel thead th, .table-scroll thead th { font-size: .66rem; letter-spacing: .02em; }

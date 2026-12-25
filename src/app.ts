@@ -4,7 +4,7 @@ import { assess, editableDraft, invalidateEditedReviews } from './domain/contrac
 import type { Assessment } from './domain/contract.js'
 import { ORIGINAL_PICK, SWAP_PICK, blankContract, canSwapPracticePick, practiceContract, practicePickConflict } from './domain/fixtures.js'
 import {
-  contractFromSeries, defaultContract, panelFor, panelTeams, parseLeague, seriesTeam, starterPlan, suggestGrade, trackerSteps
+  contractFromSeries, defaultContract, panelTeams, parseLeague, planTable, seriesTeam, starterPlan, suggestGrade, trackerSteps
 } from './domain/league.js'
 import type { League } from './domain/league.js'
 import { reviewCell } from './domain/openers.js'
@@ -75,6 +75,7 @@ let swapBefore = initial.swapBefore
 let loaderTeam = model.home
 let loaderOpponent = ''
 let loaderUpTo = 2
+let loaderAll = false
 let loaderOpen = model.history.length === 0
 let value: Assessment = assess(model)
 let trackerState: TrackerState = { firstPick: value.draft.holder ?? 'home', chosen: [] }
@@ -206,7 +207,7 @@ function refresh(focusId?: string): void {
   } else if (view === 'tracker') {
     main.innerHTML = trackerView(model, value, trackerState, trackerNotice)
   } else if (view === 'history') {
-    main.innerHTML = historyView(model, value, editGame, league, { team: loaderTeam, opponent: loaderOpponent, upTo: loaderUpTo }, loaderOpen)
+    main.innerHTML = historyView(model, value, editGame, league, { team: loaderTeam, opponent: loaderOpponent, upTo: loaderUpTo, all: loaderAll }, loaderOpen)
   } else if (view === 'setup') {
     main.innerHTML = setupView(model)
   } else {
@@ -438,7 +439,7 @@ function updateGradeHint(): void {
   hint.replaceChildren()
   inputs.replaceChildren()
   details.hidden = true
-  if (!league || !panelFor(league, model.home) || !panelFor(league, model.away)) return
+  if (!league || !planTable(league, model.home) || !planTable(league, model.away)) return
   const champions = Array.from(modalBody.querySelectorAll<HTMLSelectElement>('form[data-form="card"] select[name^="pick-"]'))
     .map(select => select.value).filter(Boolean)
   if (!champions.length) return
@@ -626,6 +627,10 @@ function takeAction(button: HTMLElement): void {
     case 'load-practice':
       replace(practiceContract(), 'Game 3 practice loaded.')
       break
+    case 'loader-all':
+      loaderAll = true
+      refresh('first-more-series')
+      break
     case 'load-series':
       if (!league) break
       {
@@ -806,8 +811,11 @@ document.addEventListener('change', event => {
     const form = input.closest<HTMLFormElement>('form[data-form="series-loader"]')
     if (form) {
       const data = new FormData(form)
-      loaderTeam = String(data.get('team') ?? '')
-      loaderOpponent = String(data.get('opponent') ?? '')
+      const team = String(data.get('team') ?? '')
+      const opponent = String(data.get('opponent') ?? '')
+      if (team !== loaderTeam || opponent !== loaderOpponent) loaderAll = false
+      loaderTeam = team
+      loaderOpponent = opponent
       const upTo = Number(data.get('upTo'))
       loaderUpTo = Number.isFinite(upTo) ? Math.min(4, Math.max(0, Math.floor(upTo))) : 2
       loaderOpen = true

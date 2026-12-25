@@ -28,7 +28,7 @@ export function assess(model: Contract): Assessment {
   const ready = !!draft.holder && !series.clinch && !series.errors.length && results.every(grade => grade !== null)
   const board = Object.fromEntries(CELLS.map(key => [key, cells[key].grade])) as GradeBoard
   const rulesIssue = model.format !== RULES
-    ? 'Sandbox format. The board uses the modeled rights for illustration.'
+    ? 'This format has other rules. The board shows the 2026 rules as an example only.'
     : !model.rulesConfirmed || !model.patch.trim() || !model.formatSource.trim()
       ? 'Confirm the event format, patch, disabled champions and pick/ban order in Setup.'
       : ''

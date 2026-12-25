@@ -63,6 +63,27 @@ test('default plan is the latest usable Cloud9 Kia series with a Game 3 holder',
   assert.deepEqual(replaySeries(contract).errors, [])
 })
 
+test('for all 741 series and both teams, every projection keeps at least one legal opening card', () => {
+  let plans = 0
+  const without = []
+  for (const [index, series] of league.series.entries()) {
+    for (const team of series.t.map(teamIndex => league.teams[teamIndex])) {
+      // The same number of games that the Ledger takes when nothing is changed.
+      const plan = starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1)))
+      const value = assess(plan)
+      if (value.series.clinch) continue
+      plans++
+      for (const key of CELLS) {
+        for (const line of value.cells[key].scenarios) {
+          if (!line.cards.some(card => card.ready)) without.push([series.d, team, key, line.scenario.name].join(', '))
+        }
+      }
+    }
+  }
+  assert.equal(plans, 1482)
+  assert.deepEqual(without.slice(0, 5), [], without.length + ' projections have no legal card')
+})
+
 test('every projection of the default plan keeps at least one legal opening card', () => {
   const value = assess(defaultContract(league))
   for (const key of CELLS) {

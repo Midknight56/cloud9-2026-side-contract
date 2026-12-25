@@ -2,7 +2,7 @@ import type { Assessment } from '../domain/contract.js'
 import type { Contract, PlayedGame } from '../domain/model.js'
 import type { League } from '../domain/league.js'
 import { RULES, championName, rosterText } from '../domain/model.js'
-import { eventLabel, panelTeams, seriesEntries } from '../domain/league.js'
+import { eventLabel, seriesEntries } from '../domain/league.js'
 import { championOptions, checked, formMessage, h, selected } from './html.js'
 import { preparedList } from './board.js'
 
@@ -24,20 +24,24 @@ function gameEditor(model: Contract, game: PlayedGame, adding: boolean): string 
     '<button class="outline" type="button" data-action="close-game">Cancel</button></div></form>'
 }
 
+const FIRST_ROWS = 12
+
 export function historyView(
   model: Contract,
   assessment: Assessment,
   editGame: number | null,
   league: League | null = null,
-  loader: { team: string; opponent: string; upTo: number } = { team: model.home, opponent: '', upTo: 2 },
+  loader: { team: string; opponent: string; upTo: number; all?: boolean } = { team: model.home, opponent: '', upTo: 2 },
   loaderOpen: boolean = model.history.length === 0
 ): string {
   const { series } = assessment
   const openGame = editGame === series.nextGame && !series.clinch
-  const teams = league ? [...new Set(panelTeams(league).map(row => row.team))] : []
+  // Every team of the data, so that every series can be reached, also those of teams with no 2026 games.
+  const teams = league ? [...league.teams].sort((a, b) => a.localeCompare(b)) : []
   const ourTeam = teams.includes(loader.team) ? loader.team : teams.includes(model.home) ? model.home : teams[0] ?? ''
   const opponent = teams.includes(loader.opponent) ? loader.opponent : ''
-  const entries = league && ourTeam ? seriesEntries(league, { team: ourTeam, ...(opponent ? { opponent } : {}) }).slice(0, 12) : []
+  const found = league && ourTeam ? seriesEntries(league, { team: ourTeam, ...(opponent ? { opponent } : {}) }) : []
+  const entries = loader.all ? found : found.slice(0, FIRST_ROWS)
   const loaderContent = !league ? '<p>League data did not load. Reload the page.</p>' :
     '<form class="ledger-form" data-form="series-loader"><div class="fields-grid"><label>Our team<select id="series-our-team" name="team">' +
     teams.map(team => '<option value="' + h(team) + '"' + selected(team, ourTeam) + '>' + h(team) + '</option>').join('') +
@@ -46,10 +50,12 @@ export function historyView(
     '</select></label><label>Games already played<input id="series-up-to" name="upTo" type="number" min="0" max="4" step="1" value="' +
     Math.min(4, Math.max(0, loader.upTo)) + '"></label></div></form>' +
     (entries.length ? '<div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Teams</th><th scope="col">Score</th><th scope="col">Games</th><th scope="col">Load</th></tr></thead><tbody>' +
-      entries.map(entry => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(eventLabel(entry)) + '</td><td>' +
-        h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games + '</td><td><button class="outline" type="button" data-action="load-series" data-index="' +
-        entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
-      '</tbody></table></div>' : '<p class="muted">No matching series.</p>')
+      entries.map((entry, row) => '<tr><td class="date">' + h(entry.date) + '</td><td>' + h(eventLabel(entry)) + '</td><td>' +
+        h(entry.teams.join(' vs ')) + '</td><td>' + h(entry.score) + '</td><td>' + entry.games + '</td><td><button class="outline" type="button"' +
+        (row === FIRST_ROWS ? ' id="first-more-series"' : '') + ' data-action="load-series" data-index="' + entry.index + '" aria-label="' + h('Load ' + entry.teams.join(' vs ') + ' from ' + entry.date) + '">Load</button></td></tr>').join('') +
+      '</tbody></table></div>' + (entries.length < found.length
+        ? '<button class="outline" type="button" data-action="loader-all">Show all ' + found.length + ' series</button>' : '')
+      : '<p class="muted">No matching series.</p>')
   return '<section class="subhero"><div><div class="small-label">Full Fearless</div><h1 id="main-title">Series ledger</h1>' +
     '<p>A picked champion is gone for both teams for the rest of the series. A ban counts for one game only.</p></div>' +
     (model.provenance === 'practice' ? '<div class="preset-game"><span class="small-label">Replay the practice series</span>' +
@@ -97,7 +103,7 @@ export function setupView(model: Contract): string {
     '<label>Patch<input name="patch" maxlength="75" value="' + h(model.patch) + '"></label></div>' +
     '<label>Rules format<select name="format"><option value="' + RULES + '"' + selected(RULES, model.format) +
     '>2026 First Selection + Full Fearless · v1</option><option value="sandbox"' + selected('sandbox', model.format) +
-    '>Unsupported format · sandbox</option></select></label><label>Event rules reference<input name="rules-source" maxlength="240" value="' +
+    '>Another format · example board only</option></select></label><label>Event rules reference<input name="rules-source" maxlength="240" value="' +
     h(model.formatSource) + '"></label><label class="checkbox"><input type="checkbox" name="verified"' + checked(model.rulesConfirmed) +
     '>I verified the event rules, patch, disables and pick/ban order.</label><button class="accent" type="submit">Save event settings</button></form></section>' +
     '<section class="workspace-panel"><h2>Champion pool</h2><p>One champion per row. Enter four tab-separated fields as shown. ' +

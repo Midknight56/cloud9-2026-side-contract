@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { championName, parseContract } from '../dist/domain/model.js'
+import { CELLS, championName, parseContract } from '../dist/domain/model.js'
 import { invalidateEditedReviews } from '../dist/domain/contract.js'
 import { replaySeries } from '../dist/domain/series.js'
 import {
@@ -18,6 +18,8 @@ import {
   starterPlan,
   sideReading,
   suggestGrade,
+  countTable,
+  planTable,
   trackerSteps
 } from '../dist/domain/league.js'
 
@@ -193,4 +195,34 @@ test('role counts start at full eligible roster size', () => {
   assert.deepEqual(rows.map(row => row.role), ['Top', 'Jungle', 'Mid', 'Bot', 'Support'])
   assert.ok(rows.every(row => row.left === row.total))
   assert.equal(rows.reduce((sum, row) => sum + row.total, 0), contract.roster.length)
+})
+
+test('a team table counted here from the games equals the one of the prepare step, for all 24 teams of 2026', () => {
+  for (const panel of league.panels) {
+    const team = league.teams[panel.team]
+    const counted = countTable(league, team, 2026)
+    assert.equal(counted.games, panel.games, team)
+    assert.deepEqual(counted.record, panel.record, team + ': picks, wins and bans')
+    assert.deepEqual(counted.firstBans, panel.firstBans, team + ': first three bans')
+    assert.deepEqual(counted.firstPicks, panel.firstPicks.map(({ champion, picks }) => ({ champion, picks })), team + ': first picks')
+  }
+  assert.equal(league.panels.length, 24)
+})
+
+test('a team with no 2026 games gets its plan from its own games of 2025', () => {
+  const entry = seriesEntries(league, { team: 'T1' }).find(row => row.games >= 3)
+  const plan = starterPlan(league, contractFromSeries(league, entry.index, 'T1', 2))
+  const table = planTable(league, 'T1')
+  assert.equal(table.year, 2025)
+  const cards = plan.drafts.find(draft => draft.game === plan.history.length + 1).cells
+  for (const card of CELLS.flatMap(key => cards[key].cards)) {
+    for (const pick of card.picks) {
+      const row = table.record.find(record => league.champions[record.champion].id === pick.champion)
+      assert.ok(row?.picks > 0, 'T1 played ' + pick.champion)
+    }
+    assert.match(card.rationale, / wins for T1 in 2025/u)
+  }
+  const grade = suggestGrade(league, { us: 'T1', them: 'Gen.G Esports', champion: cards['blue-first'].cards[0].picks[0].champion, used: new Set() })
+  assert.equal(grade.inputs.length, 4)
+  assert.match(grade.note, /2025/u)
 })
