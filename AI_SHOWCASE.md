@@ -12,7 +12,7 @@ Junie's first version of the reader passed its own tests. On the real data it fo
 
 | Step | Done by | Proof |
 | --- | --- | --- |
-| Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
+| Task files. All but the release task name the tests to write first | AI lane lead | [docs/tasks](docs/tasks) |
 | First version of the code for each task (9 tasks, about 71 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
 | Review of the changes (7 Junie reviews) | Junie review | the same log |
 | Faults fixed by hand (8 log rows) | AI lane lead | the same log, rows marked "by hand" |
