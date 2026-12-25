@@ -342,5 +342,75 @@
         "count": 118
       }
     ]
+  },
+  {
+    "local_start": "2026-12-25T01:15:36-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "prepare",
+    "completed": true,
+    "log_sha256": "4f51f229bc4eced7f7faf43dc298329fb7fc8ddf9327f2a632563ec617816d7e",
+    "reports": [
+      {
+        "inspection": "DuplicatedCode",
+        "lines": [
+          79,
+          96
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "PyAttributeOutsideInitInspection",
+        "lines": [
+          16,
+          17,
+          18,
+          34,
+          36,
+          37
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "PyPep8NamingInspection",
+        "lines": [
+          12,
+          14,
+          15,
+          39
+        ],
+        "count": 4
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-25T01:16:01-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "06faae5101e23d6e49b0e076ac413e1b07f13ae28c188e65be7a90c0e02b6e83",
+    "reports": [
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          65,
+          67,
+          152
+        ],
+        "count": 19
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          58,
+          92,
+          104,
+          179,
+          181
+        ],
+        "count": 120
+      }
+    ]
   }
 ]

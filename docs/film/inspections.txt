@@ -1,13 +1,12 @@
-JetBrains code checks after the fault hunt, Contest profile, 23 December 2026
+JetBrains code checks, Contest profile, 25 December 2026
 
-PyCharm 2026.3.1   folder prepare    findings 12
+PyCharm 2026.3.1   folder prepare   findings 12
     DuplicatedCode: 2
     PyAttributeOutsideInitInspection: 6
     PyPep8NamingInspection: 4
 WebStorm 2026.3.1   folder src        findings 139
-    DuplicatedCode: 2
     GrazieInspection: 19
-    HtmlWrongAttributeValue: 118
+    HtmlWrongAttributeValue: 120
 
 The HTML findings sit inside template strings in the source.
 The browser tests check the rendered pages with axe.
