@@ -19,7 +19,9 @@
 
 In this ruleset the team that lost the previous game holds First Selection. A loaded series sets that holder. When the coach corrected the winner, the holder stayed. The board would then answer for the wrong team.
 
-Now a change of the winner clears the holder of the next game. The board asks the coach to set it. It does not guess.
+The fix from the hunt cleared the holder of the next game when the winner changed, and the board asked the coach to set it.
+
+On 25 December we went one step further, by hand. Both rulebooks give the choice to the team that lost the last game ([rule text](RULES-SOURCE.md)). So a corrected winner now moves the choice to the team that lost the corrected game, and the board says why: "LYON lost Game 2. The loser chooses next." The test below was the first version. It is called "a corrected winner gives First Selection to the team that lost that game" now, and it asks for that team ([league.test.mjs](../tests/league.test.mjs)).
 
 ## The test failed first
 

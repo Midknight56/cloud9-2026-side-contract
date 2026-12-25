@@ -87,7 +87,7 @@ export function panelView(model: Contract, assessment: Assessment, route: PanelR
       '<div class="scenario-pills" aria-label="Open a projected scenario">' + cell.scenarios.map(row =>
         '<button class="outline" data-action="scenario" data-id="' + h(row.scenario.id) + '" aria-pressed="' + (scenario === row) + '">' +
         h(row.scenario.name || 'Untitled scenario') + ' <small>' + (row.issues.length ? 'Needs repair' : grade(row.grade) + '/9') +
-        (cell.weakest.includes(row) ? ' · Floor' : '') + '</small></button>').join('') + (draft.scenarios.length < MAX_SCENARIOS
+        (cell.weakest.includes(row) && cell.weakest.length < cell.scenarios.length ? ' · lowest' : '') + '</small></button>').join('') + (draft.scenarios.length < MAX_SCENARIOS
         ? '<button class="text-button" data-action="edit-scenario">+ Add projection</button>' : '') + '</div>' +
       (scenario ? bans(model, cell, scenario) + formMessage(scenario.issues) +
         '<button class="text-button" data-action="edit-scenario" data-id="' + h(scenario.scenario.id) + '">Edit this projection →</button>' :

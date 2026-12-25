@@ -232,10 +232,10 @@ test('a team with no 2026 games gets its plan from its own games of 2025', () =>
 
 test('a suggested grade counts our own games on this side with this pick order', () => {
   const row = (us, cell) => suggestGrade(league, { us, them: 'LYON', champion: 'corki', cell, used: new Set() }).inputs.find(input => input.label === 'Our games in this case')
-  assert.deepEqual(row('Cloud9 Kia', 'blue-first'), { label: 'Our games in this case', value: '8 wins in 10 games on blue side with first pick', points: 1 })
-  assert.deepEqual(row('Cloud9 Kia', 'blue-second'), { label: 'Our games in this case', value: '17 wins in 23 games on blue side with second pick', points: 1 })
-  assert.deepEqual(row('Cloud9 Kia', 'red-first'), { label: 'Our games in this case', value: '15 wins in 30 games on red side with first pick', points: 0 })
-  assert.deepEqual(row('Cloud9 Kia', 'red-second'), { label: 'Our games in this case', value: '5 wins in 12 games on red side with second pick', points: 0 })
+  assert.deepEqual(row('Cloud9 Kia', 'blue-first'), { label: 'Our games in this case', value: '8 wins in 10 games on blue side with first pick', limit: '60% or more', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'blue-second'), { label: 'Our games in this case', value: '17 wins in 23 games on blue side with second pick', limit: '60% or more', points: 1 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-first'), { label: 'Our games in this case', value: '15 wins in 30 games on red side with first pick', limit: '40% to 60%', points: 0 })
+  assert.deepEqual(row('Cloud9 Kia', 'red-second'), { label: 'Our games in this case', value: '5 wins in 12 games on red side with second pick', limit: '40% to 60%', points: 0 })
   for (const panel of league.panels) {
     for (const cell of CELLS) {
       const { games, wins } = panel.cells[cell]
@@ -243,4 +243,12 @@ test('a suggested grade counts our own games on this side with this pick order',
       assert.equal(row(league.teams[panel.team], cell).points, wanted, league.teams[panel.team] + ' ' + cell + ' ' + wins + ' of ' + games)
     }
   }
+})
+
+test('each fact behind a suggested grade names the limit that gave its points', () => {
+  const inputs = cell => suggestGrade(league, { us: 'Cloud9 Kia', them: 'LYON', champion: 'corki', cell, used: new Set() }).inputs
+  assert.deepEqual(inputs('blue-first').map(input => [input.points, input.limit]), [
+    [2, '60% or more'], [0, 'under 20%'], [1, '60% or more'], [0, 'under 15%'], [0, 'under 25%']
+  ])
+  assert.deepEqual([inputs('red-first')[2].points, inputs('red-first')[2].limit], [0, '40% to 60%'])
 })

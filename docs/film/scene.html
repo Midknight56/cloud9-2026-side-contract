@@ -104,24 +104,24 @@
   <p class="kick in">How it was built</p>
   <div class="board">
     <div class="blue in" style="--at:.3s"><h2>Junie</h2><strong id="tasks"></strong><hr><p>task files for JetBrains' coding agent, small steps with tests</p><p><span id="reviews"></span> reviews of the code. Fixes by hand are marked in the log.</p></div>
-    <div class="blue in" style="--at:2.6s"><h2>PyCharm</h2><strong id="pycharm"></strong><hr><p>notes on the Python code that reads the drafts</p><p>Names and repeats. Read one by one, none is a defect.</p></div>
-    <div class="red in" style="--at:3.4s"><h2>WebStorm</h2><strong id="webstorm"></strong><hr><p>notes on the screen code, <span id="html"></span> of them on HTML inside text</p><p>The browser tests check the finished pages in their place.</p></div>
-    <div class="red in" style="--at:5.4s"><h2>JetBrains Air</h2><strong>2</strong><hr><p>real faults that every test had missed</p><p>A hunt of 3 minutes. Both are fixed, with a new test for each.</p></div>
+    <div class="blue in" style="--at:2.6s"><h2>PyCharm</h2><strong id="pycharm"></strong><hr><p>notes on the Python code that reads the drafts</p><p>Style notes, for example on names. We read each one: no defect.</p></div>
+    <div class="red in" style="--at:3.4s"><h2>WebStorm</h2><strong id="webstorm"></strong><hr><p>notes on the screen code, <span id="html"></span> of them on HTML</p><p>The code builds the HTML piece by piece. A browser test checks the finished pages.</p></div>
+    <div class="red in" style="--at:5.4s"><h2>JetBrains Air</h2><strong>2</strong><hr><p>real faults that every test had missed</p><p>Who chooses after a corrected result, and teams with no 2026 games. Both are fixed, with a test for each.</p></div>
   </div>
 </section>
 
 <section class="scene" id="fault">
   <p class="tag l in"><span id="left">The board</span><b class="in" id="leftb" style="--at:3s">Cloud9 chooses</b></p>
   <div class="shot before in"><img src="/docs/film/board-before.png" alt=""><i class="ring" style="--at:3s;left:16px;top:48px;width:264px;height:74px"></i></div>
-  <p class="test l in" style="--at:5s"><i>&#10005;</i>New test: a corrected winner clears the old choice</p>
+  <p class="test l in" style="--at:5s"><i>&#10005;</i>New test: a corrected winner must change who chooses</p>
   <div class="words" id="words">
     <p class="kick in" style="--at:.3s">Found by JetBrains Air</p>
     <h1 class="in" style="--at:.7s">LYON lost the last game, so <b>LYON</b> chooses next.</h1>
     <div class="score in" style="--at:1.3s"><img src="/docs/film/board-score.png" alt=""><p class="quiet">The coach corrects the winner of Game&nbsp;2 to Cloud9.</p></div>
     <p class="quiet in" style="--at:3.4s;margin-top:26px">The board kept the choice of the old result. It would plan for the wrong team.</p>
   </div>
-  <p class="tag r in" style="--at:.4s"><span>After</span><b class="in" style="--at:1.6s">It asks who chooses</b></p>
-  <div class="shot after in" style="--at:.4s"><img src="/docs/film/board-after.png" alt=""><i class="ring" style="--at:1.6s;left:16px;top:166px;width:440px;height:112px"></i></div>
+  <p class="tag r in" style="--at:.4s"><span>After</span><b class="in" style="--at:1.6s">LYON chooses</b></p>
+  <div class="shot after in" style="--at:.4s"><img src="/docs/film/board-after.png" alt=""><i class="ring" style="--at:1.6s;left:280px;top:48px;width:264px;height:74px"></i></div>
   <p class="test r in" style="--at:3.2s"><i>&#10003;</i>The same test after the fix: it passes</p>
 </section>
 

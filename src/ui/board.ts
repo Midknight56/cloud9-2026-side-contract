@@ -184,7 +184,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the opponent’s best answer to each choice.</p></div>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
-    '</span></span><span>' + series.eligible.length + ' champions open <i>·</i> <span class="whole">' + series.used.size + ' closed by Fearless</span></span></div></section>' +
+    '</span></span><span>' + series.eligible.length + ' champions open <span class="whole">' + series.used.size + ' closed by Fearless</span></span></div></section>' +
     '<div class="board-layout"><aside class="decision-pane" aria-labelledby="decision-title">' +
     '<div class="small-label">First Selection holder</div><div class="holder-group" aria-label="First Selection holder">' +
     '<button id="holder-home" data-action="holder" data-team="home" aria-pressed="' + (draft.holder === 'home') + '"' +

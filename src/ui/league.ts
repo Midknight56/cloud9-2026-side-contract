@@ -146,10 +146,7 @@ function opponentStrip(l: League, model: Contract): string {
 function otherLeagueNote(values: Scope[]): string {
   const other = values[1]
   if (!other) return ''
-  const first = [countCell(other, 'blue-first'), countCell(other, 'red-first')]
-  const games = first[0].games + first[1].games
-  const wins = first[0].wins + first[1].wins
-  return '<p class="league-note">In ' + h(other.league) + ' ' + other.year + ' blue had first pick in ' + other.firstPickBlue + ' of ' + other.games + ' games. First pick won ' + percent(wins, games) + ' of games from either side.</p>'
+  return '<p class="league-note">' + h(sideReading(other)) + '</p>'
 }
 
 function emphasise(text: string): string {

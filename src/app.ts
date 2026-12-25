@@ -464,7 +464,7 @@ function updateGradeHint(): void {
   for (const { champion, suggestion } of suggestions) {
     for (const input of suggestion.inputs) {
       const item = document.createElement('li')
-      item.textContent = (suggestions.length > 1 ? championName(model, champion) + ' · ' : '') + input.label + ': ' + input.value +
+      item.textContent = (suggestions.length > 1 ? championName(model, champion) + ' · ' : '') + input.label + ': ' + input.value + (input.limit ? ', ' + input.limit : '') +
         ' · ' + (input.points > 0 ? '+' : '') + input.points
       inputs.append(item)
     }

@@ -103,7 +103,7 @@ export interface SeriesEntry {
 
 export interface GradeSuggestion {
   grade: number
-  inputs: { label: string; value: string; points: number }[]
+  inputs: { label: string; value: string; points: number; limit?: string }[]
   note: string
 }
 
@@ -532,6 +532,25 @@ export function planTable(l: League, team: string): PlanTable | null {
   return known.get(team) ?? null
 }
 
+/** What a team banned most with its first three bans. When that list runs out: what the other team plays most. */
+export function usualBans(l: League, own: PlanTable | null, other: PlanTable | null): string[] {
+  return [
+    ...(own?.firstBans ?? []).slice().sort((a, b) => b.times - a.times),
+    ...(other?.record ?? []).filter(row => row.picks > 0).sort((a, b) => b.picks - a.picks)
+  ].map(row => l.champions[row.champion].id)
+}
+
+/** Six bans in turn order, each from the list of the team whose turn it is. We never ban our own opening. `last` takes the third ban of the opponent. */
+export function projectBans(key: CellKey, ours: string[], theirs: string[], planned: ReadonlySet<string> = new Set(), last = ''): string[] {
+  const bans: string[] = []
+  for (let turn = 0; turn < 6; turn++) {
+    const own = banTeam(key, turn) === 'home'
+    const usual = (own ? ours : theirs).find(champion => !bans.includes(champion) && champion !== last && !(own && planned.has(champion)))
+    bans.push(last && !own && turn >= 4 ? last : usual ?? '')
+  }
+  return bans
+}
+
 function panelRecord(l: League, panel: PlanTable, championId: string): Panel['record'][number] | undefined {
   const champion = l.champions.findIndex(row => row.id === championId)
   return panel.record.find(row => row.champion === champion)
@@ -559,14 +578,19 @@ export function suggestGrade(l: League, opts: { us: string; them: string; champi
   const [side, order] = opts.cell.split('-')
   const inputs = [
     { label: 'Our record', value: our ? our.wins + ' wins in ' + our.picks + ' games' : '0 wins in 0 games',
+      limit: winRate === null ? 'under 3 games' : winRate >= 0.6 ? '60% or more' : winRate >= 0.5 ? '50% or more' : winRate < 0.4 ? 'under 40%' : '40% to 50%',
       points: winRate === null ? 0 : winRate >= 0.6 ? 2 : winRate >= 0.5 ? 1 : winRate < 0.4 ? -1 : 0 },
     { label: 'How often we play it', value: ourPicks + ' picks in ' + us.games + ' games (' + percentageValue(ourPicks, us.games) + ')',
+      limit: us.games > 0 && ourPicks / us.games >= 0.2 ? '20% or more' : 'under 20%',
       points: us.games > 0 && ourPicks / us.games >= 0.2 ? 1 : 0 },
     { label: 'Our games in this case', value: own.wins + ' wins in ' + own.games + ' games on ' + side + ' side with ' + order + ' pick',
+      limit: ownShare === null ? 'under 5 games' : ownShare >= 0.6 ? '60% or more' : ownShare < 0.4 ? 'under 40%' : '40% to 60%',
       points: ownShare === null ? 0 : ownShare >= 0.6 ? 1 : ownShare < 0.4 ? -1 : 0 },
     { label: 'Opponent ban pressure', value: bans + ' first three bans in ' + (them?.games ?? 0) + ' games (' + percentageValue(bans, them?.games ?? 0) + ')',
+      limit: banShare >= 0.3 ? '30% or more' : banShare >= 0.15 ? '15% or more' : 'under 15%',
       points: banShare >= 0.3 ? -2 : banShare >= 0.15 ? -1 : 0 },
     { label: 'Opponent plays it', value: opponentPicks + ' picks in ' + (them?.games ?? 0) + ' games (' + percentageValue(opponentPicks, them?.games ?? 0) + ')',
+      limit: them && them.games > 0 && opponentPicks / them.games >= 0.25 ? '25% or more' : 'under 25%',
       points: them && them.games > 0 && opponentPicks / them.games >= 0.25 ? -1 : 0 }
   ]
   const grade = inputs.reduce((sum, input) => sum + input.points, 5)
@@ -587,24 +611,9 @@ export function starterPlan(l: League, contract: Contract): Contract {
   const rosterById = new Map(result.roster.map(champion => [champion.id, champion]))
   const panelChampion = (index: number) => l.champions[index]
   const opponentRecords = (opponentPanel?.record ?? []).slice().sort((a, b) => b.picks - a.picks)
-  // A team bans what it banned most with its first three bans. When that list runs out, it bans what the other team plays most.
-  const banList = (own: PlanTable | null, other: PlanTable | null) => [
-    ...(own?.firstBans ?? []).slice().sort((a, b) => b.times - a.times),
-    ...(other?.record ?? []).filter(row => row.picks > 0).sort((a, b) => b.picks - a.picks)
-  ].map(row => panelChampion(row.champion).id).concat(result.roster.map(champion => champion.id)).filter(champion => eligible.has(champion))
-  const ourBans = banList(ourPanel, opponentPanel)
-  const theirBans = banList(opponentPanel, ourPanel)
-  /** Six bans in turn order. We never ban our own opening. `last` takes the third ban of the opponent. */
-  const project = (key: CellKey, planned: ReadonlySet<string>, last = '') => {
-    const bans: string[] = []
-    for (let turn = 0; turn < 6; turn++) {
-      const ours = banTeam(key, turn) === 'home'
-      const usual = (ours ? ourBans : theirBans).find(champion => !bans.includes(champion) && champion !== last && !(ours && planned.has(champion)))
-      bans.push(last && !ours && turn >= 4 ? last : usual ?? '')
-    }
-    return bans
-  }
-
+  const everyone = result.roster.map(champion => champion.id)
+  const ourBans = usualBans(l, ourPanel, opponentPanel).concat(everyone).filter(champion => eligible.has(champion))
+  const theirBans = usualBans(l, opponentPanel, ourPanel).concat(everyone).filter(champion => eligible.has(champion))
   const ownRecords = (ourPanel?.record ?? []).slice().sort((a, b) =>
     b.picks - a.picks || b.wins - a.wins || panelChampion(a.champion).name.localeCompare(panelChampion(b.champion).name))
   const firstPicks = (opponentPanel?.firstPicks ?? []).slice().sort((a, b) => b.picks - a.picks)
@@ -662,11 +671,11 @@ export function starterPlan(l: League, contract: Contract): Contract {
       }
     }
     const planned = new Set(picks.flat().map(champion => champion.id))
-    const usual = project(key, planned)
+    const usual = projectBans(key, ourBans, theirBans, planned)
     const mostPlayed = ranked.find(champion => !usual.includes(champion.id))?.id
     const scenarios: Scenario[] = [
       { id: 'usual', name: 'Usual bans of both teams', bans: usual, opponentOpener: '' },
-      { id: 'squeeze', name: ourPanel ? 'They also ban our most played' : 'A second set of bans', bans: project(key, planned, mostPlayed), opponentOpener: '' }
+      { id: 'squeeze', name: ourPanel ? 'They also ban our most played' : 'A second set of bans', bans: projectBans(key, ourBans, theirBans, planned, mostPlayed), opponentOpener: '' }
     ]
     if (second) for (const scenario of scenarios) scenario.opponentOpener = openerFor(scenario.bans)
 

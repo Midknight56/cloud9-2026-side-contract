@@ -6,9 +6,13 @@ import { CELLS, parseContract } from '../dist/domain/model.js'
 import {
   contractFromSeries,
   defaultContract,
+  countTable,
   parseLeague,
   planTable,
-  starterPlan
+  projectBans,
+  starterPlan,
+  suggestGrade,
+  usualBans
 } from '../dist/domain/league.js'
 import { decide } from '../dist/domain/selection.js'
 import { replaySeries } from '../dist/domain/series.js'
@@ -141,17 +145,79 @@ test('the default plan gives each team its own bans, and LYON also bans what Clo
 })
 
 test('blue and red can get different grades, so a plan can also say: keep the side', () => {
-  let differ = 0, side = 0, plans = 0
+  let differ = 0, plans = 0
+  const answers = { first: 0, second: 0, blue: 0, red: 0, tie: 0 }
   for (const [index, series] of league.series.entries()) {
     for (const team of series.t.map(teamIndex => league.teams[teamIndex])) {
       const value = assess(starterPlan(league, contractFromSeries(league, index, team, Math.min(2, series.g.length - 1))))
       const board = Object.fromEntries(CELLS.map(key => [key, Math.min(...value.cells[key].scenarios.map(row => row.grade ?? 0))]))
       plans++
       if (board['blue-first'] !== board['red-first'] || board['blue-second'] !== board['red-second']) differ++
-      if (decide(board).bestRights.every(right => right === 'blue' || right === 'red')) side++
+      const best = decide(board).bestRights
+      answers[best.length === 1 ? best[0] : 'tie']++
     }
   }
   assert.equal(plans, 1482)
-  assert.ok(differ > 1000, differ + ' of ' + plans + ' plans grade blue and red differently')
-  assert.ok(side > 0, side + ' plans keep a side')
+  assert.equal(differ, 1228)
+  assert.deepEqual(answers, { first: 598, second: 59, blue: 58, red: 3, tie: 764 })
+})
+
+test('tried on real drafts with only earlier games: how often a projected ban of the opponent comes true', () => {
+  let cases = 0, right = 0, atLeastOne = 0
+  for (const series of league.series) {
+    const earlier = { ...league, series: league.series.filter(row => row.d < series.d) }
+    const year = league.events[series.e].year
+    const tables = series.t.map(team => countTable(earlier, league.teams[team], year))
+    if (tables.some(table => !table || table.games < 10)) continue
+    for (const [mine, us] of series.t.entries()) {
+      const lists = [mine, 1 - mine].map(team => usualBans(league, tables[team], tables[1 - team]))
+      for (const game of series.g) {
+        const used = new Set(series.g.filter(row => row.n < game.n).flatMap(row => row.a.filter(action => action.kind === 1).map(action => action.champion)))
+        const [ours, theirs] = lists.map(list => list.filter(id => !used.has(league.champions.findIndex(champion => champion.id === id))))
+        const side = game.b === us ? 'b' : 'r'
+        const key = (side === 'b' ? 'blue' : 'red') + (game.f === side ? '-first' : '-second')
+        const real = game.a.filter(action => action.kind === 0 && action.side !== side).slice(0, 3).map(action => league.champions[action.champion].id)
+        const hits = projectBans(key, ours, theirs).filter((ban, turn) => !ourTurn(key, turn) && real.includes(ban)).length
+        cases++
+        right += hits
+        if (hits) atLeastOne++
+      }
+    }
+  }
+  assert.deepEqual({ cases, right, atLeastOne }, { cases: 2718, right: 2049, atLeastOne: 1635 })
+})
+
+test('tried on real openings with only earlier games: a high grade wins more often, but not between teams of equal strength', () => {
+  const bands = { low: [0, 0], middle: [0, 0], high: [0, 0] }
+  const equal = { low: [0, 0], middle: [0, 0], high: [0, 0] }
+  const share = table => {
+    const cells = Object.values(table.cells)
+    return cells.reduce((sum, cell) => sum + cell.wins, 0) / cells.reduce((sum, cell) => sum + cell.games, 0)
+  }
+  for (const series of league.series) {
+    const earlier = { ...league, series: league.series.filter(row => row.d < series.d), panels: [] }
+    const year = league.events[series.e].year
+    const tables = series.t.map(team => countTable(earlier, league.teams[team], year))
+    if (tables.some(table => !table || table.games < 10)) continue
+    const even = Math.abs(share(tables[0]) - share(tables[1])) < 0.1
+    for (const [mine, us] of series.t.entries()) {
+      for (const game of series.g) {
+        const side = game.b === us ? 'b' : 'r'
+        const first = game.f === side
+        const cell = (side === 'b' ? 'blue' : 'red') + (first ? '-first' : '-second')
+        const opening = game.a.filter(action => action.kind === 1 && action.side === side).slice(0, first ? 1 : 2)
+        const grade = Math.min(...opening.map(action => suggestGrade(earlier, {
+          us: league.teams[us], them: league.teams[series.t[1 - mine]], champion: league.champions[action.champion].id, cell, used: new Set()
+        }).grade))
+        const band = grade >= 7 ? 'high' : grade >= 5 ? 'middle' : 'low'
+        for (const table of even ? [bands, equal] : [bands]) {
+          table[band][0] += Number(game.w === us)
+          table[band][1]++
+        }
+      }
+    }
+  }
+  // Won games, all games. A strong team gets high grades and wins more. That is why the page says: not a prediction.
+  assert.deepEqual(bands, { low: [384, 931], middle: [590, 1138], high: [385, 649] })
+  assert.deepEqual(equal, { low: [151, 299], middle: [260, 534], high: [155, 299] })
 })

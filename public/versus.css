@@ -79,7 +79,7 @@ dialog { border-left: 3px solid var(--accent); }
 .hero h1, .subhero h1 { font: 900 clamp(2rem, 3.6vw, 3.6rem)/1.04 var(--display); letter-spacing: -.035em; }
 .series-score { background: #0d1440; border: 1px solid #3a4ca3; border-radius: 12px; }
 .scoreline strong { color: var(--accent); font-weight: 900; }
-.series-score .whole { white-space: nowrap; }
+.series-score .whole { display: block; white-space: nowrap; }
 .case-badge { background: #142060; border-color: #4b63d0; color: #bcd0ff; border-radius: 6px; }
 
 /* board panels: blue against red */

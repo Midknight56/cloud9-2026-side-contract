@@ -12,7 +12,7 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 **Design.** The first screen is the facts, then Opponent, Board, Tracker, Ledger, Setup and Handout. The board gives four panels, one answer (keep the side or keep the pick order) and a printed one page handout. Pictures of each screen are in [docs/evidence/0.5.0](docs/evidence/0.5.0). The browser check covers keyboard use, a 390 pixel phone width, no outside requests and axe accessibility scans ([tests/browser-check.mjs](tests/browser-check.mjs)).
 
-**Potential Impact.** A coach picks an opponent and sees its games by side and pick order, what it plays after a win and after a loss, its first picks and its first three bans. A starter plan is built from those numbers. Each opening card gets a suggested grade that starts at 5. When the coach edits a card, "Why" lists each fact with its points, and the coach can change any grade. The handout shows both possible replies and flags a missing opening. [Starter plan code](src/domain/league.ts).
+**Potential Impact.** A coach picks an opponent and sees its games by side and pick order, what it plays after a win and after a loss, its first picks and its first three bans. A starter plan is built from those numbers. Each opening card gets a suggested grade that starts at 5. One of the facts behind it is how the team did on that side with that pick order, so blue and red can get different grades. When the coach edits a card, "Why" lists each fact with its points, and the coach can change any grade. The handout shows both possible replies and flags a missing opening. [Starter plan code](src/domain/league.ts).
 
 **Quality of the Idea.** From 2026 one team takes a side or a pick order and the other takes what is left. The rule text says who holds the right from Game 2 on: the team that lost the previous game ([rulebook quotes](docs/RULES-SOURCE.md)). Side Contract plans for all four outcomes at once and keeps the choice that has the best worst case. A caution on the League screen says why blue's win rate mixes the side with the team, and shows the previous loser's own results.
 
@@ -52,7 +52,7 @@ npx playwright-core install chromium
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | build and all node tests (69) |
+| `npm test` | build and all node tests (77) |
 | `npm run test:league` | the league data layer on the real file |
 | `npm run test:starter` | starter plans for all 741 real series, for both teams |
 | `npm run test:views` | the League, Opponent and Tracker views |

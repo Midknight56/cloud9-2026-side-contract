@@ -15,6 +15,7 @@ test('league view presents the 2026 First Selection facts', () => {
   const view = leagueView(league, model)
   const text = view.replace(/<[^>]+>/gu, '') // the numbers in the headline are wrapped for emphasis in 0.5.0
   assert.match(text, /In LCS 2026 the red side had first pick in 139 of 205 games\. Blue won 59% of games\./u)
+  assert.match(text, /In LEC 2026 the blue side had first pick in 137 of 236 games\. Blue won \d+% of games\./u)
   for (const value of ['66', '139', '40 of 66', '80 of 139']) assert.ok(view.includes(value), value)
   assert.doesNotMatch(view, /invented|practice|sample|demo|simulated/iu)
 })

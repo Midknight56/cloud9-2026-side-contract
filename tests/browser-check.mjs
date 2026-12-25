@@ -779,7 +779,7 @@ try {
   verifyView(await editor.getByLabel('Coach grade').inputValue() === suggestedGrade, 'Use applies the suggested grade')
   verifyView(await editor.locator('#grade-inputs li').count() > 0, 'Grade explanation lists its input facts')
   verifyView(/^Every champion starts at 5\. /u.test(await editor.locator('#grade-inputs li').first().textContent()), 'Grade explanation says where the grade starts')
-  verifyView((await editor.locator('#grade-inputs li').allTextContents()).slice(1).every(line => / · (0|[+-]\d)$/u.test(line)), 'Each fact says how many points it gives')
+  verifyView((await editor.locator('#grade-inputs li').allTextContents()).slice(1).every(line => /, (under \d+( games|%)|\d+% or more|\d+% to \d+%) · (0|[+-]\d)$/u.test(line)), 'Each fact says its limit and how many points it gives')
   await editor.getByRole('button', { name: 'Save opening card' }).click()
   verifyView((await editor.textContent()).includes('League grade check'), 'Suggested grade card saves')
   await viewsPage.keyboard.press('Escape')
