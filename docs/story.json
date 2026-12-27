@@ -26,7 +26,7 @@
     },
     {
       "thing": "the opponent panel for LYON",
-      "at": "0:38"
+      "at": "0:37"
     },
     {
       "thing": "the board with the four cases",
@@ -64,7 +64,7 @@
     },
     {
       "step": "look at the opponent",
-      "at": "0:38"
+      "at": "0:37"
     },
     {
       "step": "open a panel and its cards",
@@ -107,7 +107,7 @@
     "matched": 419,
     "refused": 0,
     "wrong": 0,
-    "said": "The public Leaguepedia record holds these drafts too.",
+    "said": "We compared 419 drafts of 2026 with the public Leaguepedia record",
     "proof": "docs/OUTSIDE-CHECK.md",
     "extra": "Five things are equal in each game: the bans of each side, the picks of each side, and the winner. The record does not list who had first pick."
   }

@@ -1,79 +1,79 @@
 1
-00:00:00,163 --> 00:00:06,853
+00:00:00,152 --> 00:00:06,833
 World final, 2025. KT Rolster takes blue side, and loses twice on blue.
 
 2
-00:00:06,903 --> 00:00:16,463
+00:00:06,883 --> 00:00:16,435
 Side Contract is for League coaches. In 2026 a team chooses its side or its pick order. The other team chooses the rest.
 
 3
-00:00:16,513 --> 00:00:26,375
+00:00:16,485 --> 00:00:26,341
 So the coach must plan for both answers. In LCS 2026, red side had first pick in 139 of 205 games.
 
 4
-00:00:26,425 --> 00:00:34,976
+00:00:26,391 --> 00:00:34,944
 The team that lost the last game chooses. Most end on red with first pick, and won 31 of those 80 games.
 
 5
-00:00:35,026 --> 00:00:43,780
+00:00:34,994 --> 00:00:43,745
 Now an opponent: LYON. Its first picks, its opening bans, and the side and pick order it plays after a loss.
 
 6
-00:00:43,830 --> 00:00:52,734
+00:00:43,795 --> 00:00:52,699
 The board prepares Game 3: Cloud9 against LYON, one game each. Cloud9 lost Game 2, so Cloud9 chooses.
 
 7
-00:00:52,784 --> 00:01:00,847
+00:00:52,749 --> 00:01:00,800
 Four panels, one for each side and pick order. Each holds our openings, graded from 0 to 9.
 
 8
-00:01:00,897 --> 00:01:12,019
+00:01:00,850 --> 00:01:11,981
 The likely bans come from the latest games. On 1,359 real drafts, at least one of three came true in 78% of cases.
 
 9
-00:01:12,069 --> 00:01:20,823
+00:01:12,031 --> 00:01:20,781
 Why 7 for Corki? 5 to start, and 2 more for 8 wins in 10 games. Our results on this side count too.
 
 10
-00:01:20,873 --> 00:01:29,023
+00:01:20,831 --> 00:01:28,995
 The coach confirms all four panels. Second pick takes two champions in a row: here Jarvan IV and Bard.
 
 11
-00:01:29,073 --> 00:01:38,627
+00:01:29,045 --> 00:01:38,597
 The answer: keep first pick. It gives us an 8 on blue and a 7 on red. Second pick can drop to 5.
 
 12
-00:01:38,677 --> 00:01:47,041
+00:01:38,647 --> 00:01:47,001
 On the day, the tracker follows the draft. These are the real bans and picks of that Game 3.
 
 13
-00:01:47,091 --> 00:01:55,454
+00:01:47,051 --> 00:01:55,404
 It counts who is left in each role. Fearless Draft bars the 20 champions from Games 1 and 2.
 
 14
-00:01:55,504 --> 00:02:01,868
+00:01:55,454 --> 00:02:01,807
 One page goes to the booth. It shows the plan for both answers.
 
 15
-00:02:01,918 --> 00:02:11,778
+00:02:01,857 --> 00:02:11,905
 Any of 741 real series from 2025 and 2026 loads into the board. Here is Team Liquid.
 
 16
-00:02:11,828 --> 00:02:19,791
-The public Leaguepedia record holds these drafts too. We compared 10, with bans, picks and winner: all 10 match.
+00:02:11,955 --> 00:02:19,906
+We compared 419 drafts of 2026 with the public Leaguepedia record: all 419 match.
 
 17
-00:02:19,841 --> 00:02:29,399
+00:02:19,956 --> 00:02:29,518
 The Junie agent worked from 9 task files. PyCharm and WebStorm now show only style notes. JetBrains Air found two real faults.
 
 18
-00:02:29,449 --> 00:02:38,200
+00:02:29,568 --> 00:02:38,329
 One of the two: after a corrected result, the board let the wrong team choose. The old tests were all green.
 
 19
-00:02:38,250 --> 00:02:45,599
+00:02:38,379 --> 00:02:45,739
 We wrote the missing test and fixed the board. Now the team that lost the corrected game chooses.
 
 20
-00:02:45,649 --> 00:02:52,218
+00:02:45,789 --> 00:02:52,348
 Side Contract turns a new rule into a plan a coach can use.

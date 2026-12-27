@@ -93,7 +93,7 @@ await beat('One page goes to the booth. It shows the plan <b>for both answers</b
 await beat('Any of <b>741 real series</b> from 2025 and 2026 loads into the board. Here is Team Liquid.', async () => {
   await view('history'); await sleep(0.6); await click(film, '#loader summary', { ms: 500 }); await show(film, '#loader', 500, 90); await click(film, '#loader button:has-text("Load") >> nth=1', { ms: 800 }); await sleep(0.6); await view('board'); await moveTo(film, '.series-score', 600, 0, 50); await sleep(0.5); await moveTo(film, '#panel-blue-first', 700, 100, 0)
 }, 9.2)
-await beat('The public <b>Leaguepedia</b> record holds these drafts too. We compared 419 of LCS and LEC 2026: <b>all 419 match</b>.', async () => { await openScene(film, scene('outside')) }, 8)
+await beat('We compared <b>419 drafts of 2026</b> with the public Leaguepedia record: <b>all 419 match</b>.', async () => { await openScene(film, scene('outside')) }, 8)
 await beat('The <b>Junie</b> agent worked from 9 task files. <b>PyCharm</b> and <b>WebStorm</b> now show only style notes. <b>JetBrains Air</b> found two real faults.', async () => { await openScene(film, scene('tools')) }, 9.6)
 await beat('One of the two: after a corrected result, the board let <b>the wrong team</b> choose. The old tests were all green.', async () => { await openScene(film, scene('fault')) }, 8.8)
 await beat('We wrote the missing test and fixed the board. Now <b>the team that lost</b> the corrected game chooses.', async () => { await openScene(film, scene('fault&fixed=1')) }, 7.4)
