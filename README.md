@@ -8,7 +8,7 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** Real match data is turned into one small file by a tested step: [prepare/run.py](prepare/run.py) reads 745 series and keeps 1,709 complete drafts. Its totals are checked against the counts of a second script, written apart from this code ([prepare/tests/test_real_totals.py](prepare/tests/test_real_totals.py) holds those counts). The solver is checked against all 10,000 boards of four grades ([tests/decision.test.mjs](tests/decision.test.mjs)). Every one of the 741 real series can be picked in the Ledger for either team, loads without a ledger error ([tests/league.test.mjs](tests/league.test.mjs)) and gets a starter plan that keeps an opening for each set of bans ([tests/starter.test.mjs](tests/starter.test.mjs)). The work used Junie, JetBrains Air, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks), [the fault hunt in Air](docs/AIR-FAULT-HUNT.md) and [the inspection results](docs/INSPECTIONS.json).
+**Technological Implementation.** Real match data is turned into one small file by a tested step: [prepare/run.py](prepare/run.py) reads 745 series and keeps 1,709 complete drafts. Its totals are checked against the counts of a second script, written apart from this code ([prepare/tests/test_real_totals.py](prepare/tests/test_real_totals.py) holds those counts). The solver is checked against all 10,000 boards of four grades ([tests/decision.test.mjs](tests/decision.test.mjs)). Every one of the 741 real series can be picked in the Ledger for either team, loads without a ledger error ([tests/release.test.mjs](tests/release.test.mjs)) and gets a starter plan that keeps an opening for each set of bans ([tests/starter.test.mjs](tests/starter.test.mjs)). The work used Junie, JetBrains Air, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks), [the fault hunt in Air](docs/AIR-FAULT-HUNT.md) and [the inspection results](docs/INSPECTIONS.json).
 
 **Design.** The first screen is the facts, then Opponent, Board, Tracker, Ledger, Setup and Handout. The board gives four panels, one answer (keep the side or keep the pick order) and a printed one page handout. Pictures of each screen are in [docs/evidence/0.5.0](docs/evidence/0.5.0). The browser check covers keyboard use, a 390 pixel phone width, no outside requests and axe accessibility scans ([tests/browser-check.mjs](tests/browser-check.mjs)).
 
@@ -55,7 +55,7 @@ npx playwright-core install chromium
 | `npm test` | build and all node tests (81) |
 | `npm run test:league` | the league data layer on the real file |
 | `npm run test:starter` | starter plans for all 741 real series, for both teams |
-| `npm run test:views` | the League, Opponent and Tracker views |
+| `npm run test:views` | what each screen shows, from League to the Handout |
 | `npm run test:browser` | the whole app in a headless browser |
 | `npm run portable`, then `npm run test:portable` | builds the Windows package in `dist` and opens it from a clean folder (needs Windows and Node.js 24) |
 | `python -m unittest discover -s prepare/tests -t .` | the prepare step (19 tests) |
