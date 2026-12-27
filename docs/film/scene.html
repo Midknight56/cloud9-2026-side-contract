@@ -36,10 +36,10 @@
   #story .total { grid-column: 2 / -1; display: flex; justify-content: space-between; align-items: center; font: 900 34px/1 var(--display); color: var(--ink) }
   #story .total b { color: var(--accent) }
   @keyframes ring { from { opacity: 0; transform: scale(1.12) } to { opacity: 1; transform: none } }
-  /* the outside check: ten drafts, five things each */
+  /* the outside check: ten of all the drafts, five things each */
   #outside .sum { position: absolute; left: 70px; top: 60px; width: 390px }
   #outside .sum strong { display: block; font: 900 190px/.85 var(--display); letter-spacing: -.06em; color: var(--accent); margin: 30px 0 18px }
-  #outside .sum strong small { font: 900 58px/1 var(--display); letter-spacing: -.02em; color: var(--ink) }
+  #outside .sum strong small { display: block; margin-top: 16px; font: 900 58px/1 var(--display); letter-spacing: -.02em; color: var(--ink) }
   #outside .sum p { font: 700 27px/1.3 var(--body); color: var(--ink); margin: 0 0 20px }
   #outside .sum p.quiet { font: 500 20px/1.45 var(--body); color: var(--quiet) }
   #outside table { position: absolute; right: 70px; top: 40px; width: 870px; border-collapse: separate; border-spacing: 0 7px; font: 700 20px/1.15 var(--body); color: var(--ink) }
@@ -97,7 +97,7 @@
     <p class="in" style="--at:.4s">drafts equal the public Leaguepedia record: bans, picks and winner.</p>
     <p class="quiet in" style="--at:3.4s">That record does not list who had first pick. We read it from the order of the draft.</p>
   </div>
-  <table><thead><tr class="in"><th>LCS and LEC games of 2026</th><th>Blue bans</th><th>Red bans</th><th>Blue picks</th><th>Red picks</th><th>Winner</th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr class="in"><th>Ten of them, LCS and LEC 2026</th><th>Blue bans</th><th>Red bans</th><th>Blue picks</th><th>Red picks</th><th>Winner</th></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
 <section class="scene" id="tools">
@@ -142,12 +142,12 @@
       '<div class="total in" style="--at:3.6s;grid-row:4"><span>KT loses <b>twice on blue</b></span><span>T1 3 : 2 KT</span></div>'
   }
   if (scene === 'outside') {
-    const rows = (await text('/docs/OUTSIDE-CHECK.md')).split('\n').filter((l) => /^\| 2026/.test(l)).map((l) => l.split('|').map((c) => c.trim()))
+    const report = await text('/docs/OUTSIDE-CHECK.md'), rows = report.split('\n').filter((l) => /^\| 2026/.test(l)).map((l) => l.split('|').map((c) => c.trim()))
     const kinds = ['blue', 'red', 'blue', 'red', 'gold']
     $('rows').innerHTML = rows.map((r, i) => { const [, date, teams, game] = r[1].match(/^(\S+) (.+) game (\d)$/)
       if (r[4] !== '5 of 5') throw new Error('not equal: ' + r[1])
       return `<tr class="in" style="--at:${(.6 + i * .24).toFixed(2)}s"><td>${teams}<span>Game ${game}, ${date}</span></td>${kinds.map((k) => `<td><i class="${k}">&#10003;</i></td>`).join('')}</tr>` }).join('')
-    $('count').textContent = $('all').textContent = rows.length
+    ;[$('count').textContent, $('all').textContent] = report.match(/^Result: (\d+) of (\d+)/m).slice(1)
   }
   if (scene === 'tools') {
     const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')

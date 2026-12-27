@@ -16,7 +16,7 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 **Quality of the Idea.** From 2026 one team takes a side or a pick order and the other takes what is left. The rule text says who holds the right from Game 2 on: the team that lost the previous game ([rulebook quotes](docs/RULES-SOURCE.md)). Side Contract plans for all four outcomes at once and keeps the choice that has the best worst case. A caution on the League screen says why blue's win rate mixes the side with the team, and shows the previous loser's own results.
 
-**Presentation.** Open the app: the League screen is the first screen. Choose Board for Cloud9 Kia against LYON in Game 3 and open a panel to see the likely bans. Close it, press Review all projections, tick the box, confirm all four panels, and read the decision. The [outside check](docs/OUTSIDE-CHECK.md) compares 10 drafts with the public Leaguepedia record: 10 of 10 match.
+**Presentation.** Open the app: the League screen is the first screen. Choose Board for Cloud9 Kia against LYON in Game 3 and open a panel to see the likely bans. Close it, press Review all projections, tick the box, confirm all four panels, and read the decision. The [outside check](docs/OUTSIDE-CHECK.md) compares 419 LCS and LEC drafts of 2026 with the public Leaguepedia record: all 419 match.
 
 ## Try it
 

@@ -34,4 +34,4 @@ PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm
 
 ## Limits
 
-These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 10 drafts with the public Leaguepedia record and all 10 matched on picks, bans, sides and winner. It does not cover who held the first pick, because that record does not list it. The rulebooks do: the team that lost the previous game holds First Selection ([RULES-SOURCE.md](docs/RULES-SOURCE.md)).
+These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 419 drafts with the public Leaguepedia record and all 419 matched on picks, bans, sides and winner. It does not cover who held the first pick, because that record does not list it. The rulebooks do: the team that lost the previous game holds First Selection ([RULES-SOURCE.md](docs/RULES-SOURCE.md)).
