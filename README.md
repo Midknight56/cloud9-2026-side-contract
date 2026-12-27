@@ -20,6 +20,8 @@ In LCS 2026 the red side had first pick in 139 of 205 games, and blue won 59% of
 
 ## Try it
 
+**Live page:** <https://side-contract.pages.dev/> (no login). **Film, 2:53:** <https://youtu.be/Mli3UXb4ncE>. **Download:** <https://github.com/Midknight56/cloud9-2026-side-contract/releases/latest>
+
 You need Node.js 22.16 to 24 and Python 3.12.
 
 ```powershell
