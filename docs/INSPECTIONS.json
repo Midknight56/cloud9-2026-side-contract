@@ -441,5 +441,34 @@
         "count": 120
       }
     ]
+  },
+  {
+    "local_start": "2026-12-27T14:38:34-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "df008282fb25ef6087f5f334a5bb2eec130d742a34f333780712dfa184fbc9cf",
+    "reports": [
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          65,
+          67
+        ],
+        "count": 13
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          64,
+          103,
+          105,
+          190,
+          192
+        ],
+        "count": 122
+      }
+    ]
   }
 ]
