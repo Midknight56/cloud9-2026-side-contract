@@ -540,13 +540,18 @@ try {
   await guest.locator('.league-actions .accent').click()
   const answerFirst = () => guest.evaluate(() => document.querySelector('.decision-pane').getBoundingClientRect().top < document.querySelector('.map-wrap').getBoundingClientRect().top)
   assert.equal(await answerFirst(), false, 'the cards stand first on a phone while they need a review')
+  // Read the place of a button before the test tool scrolls to it
+  const inSight = name => guest.evaluate(text => { const button = [...document.querySelectorAll('dialog button')].find(item => item.textContent.trim() === text); const box = button?.getBoundingClientRect(); return Boolean(box && box.top >= 0 && box.bottom <= innerHeight) }, name)
   await guest.locator('#panel-blue-first').click()
   for (const next of ['Blue side, second pick', 'Red side, first pick', 'Red side, second pick']) {
     await guest.getByRole('button', { name: 'Confirm panel review' }).click()
+    assert.equal(await inSight('Next panel: ' + next), true, 'the way to the next panel is in sight after a review')
     await guest.getByRole('button', { name: 'Next panel: ' + next }).click()
+    assert.equal(await guest.evaluate(() => [document.querySelector('dialog'), ...document.querySelectorAll('dialog *')].every(part => part.scrollTop === 0)), true, 'the next panel opens at its top')
     assert.equal((await guest.locator('#modal-title').textContent()).trim().toLowerCase(), next.toLowerCase())
   }
   await guest.getByRole('button', { name: 'Confirm panel review' }).click()
+  assert.equal(await inSight('See the answer'), true, 'the way to the answer is in sight after the last review')
   await guest.getByRole('button', { name: 'See the answer' }).click()
   assert.equal(await guest.getByRole('dialog').count(), 0)
   assert.equal(await guest.locator('#decision-title').textContent(), 'First pick')
@@ -555,6 +560,10 @@ try {
   await guest.locator('[name=verified]').uncheck()
   await guest.locator('form[data-form="setup"] button[type=submit]').click()
   assert.match(await guest.locator('#status').textContent(), /not marked as verified/)
+  await guest.setViewportSize({ width: 1280, height: 800 })
+  await guest.locator('[data-view="opponent"]').first().click()
+  await guest.locator('[data-action="load-series"]').last().click()
+  assert.equal(await guest.evaluate(() => scrollY), 0, 'a loaded series opens at the top of the board')
   await guestContext.close()
   results.push('A new visitor finds the board on the first screen, goes from panel to panel, reads the answer first on a phone and is told about unverified rules')
 

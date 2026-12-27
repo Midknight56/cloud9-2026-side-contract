@@ -274,6 +274,7 @@ function replace(next: Contract, notice: string, nextView: View = 'board'): void
   editGame = null
   const saved = saveStorage()
   refresh('main-title')
+  scrollTo(0, 0)
   announceEdit(notice, saved)
 }
 
@@ -326,6 +327,7 @@ function show(viewName: View): void {
   view = viewName
   editGame = null
   refresh('main-title')
+  scrollTo(0, 0)
 }
 
 function renderDialog(): void {
@@ -375,6 +377,7 @@ function openDialog(next: DialogMode, trigger: HTMLElement): void {
   mode = next
   renderDialog()
   if (!modal.open) modal.showModal()
+  for (const part of [modal, ...modal.querySelectorAll('*')]) if (part.scrollTop) part.scrollTop = 0
   modalTitle.focus()
 }
 
@@ -765,7 +768,8 @@ function submit(form: HTMLFormElement): void {
         const key = panel.cell
         edit(draft => { editableDraft(draft).cells[key].review = reviewCell(value.cells[key], data.getAll('gap').map(String)) },
           { snapshot: false, notify: 'Panel reviewed.' })
-        modalTitle.focus()
+        const next = modalBody.querySelector<HTMLElement>('.review-panel [data-action="panel"], .review-panel [data-action="see-answer"]') ?? modalTitle
+        next.focus()
       }
       break
     case 'review-all': {

@@ -154,3 +154,6 @@
     .fold-panel, .outline, .right-option { transition: background-color 160ms, border-color 160ms, filter 160ms; }
   }
 }
+
+/* After a review the next step comes into sight with some air around it. */
+.review-panel button { scroll-margin-block: 20px; }
