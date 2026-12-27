@@ -526,6 +526,38 @@ try {
   assert.equal((gapFile.toString('latin1').match(/\/Type\s*\/Page\b/gu) ?? []).length, 1)
   results.push('Remove both red openings, confirm every gap and identify the forcing blue right on screen and paper')
 
+  // A new visitor: the way to the board is on the first screen, each reviewed panel leads to the next one, and the answer comes first on a phone.
+  const guestContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+  const guest = await guestContext.newPage()
+  await guest.goto(base, { waitUntil: 'networkidle' })
+  const hidden = []
+  for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1536, 730], [1920, 945], [1024, 768], [768, 1024], [390, 844]]) {
+    await guest.setViewportSize({ width, height })
+    const bottom = await guest.locator('.league-actions .accent').evaluate(node => node.getBoundingClientRect().bottom)
+    if (bottom > height) hidden.push(`${width}x${height}: ${Math.round(bottom)}`)
+  }
+  assert.deepEqual(hidden, [], 'the button to the board is on the first screen')
+  await guest.locator('.league-actions .accent').click()
+  const answerFirst = () => guest.evaluate(() => document.querySelector('.decision-pane').getBoundingClientRect().top < document.querySelector('.map-wrap').getBoundingClientRect().top)
+  assert.equal(await answerFirst(), false, 'the cards stand first on a phone while they need a review')
+  await guest.locator('#panel-blue-first').click()
+  for (const next of ['Blue side, second pick', 'Red side, first pick', 'Red side, second pick']) {
+    await guest.getByRole('button', { name: 'Confirm panel review' }).click()
+    await guest.getByRole('button', { name: 'Next panel: ' + next }).click()
+    assert.equal((await guest.locator('#modal-title').textContent()).trim().toLowerCase(), next.toLowerCase())
+  }
+  await guest.getByRole('button', { name: 'Confirm panel review' }).click()
+  await guest.getByRole('button', { name: 'See the answer' }).click()
+  assert.equal(await guest.getByRole('dialog').count(), 0)
+  assert.equal(await guest.locator('#decision-title').textContent(), 'First pick')
+  assert.equal(await answerFirst(), true, 'the answer stands first on a phone when all four panels are reviewed')
+  await guest.locator('[data-view="setup"]').first().click()
+  await guest.locator('[name=verified]').uncheck()
+  await guest.locator('form[data-form="setup"] button[type=submit]').click()
+  assert.match(await guest.locator('#status').textContent(), /not marked as verified/)
+  await guestContext.close()
+  results.push('A new visitor finds the board on the first screen, goes from panel to panel, reads the answer first on a phone and is told about unverified rules')
+
   // The two answers of the page on phones. The round sign covers no number and no word, and no champion name breaks in two after the review.
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
   const phone = await phoneContext.newPage()

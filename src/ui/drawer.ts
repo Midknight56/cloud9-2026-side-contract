@@ -1,7 +1,7 @@
 import type { Assessment } from '../domain/contract.js'
 import { FORECAST_TRIED } from '../domain/league.js'
 import type { Card, CellKey, Contract, Scenario } from '../domain/model.js'
-import { MAX_CARDS, MAX_SCENARIOS, ROLES, championName } from '../domain/model.js'
+import { CELLS, MAX_CARDS, MAX_SCENARIOS, ROLES, championName } from '../domain/model.js'
 import type { CardResult, CellResult, ScenarioResult } from '../domain/openers.js'
 import { banTeam } from '../domain/openers.js'
 import { cellName, championOptions, formMessage, grade, h, selected } from './html.js'
@@ -11,6 +11,15 @@ export interface PanelRoute {
   scenario: string
   edit: 'scenario' | 'card' | null
   id: string
+}
+
+/** After a review: the way to the next panel, or to the answer when all four are done. */
+function nextStep(assessment: Assessment, current: CellKey): string {
+  if (!assessment.cells[current].reviewed) return ''
+  const at = CELLS.indexOf(current)
+  const next = [...CELLS.slice(at + 1), ...CELLS.slice(0, at)].find(key => !assessment.cells[key].reviewed)
+  return next ? '<button type="button" class="accent" data-action="panel" data-cell="' + next + '">Next panel: ' + h(cellName(next)) + '</button>'
+    : assessment.decision ? '<button type="button" class="accent" data-action="see-answer">See the answer</button>' : ''
 }
 
 /** The two projections that a starter plan makes. */
@@ -111,7 +120,7 @@ export function panelView(model: Contract, assessment: Assessment, route: PanelR
       formMessage(cell.issues) + (!cell.canReview && assessment.series.errors.length ? '<p>Resolve the ledger errors before review.</p>' : '') +
       cell.gaps.map(row => '<label class="checkbox"><input name="gap" type="checkbox" value="' + h(row.scenario.id) +
         '" required' + (cell.reviewed ? ' checked' : '') + '>Reviewed gap: ' + h(row.scenario.name) + ' leaves no prepared card.</label>').join('') +
-      '<button type="submit" class="accent"' + (!cell.canReview || cell.reviewed ? ' disabled' : '') + '>' +
-      (cell.reviewed ? 'Panel reviewed' : 'Confirm panel review') + '</button></form>'
+      '<div class="editor-actions"><button type="submit" class="accent"' + (!cell.canReview || cell.reviewed ? ' disabled' : '') + '>' +
+      (cell.reviewed ? 'Panel reviewed' : 'Confirm panel review') + '</button>' + nextStep(assessment, route.cell) + '</div></form>'
   }
 }

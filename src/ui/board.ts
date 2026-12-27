@@ -185,7 +185,7 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
     '</span></span><span>' + series.eligible.length + ' champions open <span class="whole">' + series.used.size + ' closed by Fearless</span></span></div></section>' +
-    '<div class="board-layout"><aside class="decision-pane" aria-labelledby="decision-title">' +
+    '<div class="board-layout' + (decision && !series.clinch && CELLS.every(key => cells[key].reviewed) ? ' decided' : '') + '"><aside class="decision-pane" aria-labelledby="decision-title">' +
     '<div class="small-label">Who has First Selection</div><div class="holder-group" aria-label="Who has First Selection">' +
     '<button id="holder-home" data-action="holder" data-team="home" aria-pressed="' + (draft.holder === 'home') + '"' +
     (series.clinch ? ' disabled' : '') + '>' + h(model.home || 'Our team') + '</button>' +

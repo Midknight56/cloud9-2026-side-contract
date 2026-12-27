@@ -622,6 +622,11 @@ function takeAction(button: HTMLElement): void {
     case 'confirm-clear':
       replace(blankContract(), 'Local draft and comparison cleared.', 'setup')
       break
+    case 'see-answer':
+      closeDialog()
+      right = suggestedRight(value)
+      refresh('decision-title')
+      break
     case 'close-dialog':
       closeDialog()
       break
@@ -680,7 +685,7 @@ function submit(form: HTMLFormElement): void {
         draft.patch = read('patch')
         draft.formatSource = read('rules-source')
         draft.rulesConfirmed = data.has('verified')
-      }, { notify: 'Event settings saved.' })
+      }, { notify: data.has('verified') ? 'Event settings saved.' : 'Event settings saved. The rules are not marked as verified, so the plan is not ready to hand out.' })
       const roster = document.querySelector<HTMLTextAreaElement>('#roster-text')
       if (roster && pending !== undefined) roster.value = pending
       break

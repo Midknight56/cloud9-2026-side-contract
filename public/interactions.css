@@ -118,7 +118,7 @@
     .series-score { width: 100%; }
     .board-layout, .ledger-layout, .setup-layout { grid-template-columns: 1fr; }
     .game-calls, .fields-grid, .history-picks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-    .map-wrap { grid-row: 1; }
+    .board-layout:not(.decided) .map-wrap { grid-row: 1; } /* the cards first while they need a review, then the answer first */
     .map-heading h2 { font-size: 1.45rem; }
     .practice-tray, .depth-summary, .board-foot { align-items: flex-start; flex-direction: column; }
     .board-foot button { align-self: flex-start; }
