@@ -1,6 +1,6 @@
 # Shot list: the Side Contract film
 
-Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, on the real public data. Captions 1 and 16 to 19 are pictures from `scene.html`: they are drawn from the files in this repository, or they show the real page before and after a fix. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0). The music is made by `music.py`.
+Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, on the real public data. Captions 1 and 16 to 19 are pictures from `scene.html`: they are drawn from the files in this repository, the opening story comes from the public source named in `docs/story.json`, or they show the real page before and after a fix. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0). The music is made by `music.py`.
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
