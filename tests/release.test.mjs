@@ -22,6 +22,7 @@ function reviewed(model) {
 
 test('the screens use one plain word for one thing', () => {
   const league = parseLeague(JSON.parse(readFileSync(new URL('../public-data/league.json', import.meta.url), 'utf8')))
+  let shared = 0
   for (const model of [practiceContract(), defaultContract(league)]) {
     for (const holder of ['home', 'away']) {
       const draft = assess(model).draft
@@ -36,12 +37,15 @@ test('the screens use one plain word for one thing', () => {
       assert.match(seen, /The four cases/u)
       assert.match(seen, holder === 'home' ? /If we choose\s+Lowest grade/u : /If they choose\s+Our best grade/u)
       if (holder === 'away') assert.match(seen, /Opponent chooses first/u)
+      if (/each case/u.test(seen)) shared++
+      assert.doesNotMatch(seen, /The same in each case/u)
       assert.doesNotMatch(seen, /\bban \d \p{Lu}/u, 'a shared ban reads as a name with its place')
     }
   }
+  assert.ok(shared > 0, 'a sheet names the champions that are banned in each case')
   // A plan from real games says where its bans come from. The practice plan has bans that somebody wrote.
   const real = defaultContract(league)
-  const source = /From each team’s latest bans, this series, and what all teams ban now\. Tried on 1,359 real drafts: in 78% of cases at least one of a team’s three likely bans came true\./u
+  const source = /From each team’s latest bans, this series, and what all teams ban now\. Tried on 1,359 real drafts: in 78% of cases at least one of a team’s three likely bans came true, 1\.2 of the three on average\./u
   const panel = model => panelView(model, assess(model), { cell: 'red-first', scenario: null, edit: null, id: null }).content
   assert.match(panel(real), source)
   assert.doesNotMatch(panel(practiceContract()), source)

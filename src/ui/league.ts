@@ -98,7 +98,7 @@ function versusHero(scope: Scope): string {
     '<div class="versus-side ' + name.toLowerCase() + '"><div class="small-label">' + name + ' side had first pick</div>' +
     '<div class="versus-count"><b data-count="' + count + '">' + count + '</b></div>' +
     '<p class="versus-games">games of ' + scope.games + '</p>' +
-    '<p class="versus-won">Won ' + cell.wins + ' · ' + percent(cell.wins, cell.games) + '</p></div>'
+    '<p class="versus-won">Won ' + cell.wins + ' of ' + cell.games + ' · ' + percent(cell.wins, cell.games) + '</p></div>'
   return '<section class="versus" aria-label="First pick by side, ' + h(scope.league) + ' ' + scope.year + '">' +
     side('Blue', scope.firstPickBlue, blue) + '<div class="versus-badge" aria-hidden="true"><b>VS</b><small>' + h(scope.league) + ' ' + scope.year +
     '</small></div>' + side('Red', scope.firstPickRed, red) + '</section>'

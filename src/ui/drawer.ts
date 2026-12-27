@@ -23,7 +23,7 @@ function bans(model: Contract, cell: CellResult, scenario: ScenarioResult): stri
   return '<div class="projection-heading"><h3>Projected first six bans</h3><span class="case-badge">Assumptions</span></div>' +
     '<ol class="ban-tape">' + bans + '</ol>' + (FROM_REAL_GAMES.has(scenario.scenario.id)
       ? '<p class="ban-source">From each team’s latest bans, this series, and what all teams ban now. Tried on ' + FORECAST_TRIED.drafts.toLocaleString('en-US') +
-        ' real drafts: in ' + FORECAST_TRIED.share + '% of cases at least one of a team’s three likely bans came true.</p>' : '') + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
+        ' real drafts: in ' + FORECAST_TRIED.share + '% of cases at least one of a team’s three likely bans came true, ' + FORECAST_TRIED.average + ' of the three on average.</p>' : '') + (cell.key.endsWith('second') ? '<p class="opener-strip">' +
       h(model.away || 'Opponent') + ' probably opens with <strong>' + h(championName(model, scenario.scenario.opponentOpener)) + '</strong></p>' : '')
 }
 

@@ -81,7 +81,7 @@ function overview(model: Contract, assessment: Assessment): string {
   if (!draft.holder) return '<p>Press the team that has First Selection in this game.</p>'
   if (!decision) {
     const reviewed = CELLS.filter(key => assessment.cells[key].reviewed).length
-    return '<p>' + reviewed + ' of 4 panels reviewed. Confirm each set of projections and resolve any blocked inputs.</p>' +
+    return '<p>' + reviewed + ' of 4 panels reviewed. Open each panel and check its bans and grades. A blocked panel says what is missing.</p>' +
       (model.format === RULES ? '' : '<p>' + h(rulesIssue) + '</p>')
   }
   if (!rulesReady) return '<p>' + h(rulesIssue) + '</p>'
@@ -180,13 +180,13 @@ export function boardView(model: Contract, assessment: Assessment, right: Right,
     CELLS.some(key => !cells[key].reviewed)
   const gameLabel = series.clinch ? 'Series complete' : 'Game ' + series.nextGame + ' / ' + model.bestOf
   return '<section class="hero"><div><div class="case-line"><span class="case-badge">' +
-    (model.provenance === 'practice' ? 'Invented practice series' : 'Local coaching plan') + '</span><span>' + h(model.title || 'Untitled series') +
+    (model.provenance === 'practice' ? 'Invented practice series' : 'Your own plan') + '</span><span>' + h(model.title || 'Untitled series') +
     '</span></div><h1 id="main-title">Keep side or pick order?</h1><p>Plan for the opponent’s best answer to each choice.</p></div>' +
     '<div class="series-score"><span class="small-label">' + gameLabel + '</span><span class="scoreline"><span>' + h(model.home || 'Our team') +
     '</span><strong>' + series.wins.home + '<i>–</i>' + series.wins.away + '</strong><span>' + h(model.away || 'Opponent') +
     '</span></span><span>' + series.eligible.length + ' champions open <span class="whole">' + series.used.size + ' closed by Fearless</span></span></div></section>' +
     '<div class="board-layout"><aside class="decision-pane" aria-labelledby="decision-title">' +
-    '<div class="small-label">First Selection holder</div><div class="holder-group" aria-label="First Selection holder">' +
+    '<div class="small-label">Who has First Selection</div><div class="holder-group" aria-label="Who has First Selection">' +
     '<button id="holder-home" data-action="holder" data-team="home" aria-pressed="' + (draft.holder === 'home') + '"' +
     (series.clinch ? ' disabled' : '') + '>' + h(model.home || 'Our team') + '</button>' +
     '<button id="holder-away" data-action="holder" data-team="away" aria-pressed="' + (draft.holder === 'away') + '"' +

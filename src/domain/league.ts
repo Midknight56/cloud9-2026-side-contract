@@ -533,7 +533,7 @@ export function planTable(l: League, team: string): PlanTable | null {
 }
 
 /** The forecast on real drafts with only earlier games: in this share of the cases (%) at least one of a team's three bans came true. tests/starter.test.mjs counts it again. */
-export const FORECAST_TRIED = { drafts: 1359, share: 78 }
+export const FORECAST_TRIED = { drafts: 1359, share: 78, average: '1.2' }
 
 /** Days after which a ban of a team counts half, and the days that count for all teams together. */
 const LATELY = 30

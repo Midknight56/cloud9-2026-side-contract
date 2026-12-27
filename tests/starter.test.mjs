@@ -211,7 +211,7 @@ test('tried on real drafts with only earlier games: how often a projected ban of
   // The first version took each team's bans of the whole year: 2,049 right, and at least one in 1,635 cases.
   assert.deepEqual({ cases, right, atLeastOne }, { cases: 2718, right: 3274, atLeastOne: 2126 })
   // The panel shows these numbers to the coach. Each draft counts twice: once for each team.
-  assert.deepEqual(FORECAST_TRIED, { drafts: cases / 2, share: Math.round(100 * atLeastOne / cases) })
+  assert.deepEqual(FORECAST_TRIED, { drafts: cases / 2, share: Math.round(100 * atLeastOne / cases), average: (right / cases).toFixed(1) })
 })
 
 test('tried on real openings with only earlier games: a high grade wins more often, but not between teams of equal strength', () => {
