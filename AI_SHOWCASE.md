@@ -15,7 +15,7 @@ Junie's first version of the reader passed its own tests. On the real data it fo
 | Task files. All but the release task name the tests to write first | AI lane lead | [docs/tasks](docs/tasks) |
 | First version of the code for each task (9 tasks, about 71 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
 | Review of the changes (7 Junie reviews) | Junie review | the same log |
-| Faults fixed by hand (8 log rows) | AI lane lead | the same log, rows marked "by hand" |
+| Faults fixed without Junie | AI lane lead | the same log, rows marked "by hand" |
 | Fault hunt on the finished code (1 run, 2.7 minutes) | A coding agent inside JetBrains Air | [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md) |
 | Code inspection of `prepare` and `src` | PyCharm 2026.3.1 and WebStorm 2026.3.1 | [docs/INSPECTIONS.json](docs/INSPECTIONS.json) |
 | Rules Junie follows in this repo | Written by the lane lead | [.junie/guidelines.md](.junie/guidelines.md) |
