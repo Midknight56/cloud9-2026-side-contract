@@ -414,12 +414,12 @@
     ]
   },
   {
-    "local_start": "2026-12-27T12:21:47-05:00",
+    "local_start": "2026-12-27T13:01:10-05:00",
     "tool": "WebStorm",
     "version": "2026.3.1",
     "area": "src",
     "completed": true,
-    "log_sha256": "8e3e0d53f48794bfbe3057af53a32378a1f89e83df2201c6ca463aa3e67b5431",
+    "log_sha256": "fb873f440ae91f99f2b63165fc1324a190b4924dc6010bc64e7ab25af89496d0",
     "reports": [
       {
         "inspection": "GrazieInspection",
